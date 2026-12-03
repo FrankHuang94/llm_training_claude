@@ -1,6 +1,6 @@
 # 多模态预训练（Multimodal Pretraining）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [视觉-语言模型](00_vision_language_models.md) · [跨模态对齐](02_cross_modal_alignment.md) · [数据收集与整理](../01_data/00_data_collection_and_curation.md) · [世界模型](../09_emerging_frontiers/02_world_models.md)
 > **关键论文：** Jia et al. 2021 ALIGN（[arXiv:2102.05918](https://arxiv.org/abs/2102.05918)）· Schuhmann et al. 2022 LAION-5B（[arXiv:2210.08402](https://arxiv.org/abs/2210.08402)）· Google 2023 Gemini（[arXiv:2312.11805](https://arxiv.org/abs/2312.11805)）· Team Chameleon 2024 (early-fusion)（[arXiv:2405.09818](https://arxiv.org/abs/2405.09818)）· Assran et al. 2025 V-JEPA 2（[arXiv:2506.09985](https://arxiv.org/abs/2506.09985)）
 
@@ -37,11 +37,11 @@
 ## 各实验室观点
 - **Google DeepMind：** **Gemini** 从预训练起就是原生多模态的（文本/图像/音频/视频）——旗舰级早期融合模型；长上下文视频；**Veo 3** 为视频生成加入了原生音频（2025-05）；I/O 2026 上发布了"Gemini Omni"（细节未核实）。
 - **OpenAI：** **GPT-4o** "omni"——跨文本/图像/音频的单一模型，具备原生生成能力（图像、语音）；CLIP/Whisper/DALL·E 一脉；**Sora 2**（2025-09）联合生成视频与音频。
-- **Meta：** **Chameleon**（开放的早期融合混合模态模型）、ImageBind（绑定 6 种模态）、LLaMA 视觉、**V-JEPA 2**（自监督视频世界模型（world model））；闭源的 Muse Spark（2026-04）声称以低得多的算力实现强大的多模态理解（厂商声明）。
-- **Qwen/阿里巴巴：** **Qwen3-Omni**（Thinker–Talker MoE）以及原生视觉-语言的 Qwen3.5；Qwen3.8 开放权重仅含文本。
-- **其他开放实验室：** LAION（数据）、OpenCLIP、InternVL、Emu/Janus（统一理解+生成）；Kimi K3、DeepSeek V4.1-Flash、MiMo-V2.5 和 MiniMax M3 提供原生多模态。
+- **Meta：** **Chameleon**（开放的早期融合混合模态模型）、ImageBind（绑定 6 种模态）、LLaMA 视觉、**V-JEPA 2**（自监督视频世界模型（world model））；闭源的 Muse Spark（2026-04）声称以低得多的算力实现强大的多模态理解（厂商声明）；**Muse Spark Open**（2026-10，816B/激活42B，1M上下文）以自定义许可证把一个原生多模态模型作为开放权重发布。
+- **Qwen/阿里巴巴：** **Qwen3-Omni**（Thinker–Talker MoE）以及原生视觉-语言的 Qwen3.5；Qwen3.8 开放权重仅含文本；Qwen4-Max（2026-11）具备原生视觉，但为闭源/仅API。
+- **其他开放实验室：** LAION（数据）、OpenCLIP、InternVL、Emu/Janus（统一理解+生成）；Kimi K3/K3.1 Pro、DeepSeek V4.1-Flash、MiMo-V2.5、MiniMax M3、腾讯Hy4和美团LongCat-2.5提供原生多模态。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **原生任意到任意**模型（GPT-4o、Gemini）在一个 Transformer 中处理并*生成*多种模态。通过离散多模态 token 实现**统一理解 + 生成**（Chameleon、Emu3、Janus）。用 VLM 对网络图像**重新生成字幕**以提升数据质量（DALL·E 3、PixArt）。**视频**成为一等模态（长上下文 Gemini、视频分词器）。**音频原生**模型（实时语音、GPT-4o 语音）。围绕早期融合 vs 后期融合、以及统一模型采用离散还是连续表示的争论仍在继续。
 
 **2025年中 → 2026年11月更新：**
@@ -51,6 +51,11 @@
 - **原生多模态扩展到万亿规模的开放 MoE（2026）。** Qwen3.5-397B-A17B（2026-02，原生视觉-语言，512 个专家）；MiMo-V2.5（2026-04，原生视觉+音频，1M 上下文）；MiniMax M3（约 2026-06，原生多模态，采用块稀疏注意力）；Kimi K3（2026-07，2.8T/104B，896 个专家中激活 16 个，原生视觉，1M 上下文）；DeepSeek V4.1-Flash（2026-09，552B，原生视觉）。混合/稀疏注意力让 1M token 上下文变得负担得起，这正是长篇交错多模态流得以实用的原因。
 - **开放检查点与托管模型出现分化（2026-08）。** Qwen3.8-2.4T-A95B 的开放权重仅支持文本（始终开启思考），而托管的 Max-Preview 是多模态的——昂贵的多模态技术栈有时会被保留为专有。
 - **效率主张改变了叙事框架。** Meta 声称 Muse Spark 以少得多的算力达到或超过 Llama 4 Maverick 级别的推理能力，并在多模态理解上最强（厂商声明）；Gemma 4 把文本/图像/音频预训练带到了 2B–4B 的端侧模型。
+
+**2026年11月 → 12月更新：**
+- **万亿规模下的离散 vs 连续（2026-11）。** 美团的LongCat-2.5（总参数1.6T/激活约48B，MIT许可）是原生多模态模型，其视觉特征被*离散化为token*，并采用全词表KL的多教师蒸馏（智能体、推理和交互三类教师）进行训练；Kimi K3.1 Pro（2.8T/104B）则保留来自401M MoonViT-V2编码器的连续特征，并在K3基础上经过覆盖数百个下游领域的大规模联合RL后训练——两种表示如今都出现在开放的万亿参数MoE中。
+- **谁在开放多模态技术栈（2026-10 → 2026-11）。** Meta的Muse Spark Open（816B/42B，1M上下文，原生多模态）因为是开放权重而接受了额外的安全后训练，Muse Ember（2026-11-09）则通过API接收文本、图像、音频和视频输入；反方向上，Qwen4-Max（2.4T/71B，原生视觉）在开放的Qwen3.8 Max档之后转为仅API提供——昂贵的多模态旗舰模型越来越多地被保留为专有。
+- **前沿模型充当具身智能的合成数据引擎（2026-11-10）。** Gemini Robotics 2.5在训练时由Gemini 4 Argon生成模拟练习过程、根据摄像头场景构建的数字孪生以及失败分析，报告称在200多项任务上成功率比Gemini Robotics 2高30–100%（厂商数据）——训练经验由多模态大模型生成，而不只在机器人上采集。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

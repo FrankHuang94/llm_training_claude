@@ -1,6 +1,6 @@
 # 扩散与混合语言模型（Diffusion & Hybrid Language Models）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [非 Transformer 架构](04_neuromorphic_and_non_transformer.md) · [长上下文与记忆](00_long_context_and_memory.md) · [注意力机制](../00_foundations/01_attention_mechanisms.md) · [投机解码](../06_efficiency/04_speculative_decoding.md) · [混合专家](../06_efficiency/05_mixture_of_experts.md)
 > **关键论文：** Nie et al. 2025 LLaDA ([arXiv:2502.09992](https://arxiv.org/abs/2502.09992)) · inclusionAI 2025 LLaDA2.0 ([arXiv:2512.15745](https://arxiv.org/abs/2512.15745)) · Inception Labs 2025 Mercury ([arXiv:2506.17298](https://arxiv.org/abs/2506.17298)) · Kimi Team 2025 Kimi Linear ([arXiv:2510.26692](https://arxiv.org/abs/2510.26692)) · DeepSeek-AI 2025 DeepSeek-V3.2 / DSA ([arXiv:2512.02556](https://arxiv.org/abs/2512.02556))
 
@@ -21,7 +21,7 @@
 **多 token 预测（MTP）。** 辅助头/模块预测 $t{+}2,\dots,t{+}k$ 位置的 token；既用作额外的训练信号，也用作内置的投机解码草稿（DeepSeek-V3 风格；如今已是 Qwen3-Next、GLM-4.5/5 的标配）。
 
 ## 关键挑战
-- **dLLM 的质量/计算差距。** 早期的扩展研究报告称，掩码扩散需要比 AR 更多的计算才能达到同等似然，而且似然只是一个界；并行解除相互依赖的 token 的掩码会导致不连贯（即在一步内独立预测多个 token 带来的"因子分解"误差）。
+- **dLLM 的质量/计算差距。** 早期的扩展研究报告称，掩码扩散需要比 AR 多约16×的计算才能达到同等似然（2026年的一项再分析给出的数字是：精确似然下为12.8×，采用编码器-解码器块扩散时为3.0–7.8×），而且似然只是一个界；并行解除相互依赖的 token 的掩码会导致不连贯（即在一步内独立预测多个 token 带来的"因子分解"误差）。
 - **dLLM 推断工程。** 双向注意力破坏了标准 KV 缓存；可变长度输出和提前终止都很别扭；速度优势取决于每一步能在不损失质量的前提下确定多少 token。
 - **dLLM 的推理与 RL。** AR 的 RL 机制（token 对数概率、GRPO 比率）无法直接迁移，因为序列似然难以计算。
 - **混合模型在多跳上失分。** MiniMax 发现线性混合模型在标准基准上与全注意力持平，但在多跳/长链推理上落后；线性状态对低精度存储敏感。
@@ -34,12 +34,12 @@
 - **Google DeepMind：** Gemini Diffusion（2025-05，实验性，据报道与 Gemini 2.0 Flash-Lite 相当）；此后无公开更新（二手来源）。
 - **Inception Labs：** 首批商用 dLLM（Mercury Coder Mini/Small）；Mercury 2（2026-02）号称首个扩散推理语言模型，在 Blackwell 上约 1,000 tok/s（自报）。
 - **inclusionAI / 蚂蚁：** LLaDA 一脉；LLaDA2.0 把 AR→扩散转换扩展到 100B MoE。
-- **Qwen / Moonshot：** 生产级线性混合模型（Qwen3-Next、Qwen3.5；Kimi Linear、以 KDA+MLA 3:1 构建的 Kimi K3）。
-- **DeepSeek / 智谱：** 学习式稀疏注意力（V3.2 中的 DSA，被 GLM-5 采用；V4 中的 CSA+HCA）。
+- **Qwen / Moonshot：** 生产级线性混合模型（Qwen3-Next、Qwen3.5；Kimi Linear、以 KDA+MLA 3:1 构建的 Kimi K3；Kimi K3.1 Pro把MLA层换成了Gated DSA）。
+- **DeepSeek / 智谱：** 学习式稀疏注意力（V3.2 中的 DSA，被 GLM-5 采用；V4 中的 CSA+HCA）；GLM-5.4（2026-11）在MLA+DSA之上加入了循环（looped）层。
 - **MiniMax：** M1 用混合架构 → M2 用全注意力 → M3 用块稀疏 MSA——这是业内最明确的一次公开回调。
 - **NVIDIA：** Mamba-2/Transformer(/MoE) 混合模型（Nemotron-H、Nano 2、Nemotron 3），连同数据和配方一并发布。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 离散扩散从 D3PM 发展到 SEDD 和 MDLM（2023–24），随后 **LLaDA**（2025-02）把掩码扩散扩展到 8B。Mamba/Mamba-2 和 Gated DeltaNet 使线性循环层具备竞争力，Jamba/Nemotron-H 证明混合架构可以规模化；DeepSeek-V3 使 MTP 成为主流，NSA/MoBA 则使稀疏注意力变得可训练。
 
 **2025 年中 → 2026 年 11 月更新：**
@@ -51,6 +51,12 @@
 - **SSM 混合模型（2025-08 → 2026-03）。** Nemotron Nano 2（28 Mamba-2 + 28 FFN + 6 注意力；相对 Qwen3-8B 吞吐量最高 6.3×；[arXiv:2508.14444](https://arxiv.org/abs/2508.14444)）；Nemotron 3 Mamba-2/MoE 家族，其中 Super 以 NVFP4 预训练（[arXiv:2512.20856](https://arxiv.org/abs/2512.20856)）；**Mamba-3** 加入复数值状态转移和 MIMO 解码（[arXiv:2603.15569](https://arxiv.org/abs/2603.15569)）。
 - **超越"预测后 k 个 token"的 MTP（2025-10 → 2026-02）。** Future Summary Prediction 预测长程未来的紧凑摘要，在 3B/8B 规模上优于 NTP 和 MTP（[arXiv:2510.14751](https://arxiv.org/abs/2510.14751)）；自蒸馏把 NTP 模型转换为独立的 MTP 解码器，在 GSM8K 上提速 >3×，准确率损失 <5%（[arXiv:2602.06019](https://arxiv.org/abs/2602.06019)）。
 
+**2026年11月 → 12月更新：**
+- **扩散与AR之间的计算差距缩小（2026-10 → 2026-11）。** 在约1,700个模型上，常被引用的16×差距在精确似然下为12.8×；若采用编码器-解码器块扩散，块大小32时为7.8×、块大小8时为4.6×、块大小4时为3.0×（[arXiv:2610.17590](https://arxiv.org/abs/2610.17590)）。MoE块扩散语言模型Clover-35B-A3B-Preview把对先前各块的Gated DeltaNet记忆与当前块内的双向softmax注意力结合起来，自报SWE-bench Verified得分73.6、单张GB300上约680 tok/s（[arXiv:2611.24636](https://arxiv.org/abs/2611.24636)）；MBZUAI的K2-Horizon加入了"Uno"无损扩散适配器，解码最多提速2.2×（[arXiv:2611.21003](https://arxiv.org/abs/2611.21003)）。
+- **线性注意力的状态稳定性（2026-11）。** Stable Gated DeltaNet-2把长上下文训练失败归因于擦除中读取方向与修改方向的不对称：擦除算子是非正规（non-normal）的，其增益会累积成状态的指数增长，即使没有写入也是如此；对称擦除加上由衰减调节的残差写入，可给出$O(T)$的状态范数上界，同时保留分块并行性（[arXiv:2611.34051](https://arxiv.org/abs/2611.34051)）。Muir发现GDN式更新对擦除的敏感度远低于对写入的敏感度，因此擦除门可以是低秩的（[arXiv:2611.08376](https://arxiv.org/abs/2611.08376)）。
+- **稀疏softmax成为混合架构的搭档（2026-11）。** Kimi K3.1 Pro（开放权重，2.8T/激活104B，1M上下文，通过量化感知训练（QAT）实现MXFP4权重/MXFP8激活）使用69个KDA层 + 24个**Gated DSA**层，取代了K3中的Gated MLA；腾讯Hy4（770B/49B）在MLA之上运行带IndexCache的Gated DSA；百度ERNIE-5.5-Flash-Base把37个高度压缩注意力层与6个MLA+DSA层混合使用。Native Position Reindexing为每个query所选中的key分配连续的位置，使相对距离受注意力预算而非序列长度约束（[arXiv:2611.37952](https://arxiv.org/abs/2611.37952)）；FlashMorph2在把Transformer转换为混合模型时，通过端到端评估采样出的混合结构来决定哪些层保留全注意力（[arXiv:2611.24809](https://arxiv.org/abs/2611.24809)）。
+- **循环深度：产品宣称 vs 受控消融（2026-11）。** 智谱Z.ai的GLM-5.4（约750B）把第27–54层运行两遍（78个不同的层，每个token共经过106次层计算，每一遍都通过门控汇入残差流），由GLM-5基座经继续训练转换而来；第二遍复用第一遍的稀疏KV和indexer选择结果，并额外加一个128-token滑动窗口。Z.ai报告称在一个30B测试中训练计算约多10%、输出长度缩短10–14%，但发布时未公布基准成绩。LoopTitan在匹配的非重访对照下发现，重访层在MoE中"几乎什么也换不来"——报告中的收益来自网络形状和残差尺度（[arXiv:2611.34821](https://arxiv.org/abs/2611.34821)）。
+
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
 - **"写出掩码扩散的训练损失，并解释 $1/t$ 权重。"** 吸收态噪声下的 ELBO；每个被掩码位置贡献的交叉熵按掩码率的倒数加权。
@@ -60,7 +66,7 @@
 - **"MTP vs 投机解码 vs 扩散？"** MTP = 带额外预测头的 AR（自草稿，通过验证保持精确）；扩散 = 非自回归的并行去噪（相对于任何 AR 分布都不是精确的）。
 
 ## 开放问题
-dLLM 能否在前沿规模上弥合质量差距（以及推理/RL 能否迁移到 dLLM）、当困惑度具有误导性时该用什么标尺、如何为扩散模型做精确似然的 RL、约 3:1 混合与稀疏 softmax 哪个更能保留长链推理（Kimi vs MiniMax）、面向 1M+ 上下文的最优压缩/选择层级，以及这些设计如何与 FP4 训练和分离式服务相互作用，都是开放问题。
+dLLM 能否在前沿规模上弥合质量差距（以及推理/RL 能否迁移到 dLLM）、当困惑度具有误导性时该用什么标尺、如何为扩散模型做精确似然的 RL、约 3:1 混合与稀疏 softmax 哪个更能保留长链推理（Kimi vs MiniMax——如今还有两者兼备的混合，如Kimi K3.1 Pro）、循环深度在排除形状与残差尺度等混杂因素后是否还有额外收益、面向 1M+ 上下文的最优压缩/选择层级，以及这些设计如何与 FP4 训练和分离式服务相互作用，都是开放问题。
 
 ## 参考文献
 - Austin, J. et al. (2021). *Structured Denoising Diffusion Models in Discrete State-Spaces (D3PM).* arXiv:2107.03006.
@@ -75,3 +81,6 @@ dLLM 能否在前沿规模上弥合质量差距（以及推理/RL 能否迁移�
 - DeepSeek-AI (2025). *DeepSeek-V3.2 (DeepSeek Sparse Attention).* arXiv:2512.02556.
 - NVIDIA (2025). *Nemotron Nano 2.* arXiv:2508.14444.
 - Gloeckle, F. et al. (2024). *Better & Faster Large Language Models via Multi-token Prediction.* arXiv:2404.19737.
+- Kuleshov group (2026). *Revisiting the 16x compute gap: diffusion vs AR LMs.* arXiv:2610.17590.
+- Multiple authors (2026). *Stable Gated DeltaNet-2.* arXiv:2611.34051.
+- Shanghai AI Lab (2026). *LoopTitan: what does parameter revisit buy an MoE?* arXiv:2611.34821.

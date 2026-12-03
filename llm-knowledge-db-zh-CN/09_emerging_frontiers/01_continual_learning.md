@@ -1,6 +1,6 @@
 # 持续学习（Continual Learning）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [长上下文与记忆](00_long_context_and_memory.md) · [LoRA 及其变体](../06_efficiency/01_LoRA_and_variants.md) · [测试时训练](03_test_time_training.md) · [知识蒸馏](../06_efficiency/03_knowledge_distillation.md)
 > **关键论文：** Kirkpatrick et al. 2017 EWC ([arXiv:1612.00796](https://arxiv.org/abs/1612.00796)) · French 1999 Catastrophic Forgetting · Ke et al. 2023 Continual Pretraining ([arXiv:2302.03241](https://arxiv.org/abs/2302.03241)) · Ibrahim et al. 2024 Simple Continual Pretraining ([arXiv:2403.08763](https://arxiv.org/abs/2403.08763)) · Lin et al. 2025 Sparse Memory Finetuning ([arXiv:2510.15103](https://arxiv.org/abs/2510.15103))
 
@@ -35,14 +35,14 @@
 
 ## 各实验室观点
 - **前沿实验室**主要通过**检索 + 定期重训**而非在线持续学习来处理"新知识"（RAG 更新知识库；新一代模型刷新权重——如今每家实验室的节奏约为 4–8 周，这本身就是一种粗粒度的持续学习）。智能体通过上下文工程和压缩而不是权重更新获得"记忆"。
-- **Google Research：** **Nested Learning / HOPE** 把架构和优化器重新表述为以不同更新频率运行的嵌套学习器，明确瞄准持续学习。
+- **Google Research：** **Nested Learning / HOPE** 把架构和优化器重新表述为以不同更新频率运行的嵌套学习器，明确瞄准持续学习；2026年的**睡眠框架（sleep framework）**又在Hope上加入了离线的醒/睡固化。
 - **Meta FAIR：** 在记忆层模型上做**稀疏记忆微调**，作为抗遗忘的更新路径。
 - **Thinking Machines：** "LoRA Without Regret" 与同策略蒸馏的结果，重新定义了廉价的适配器更新以及领域训练后的行为恢复。
 - **学术界/DeepMind：** 可塑性丧失研究（持续 RL、"休眠神经元"现象）、EWC 一脉以及回放研究。
 - **开源社区：** 持续预训练配方（Llama/Qwen 的领域/语言适配）和按任务的适配器被广泛使用。
 - **测试时训练研究者**把持续/在线适应视为推断（inference）的一部分（见[测试时训练](03_test_time_training.md)）。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 实用的**持续预训练配方**（重新预热/重新衰减 + 回放）成为无需完整重训、低成本地用新数据/新时间段更新基座模型的标准做法。**可塑性丧失**作为一种独立的失效模式受到关注。**基于 LoRA 的持续学习**和**模型合并**（对任务专用模型取平均）成为廉价的组合工具。然而，针对"知识过时"的主流*生产*答案仍是 **RAG + 定期重训**，真正的在线终身学习仍是开放的研究目标。
 
 **2025 年中 → 2026 年 11 月更新：**
@@ -53,6 +53,12 @@
 - **LoRA Without Regret（2025-09）。** 在所有层（尤其是 MLP/MoE）上使用 LoRA，配合约 10× 的学习率即可匹配完整微调；对于 RL，由于策略梯度每个 episode 只吸收约 1 比特信息，即使秩为 1 也足够（博客；二手报道）——这支持了基于适配器、低干扰的更新方式。
 - **更新落在哪里（2026-03）。** PRISM 报告称，中期训练重构了 >90% 的权重，而 RL 只对约 5% 的参数做稀疏更新（[arXiv:2603.17074](https://arxiv.org/abs/2603.17074)）；结合 CMU 的发现——专门数据引入的*时机*与其混合权重相互作用（[arXiv:2510.14865](https://arxiv.org/abs/2510.14865)）——这把遗忘重新界定为"*哪个阶段*在编辑权重"的属性。
 
+**2026年11月 → 12月更新：**
+- **睡眠阶段的固化（2026-10-27，Google Research）。** Behrouz与Mirrokni的睡眠框架在Hope上交替进行醒与睡两个阶段：通过GKD式同策略蒸馏加RL模仿，把短期记忆固化进低秩MoE块，随后剪除临时参数，并由"做梦（dreaming）"生成合成样本。报告称在持续翻译（满语、Kalamang语）上遗忘接近于零，并在BABILong上可扩展到10M token（arXiv:2606.03979；Google Research博客）——在一个离线循环中结合了回放、蒸馏与参数隔离。
+- **RL会内生地遗忘（2026-11-26，Microsoft Research）。** 同策略RL之所以遗忘，是因为不断演化的策略决定了自己的数据分布；按时间顺序回放一次RL运行中的成功轨迹，比打乱顺序回放导致*更多*遗忘和更低的解覆盖率，论文把成功轨迹回放作为修复手段加以研究（[arXiv:2611.35529](https://arxiv.org/abs/2611.35529)）——这是对"RL比SFT遗忘更少"这一说法的一个限定。
+- **无需数据地把上下文转为权重（2026-10）。** 字节跳动Seed的Cortex生成前瞻性查询，并把以上下文为条件的输出蒸馏成可合并的低秩或FFN更新，在4B到120B规模上位于"固化 vs 保留"的帕累托前沿（[arXiv:2610.20399](https://arxiv.org/abs/2610.20399)）；Google的On-Policy Self-Training只从主题描述出发，自行生成查询和特权推理轨迹，在各领域获得提升的同时保留了其他方面的能力（[arXiv:2610.32770](https://arxiv.org/abs/2610.32770)）。
+- **衡量经验带来的提升（2026-10 → 2026-11）。** Continual Learning Exam（CLE）包含120个由专家编写的任务，每个任务是一个5级阶梯（共600级、89种角色），后面的级别需要用到前面级别积累的经验（[arXiv:2610.33956](https://arxiv.org/abs/2610.33956)）；Anthropic的智能体记忆研究报告称，记忆使Opus 5在CL-Bench上从0.564提升到0.828——这是权重更新方法需要面对的一个强非参数基线。
+
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
 - **"什么是灾难性遗忘，为什么会发生？"** 新任务的梯度覆盖了编码旧任务的共享权重。
@@ -61,7 +67,7 @@
 - **"为什么实验室常用 RAG 而不是更新权重？"** 把变化的知识外部化可以避免遗忘/重训成本——更新数据库，而不是模型。
 - **"稳定性–可塑性困境？"** 保留旧知识 vs 吸收新知识；这是核心矛盾。
 - **"你的领域微调破坏了指令遵循——如何在不重做后训练的情况下修复？"** 从领域训练前的检查点做同策略蒸馏（在学生自己的样本上做稠密反向 KL）、回放通用 SFT 数据，或限制更新范围（全层 LoRA、稀疏记忆槽位）。
-- **"为什么 RL 可能比 SFT 遗忘更少？"** RL 的更新稀疏/信息量低（每个 episode 约 1 比特；约 5% 的参数变动），而 SFT/中期训练会改写大部分权重。
+- **"为什么 RL 可能比 SFT 遗忘更少？"** RL 的更新稀疏/信息量低（每个 episode 约 1 比特；约 5% 的参数变动），而 SFT/中期训练会改写大部分权重。但RL仍会*内生地*遗忘——策略自己选择训练数据——而回放成功轨迹（打乱顺序，而非按时间顺序）可以缓解这一问题。
 
 ## 开放问题
 真正**无界的终身学习**——既不遗忘也不丧失可塑性——尚未解决。多时间尺度架构（HOPE）、稀疏记忆层或测试时训练的权重能否扩展到前沿模型，以及如何让*已部署*模型的更新变得安全（一次权重更新也是一次未经审查的行为变化），是新的开放问题。可靠且精准地更新**参数化知识**（无副作用的编辑）、在部署期间**在线**学习，以及 SGD 训练的网络*为何*会遗忘（以及大脑如何避免遗忘）这一深层问题，仍是连接机器学习、神经科学和系统的核心开放问题。
@@ -76,3 +82,5 @@
 - Stanford/NVIDIA et al. (2025). *End-to-End Test-Time Training for Long Context (TTT-E2E).* arXiv:2512.23675.
 - CMU et al. (2025). *Midtraining Bridges Pretraining and Posttraining Distributions.* arXiv:2510.14865.
 - Google Research (2025). *Nested Learning / HOPE.* NeurIPS 2025; Google Research blog.
+- Behrouz, A., Mirrokni, V. (2026). *The sleep framework: a new way for LLMs to retain knowledge in continual learning.* arXiv:2606.03979; Google Research blog.
+- Microsoft Research (2026). *Endogenous Forgetting in RL Post-Training.* arXiv:2611.35529.

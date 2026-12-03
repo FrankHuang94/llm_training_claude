@@ -1,6 +1,6 @@
 # Paper Discussion Questions
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Common Technical Questions](01_common_technical_questions.md) · [Post-Training Overview](../03_posttraining/00_posttraining_overview.md) · [Scaling Laws](../00_foundations/04_scaling_laws.md) · [Frontier Open Problems](../09_emerging_frontiers/05_frontier_open_problems.md)
 
 ## Overview
@@ -109,7 +109,15 @@ Expect these in 2026 loops; they define the current recipe for pretraining, RL p
 
 ### METR Time Horizons (Kwa et al., 2025; arXiv:2503.14499) + OpenAI "Why we no longer evaluate SWE-bench Verified" (2026)
 - **Contribution:** logistic-fit 50% horizon as a capability scale (doubling ~7 → ~4.3 months); benchmark audits show flawed tests and contamination.
-- **Discuss:** measurement ceilings (~16 h), harness variance, eval awareness.
+- **Discuss:** measurement ceilings (TH1.1 saturated at ~16 h; METR's 2026-11 TH2 suite reports ~40 h with very wide CIs), harness variance, eval awareness.
+
+### On-Policy Distillation Dynamics (2026): Learning Dynamics of OPD (arXiv:2611.08016) · Semi-OPD (NVIDIA, arXiv:2610.11291) · SH-OPD (arXiv:2611.20687) · O³PD (arXiv:2611.02112)
+- **Contribution:** OPD (per-token reverse KL on student samples) is now a default post-training primitive, and 2026 work studies its dynamics and cost. *Learning Dynamics* splits the loop into signal→parameter update and update propagation across prefixes and the rollout distribution: students can respond weakly despite large teacher disagreement, improving local agreement can *increase* failed continuations, and offline distillation first may not raise accuracy but enlarges later OPD gains. *Semi-OPD*: distilling on offline rollouts from the initial student beats standard OPD in 14 of 17 teacher–student pairs (1.5B–235B), up to +13.6% accuracy with an 11.4× training speedup. *SH-OPD*: one shared random horizon per batch gives slightly better math accuracy at ~45% of the per-update cost. *O³PD*: matching only the ordering of the teacher's top-K tokens removes sensitivity to teacher calibration and temperature.
+- **Discuss:** derive OPD as dense-reward RL; why it beats SFT on teacher samples (exposure bias); whether fresh on-policy samples are needed at every step; what local-vs-global agreement implies for credit assignment.
+
+### Matched-Compute Reality Checks (2026): Dense Rewards in GRPO (arXiv:2611.13560) · Self-Distillation in Agentic RL (arXiv:2610.19789) · Multi-Turn Agentic RL (arXiv:2611.06483) · LoopTitan (arXiv:2611.34821)
+- **Contribution:** charging each method for its generated tokens and GPU-hours changes conclusions. Monte-Carlo step-level process rewards spent 91% of generated tokens on continuations, so per-update comparisons with GRPO mislead; a 132-run (~12k H800 GPU-hour) re-run of 10 self-distillation methods against GRPO finds published gains largely do not survive matched baselines; agentic-RL gains shrink under tight turn budgets and show up mainly as error recovery (Pass@(K,T)); looped-MoE gains vanish against matched non-revisit controls, explained instead by network shape and residual scale.
+- **Discuss:** what a fair baseline must hold fixed (tokens, GPU-hours, turn budget, network shape); which ablation you would demand before believing a new method.
 
 ### Honorable mentions (2025–2026)
 Absolute Zero and SPICE (self-play), Rubrics as Rewards, DeepSeekMath-V2 (verifier-as-reward), PRISM (midtraining sets RL ceilings), V-JEPA 2 (latent-space planning), TTT-E2E (long context as test-time learning), LLaDA2.0 / Mercury (diffusion LMs), Mamba-3, Constitutional Classifiers++, Persona Vectors.

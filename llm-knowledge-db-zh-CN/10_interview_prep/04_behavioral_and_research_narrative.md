@@ -1,6 +1,6 @@
 # 行为面试与研究叙事（Behavioral and Research Narrative）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [实验室对比矩阵](../08_lab_roadmaps/06_lab_comparison_matrix.md) · [前沿开放问题](../09_emerging_frontiers/05_frontier_open_problems.md) · [论文讨论问题](02_paper_discussion_questions.md)
 
 ## 概述
@@ -19,7 +19,7 @@
 **展现研究品味。** 解释你*为什么*选择这个问题、有更多计算/时间你会做什么，以及你在哪里犯过错。实验室招人看重的是对*什么值得做*的判断力，而不仅仅是执行力。
 
 ## "当前 LLM 研究中最让你兴奋的是什么？"
-这个几乎必问的问题考察你的视野和真实兴趣。好的回答：**选一个具体的前沿方向**，解释其**关键开放问题**以及正反两方的最新证据，并联系到**你能贡献什么**。可参考[前沿开放问题](../09_emerging_frontiers/05_frontier_open_problems.md)：推理鲁棒性、可扩展监督、可解释性、样本效率、智能体/长时程规划、高效架构。在 2026 年末显得*与时俱进*的话题：RL 计算扩展与目标函数设计（ScaleRL、GSPO/CISPO）、训练–推断数值问题、面向智能体式 RL 的环境扩展、同策略蒸馏（on-policy distillation）、面向 1M 上下文的稀疏/混合注意力、FP4 训练、评测意识与基准有效性、奖励投机（reward hacking）→ 涌现性失准、思维链可监控性、自动化对齐研究。避免空泛的炒作（"AGI 很令人兴奋"）；要表明你在跟踪真实的论文并有自己的观点。
+这个几乎必问的问题考察你的视野和真实兴趣。好的回答：**选一个具体的前沿方向**，解释其**关键开放问题**以及正反两方的最新证据，并联系到**你能贡献什么**。可参考[前沿开放问题](../09_emerging_frontiers/05_frontier_open_problems.md)：推理鲁棒性、可扩展监督、可解释性、样本效率、智能体/长时程规划、高效架构。在 2026 年末显得*与时俱进*的话题：RL 计算扩展与目标函数设计（ScaleRL、GSPO/CISPO）、训练–推断数值问题、面向智能体式 RL 的环境扩展、同策略蒸馏（on-policy distillation）、面向 1M 上下文的稀疏/混合注意力、FP4 训练、评测意识与基准有效性、奖励投机（reward hacking）→ 涌现性失准、思维链可监控性、自动化对齐研究；以及自2026年11月以来的训练时能力限制与作为风险类别的AI自我改进、可被测量的CoT可监控性侵蚀、依赖测试框架（harness）的基准分数、作为治理手段的困惑度阈值，以及同策略蒸馏的动力学。避免空泛的炒作（"AGI 很令人兴奋"）；要表明你在跟踪真实的论文并有自己的观点。
 
 **模板：** *"我最感兴趣的是[具体领域，例如面向推理的 RL]。开放问题是[例如 RLVR 是创造了新的推理能力，还是放大了潜在能力]。最近的工作如[R1 / GSM-Symbolic]表明[证据]。我希望从事[具体方向]，这与我博士期间关于[X]的工作相关。"*
 
@@ -27,13 +27,13 @@
 
 ## "为什么选择这家实验室？"——量身定制
 利用[实验室对比矩阵](../08_lab_roadmaps/06_lab_comparison_matrix.md)给出*具体*、不空泛的回答：
-- **Anthropic：** 对齐/可解释性使命、Constitutional AI（宪法于 2026-01 重写）、**负责任扩展政策（RSP）v3**（2026-02：每 3–6 个月发布经外部审查的风险报告，公开的 Frontier Safety Roadmap）、受限发布的 Mythos 级模型（Project Glasswing；Fable/Mythos 同权重分级）、在运营中使用可解释性（Constitutional Classifiers++、白盒评测意识审计）、自动化对齐研究、长时程智能体（Claude Code、Agent SDK）。
-- **OpenAI：** 推理 + 推断时扩展、长时程智能体式 RL（Codex，自 GPT-5.4 起原生计算机操作（computer use））、大规模交付（GPT-6 Astra/Sol/Luna）、**Preparedness Framework**（Astra 是首个获得"Critical"级网络安全评级的模型；Daybreak 可信访问）、CoT 可监控性与 confessions 研究、gpt-oss 开放权重、多供应商算力（NVIDIA、AMD、Broadcom、Cerebras）。
-- **Google DeepMind：** TPU/JAX（Ironwood；TPU 8t/8i 拆分）、Gemini 3.x 与 Deep Think（IMO 2025 金牌）、多模态与世界模型（Genie 3、Veo 3）、长上下文与学习式记忆（Titans/ATLAS/HOPE）、**Frontier Safety Framework v3**、机器人（Gemini Robotics 2）；自 2026-08 起采用新的领导架构。
-- **Meta：** 2026 年从开放的 Llama 转向 Meta Superintelligence Labs 的**闭源 Muse** 系列（Muse Spark、Muse Wonder）——应围绕前沿智能体模型和 MSL 的算力来表达兴趣，同时 FAIR 仍在做开放研究（V-JEPA 2、记忆层、PyTorch/系统）。不要再把"开放权重"当作 Meta 的身份标签。
-- **DeepSeek / Moonshot / Qwen / 智谱：** 公开进行的架构与效率创新（DSA → CSA/HCA、KDA 混合、MuonClip、mHC、FP4 量化感知训练）、万亿参数级开放混合专家（MoE）模型、异步 RL 基础设施（slime）。
+- **Anthropic：** 对齐/可解释性使命、Constitutional AI（宪法于 2026-01 重写）、**负责任扩展政策（RSP）v3**（2026-02：每 3–6 个月发布经外部审查的风险报告，公开的 Frontier Safety Roadmap；最新修订为v3.4，2026-07）、受限发布的 Mythos 级模型（Project Glasswing；Fable/Mythos 同权重分级）、在运营中使用可解释性（Constitutional Classifiers++、白盒评测意识审计）、自动化对齐研究、长时程智能体（Claude Code、Agent SDK）；如今已是上市公司（纳斯达克代码ANT；IPO于2026-11-18定价），Fable 5.2/Mythos 5.2（2026-11）在发布时其AI研发能力在训练期间被刻意限制。
+- **OpenAI：** 推理 + 推断时扩展、长时程智能体式 RL（Codex，自 GPT-5.4 起原生计算机操作（computer use））、大规模交付（GPT-6 Astra/Sol/Luna → GPT-6.2 Astra/Sol，2026-11）、**Preparedness Framework**（Astra 是首个获得"Critical"级网络安全评级的模型；Daybreak 可信访问；GPT-6.2 Astra是首个在AI自我改进类别中被评为High级的已发布模型）、训练运行管控（Control Room、不接入实时互联网的前沿训练、与METR、Apollo、Transluce和Goodfire合作的嵌入式评估）、CoT 可监控性与 confessions 研究、gpt-oss 开放权重、多供应商算力（NVIDIA、AMD、Broadcom、Cerebras）。
+- **Google DeepMind：** TPU/JAX（Ironwood；TPU 8t/8i 拆分）、Gemini 4"元素"家族（Argon、Carbon、Hydrogen、Neon；2026-09 → 2026-11）与 Deep Think（IMO 2025 金牌）、多模态与世界模型（Genie 3 → Genie 4、Veo 3）、长上下文与学习式记忆（Titans/ATLAS/HOPE、睡眠框架）、**Frontier Safety Framework v3**（v3.1，2026-04）、机器人（Gemini Robotics 2.5，训练时以Gemini 4 Argon作为模拟引擎）；自 2026-08 起采用新的领导架构。
+- **Meta：** 2026 年从开放的 Llama 转向 Meta Superintelligence Labs 的**闭源 Muse** 系列（Muse Spark、Muse Wonder）——应围绕前沿智能体模型和 MSL 的算力来表达兴趣，同时 FAIR 仍在做开放研究（V-JEPA 2、记忆层、PyTorch/系统），Meta也仍在发布落后其闭源前沿一代的开放模型（采用Apache 2.0许可的约30B的Muse Glimmer；采用自定义许可证的816B-A42B的Muse Spark Open）。不要再把"开放权重"当作 Meta 的身份标签。
+- **DeepSeek / Moonshot / Qwen / 智谱：** 公开进行的架构与效率创新（DSA → CSA/HCA、KDA 混合、MuonClip、mHC、FP4 量化感知训练）、万亿参数级开放混合专家（MoE）模型、异步 RL 基础设施（slime）；2026-11：Kimi K3.1 Pro开放权重（KDA + Gated DSA，MXFP4量化感知训练）与GLM-5.4的循环层——而Qwen的旗舰模型（Qwen4-Max）转为闭源。
 - **Mistral：** 欧洲开放权重前沿（Mistral Large 4，约 1.05T MoE，2026-10 开放权重；被描述为中国以外最强的开放模型）、采用 Apache 许可的 Mistral 3 系列。
-- **NVIDIA（研究）：** 连同数据与配方完全开放的模型（Nemotron 3 Mamba-MoE 混合、NVFP4 预训练）、软硬件协同设计。
+- **NVIDIA（研究）：** 连同数据与配方完全开放的模型（Nemotron 3 Mamba-MoE 混合、NVFP4 预训练）、软硬件协同设计；尚待完成的Hugging Face收购（2026-09达成协议），以及自黄仁勋（Jensen Huang）于2026-11辞职以来由Colette Kress担任临时CEO。
 引用他们**具体的论文/产品**，并与你的兴趣/技能联系起来。空泛的回答（"你们是最好的实验室"）是危险信号。
 
 ## 常见行为问题（及应对方法）

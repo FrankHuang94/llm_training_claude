@@ -1,6 +1,6 @@
 # 长上下文与记忆（Long Context and Memory）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [上下文窗口扩展](../06_efficiency/06_context_window_extension.md) · [非 Transformer 架构](04_neuromorphic_and_non_transformer.md) · [扩散与混合语言模型](06_diffusion_and_hybrid_language_models.md) · [智能体框架](../04_reasoning_and_agents/04_agentic_frameworks.md)
 > **关键论文：** Liu et al. 2023 Lost in the Middle ([arXiv:2307.03172](https://arxiv.org/abs/2307.03172)) · Packer et al. 2023 MemGPT ([arXiv:2310.08560](https://arxiv.org/abs/2310.08560)) · Behrouz et al. 2024 Titans ([arXiv:2501.00663](https://arxiv.org/abs/2501.00663)) · Gemini Team 2024 (1M+ context) ([arXiv:2403.05530](https://arxiv.org/abs/2403.05530)) · Kimi Team 2025 Kimi Linear ([arXiv:2510.26692](https://arxiv.org/abs/2510.26692))
 
@@ -37,13 +37,13 @@
 **混合方案：长上下文 + 检索 + 结构化记忆。** 用长上下文做稠密的任务内推理；用 **RAG/向量记忆**承载大规模外部知识；用 **MemGPT 式分页**、压缩和智能体笔记实现跨会话持久化。用 **MLA/GQA + 量化 + 驱逐/分页**管理 KV；在 1M 规模上，开放模型通过 **约 3:1 的线性:全注意力混合**（Gated DeltaNet/KDA + 全注意力/MLA 层）或**在（压缩后的）KV 上做学习式 top-k 稀疏注意力**（DSA → CSA/HCA）让上下文变得可负担。用**长文档**训练，并用**多跳**长上下文基准（而不仅是大海捞针）评测。新兴的**学习式记忆**模块（Titans/ATLAS/HOPE）、**测试时训练得到的权重**（TTT-E2E）以及 **SSM/注意力混合**（见[非 Transformer](04_neuromorphic_and_non_transformer.md)、[扩散与混合语言模型](06_diffusion_and_hybrid_language_models.md)）瞄准的是次二次复杂度的持久记忆。
 
 ## 各实验室观点
-- **Google DeepMind：** 率先在生产中提供 1–2M token 上下文（Gemini 1.5 起），并开展面向 10M+ 的研究（ATLAS、Nested Learning/HOPE）；如今已不再独占 1M。
-- **OpenAI/Anthropic：** 从 128K–200K 扩展到 **约 1M** 窗口（Claude Opus 4.6 于 2026-02 推出 1M beta 并配有上下文压缩；GPT-5.4 和 GPT-6 Astra 约 1.05M），强调*可靠*利用（多针 MRCR）以及智能体层面的记忆（压缩、并行子智能体）。
-- **中国开放权重实验室（DeepSeek、Moonshot、Qwen、MiniMax）：** 把 1M 上下文当作架构问题——DSA/CSA/HCA（DeepSeek）、KDA+MLA 混合（Kimi）、Gated DeltaNet 混合（Qwen）、块稀疏 MSA（MiniMax M3）。
+- **Google DeepMind：** 率先在生产中提供 1–2M token 上下文（Gemini 1.5 起），并开展面向 10M+ 的研究（ATLAS、Nested Learning/HOPE、2026年的醒/睡（wake/sleep）框架）；如今已不再独占 1M，不过Gemini 4 Hydrogen（2026-11）支持1M输入并配以最高1M的输出。
+- **OpenAI/Anthropic：** 从 128K–200K 扩展到 **约 1M** 窗口（Claude Opus 4.6 于 2026-02 推出 1M beta 并配有上下文压缩；GPT-5.4 和 GPT-6 Astra 约 1.05M；到2026-11，所有现行Claude模型均为1M上下文/128K输出，GPT-6.2 Astra为1.05M，最大输入922K），强调*可靠*利用（多针 MRCR）以及智能体层面的记忆（压缩、并行子智能体）。
+- **中国开放权重实验室（DeepSeek、Moonshot、Qwen、MiniMax）：** 把 1M 上下文当作架构问题——DSA/CSA/HCA（DeepSeek）、KDA+MLA 混合（Kimi K3）正转向KDA+Gated DSA（K3.1 Pro）、Gated DeltaNet 混合（Qwen）、块稀疏 MSA（MiniMax M3）。
 - **学术界/初创公司：** MemGPT（Letta）、Titans、Infini-attention、RMT、TTT-E2E——外部与学习式记忆架构；用 RL 训练的记忆工具（AgeMem、Memory-R1）。
 - **SSM 实验室 / NVIDIA：** 以 Mamba 系列混合模型（Nemotron 3，1M 上下文）作为长上下文的基底。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **1–2M token** 上下文已上线（Gemini）；研究朝 10M+ 推进。**学习式测试时记忆**（Titans）和**压缩式循环**记忆取得进展。**智能体/持久记忆**系统（MemGPT/Letta、助理中的记忆功能）在个性化和长时程智能体场景中走向成熟。新的**长上下文推理**基准（RULER、∞-Bench、LongMemEval）暴露了有效与名义之间的差距，使研究重心转向*可用*记忆。争论焦点：扩展上下文 vs 构建显式记忆 vs 更换架构（SSM）。
 
 **2025 年中 → 2026 年 11 月更新：**
@@ -54,6 +54,12 @@
 - **门控注意力修复注意力汇聚点并改善长度泛化（2025-05）。** 在 SDPA 之后加一个逐头 sigmoid 门，把首 token 注意力从 46.7% 降到 4.8%，RULER 提升 >10 分；已在 Qwen3-Next 中采用（[arXiv:2505.06708](https://arxiv.org/abs/2505.06708)）。
 - **面向智能体的上下文工程与学习式记忆（2025-09 → 2026-01）。** Anthropic 的指南把上下文视为受"上下文腐化"制约的有限注意力预算（压缩、笔记、子智能体、即时检索）；**AgeMem** 把存储/检索/更新/丢弃/总结变为策略的工具动作，并用逐步 GRPO 训练（[arXiv:2601.01885](https://arxiv.org/abs/2601.01885)）。
 
+**2026年11月 → 12月更新：**
+- **把上下文固化进权重（2026-10）。** Google的睡眠框架（sleep framework；Behrouz & Mirrokni；arXiv:2606.03979）在Hope上交替进行醒（wake）与睡（sleep）两个阶段：通过GKD式同策略蒸馏加RL模仿，把短期记忆固化进低秩MoE块，随后剪除临时参数，并由"做梦（dreaming）"生成合成样本——报告称在BABILong上可扩展到10M token（Google Research博客）。字节跳动Seed的Cortex把以上下文为条件的输出蒸馏成可合并的低秩或FFN更新（4B–120B；[arXiv:2610.20399](https://arxiv.org/abs/2610.20399)）；清华的Latent Compaction则在冻结权重的情况下通过测试时训练学习一个紧凑的、针对特定文档的KV缓存（[arXiv:2610.20582](https://arxiv.org/abs/2610.20582)）。
+- **"你不需要长上下文"（2026-11-03，NVIDIA）。** 在开放前沿模型上，靠后的token成本最高可达7倍；而在频繁压缩（compaction）的情况下，前沿语言模型在长时程和长输入任务上几乎不损失准确率——即使在SWE任务上每个上下文只执行一个动作也是如此（[arXiv:2611.05306](https://arxiv.org/abs/2611.05306)）。Mosaic把因压缩或子智能体分叉而跨越多个会话的轨迹上的RL形式化，并反对把一个轨迹级优势广播给每个会话（[arXiv:2610.22174](https://arxiv.org/abs/2610.22174)）。
+- **把智能体记忆视为一个层级结构（2026-11-06，Anthropic）。** "The components of agent memory"区分了对话记录（transcript）、笔记、wiki和注入的上下文，并用"做梦"把笔记与原始对话记录相互核对；记忆使Opus 5在CL-Bench上从0.564升至0.828，而把做梦从2个会话扩展到128个会话，使仅用wiki的准确率从13%升至48%。
+- **1M架构持续转向稀疏softmax（2026-11）。** Kimi K3.1 Pro（69个KDA + 24个Gated DSA）、腾讯Hy4（在MLA之上带IndexCache的Gated DSA）和GLM-5.4（MLA+DSA，其第二遍循环复用第一遍的稀疏KV）都提供1M上下文。Stable Gated DeltaNet-2把长上下文训练失败归因于非正规擦除算子导致的状态指数增长，并恢复了$O(T)$上界（[arXiv:2611.34051](https://arxiv.org/abs/2611.34051)）；Native Position Reindexing使稀疏注意力中的相对距离受注意力预算而非序列长度约束（[arXiv:2611.37952](https://arxiv.org/abs/2611.37952)）。
+
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
 - **"上下文和记忆有什么区别？"** 窗口内注意力（短暂、二次复杂度）vs 跨会话持久化/可检索的信息。
@@ -63,7 +69,7 @@
 - **"2026 年的开放模型如何让 1M 上下文变得可负担？"** 采用状态有界的约 3:1 线性（GDN/KDA）:全注意力混合，或在压缩 KV 上做 top-k 稀疏注意力（DSA/CSA）；要会 KV 大小公式，以及 MiniMax 关于多跳推理的反驳论点。
 
 ## 开放问题
-缩小**有效与名义**上下文之间的差距（在数百万 token 上进行真正的多跳推理）、有原则的**记忆管理**策略、**足够无损的压缩式记忆**、**无干扰**的参数化记忆，以及可靠的**长时程记忆评测**都尚未解决。混合/稀疏注意力是否会丢失长链推理所必需的东西（MiniMax 的观点），还是在公平比较下能与全注意力持平（Kimi Linear 的观点），仍无定论。未来究竟是"无限上下文"、显式记忆系统、测试时训练的权重，还是新架构，是一个开放且高风险的争论。
+缩小**有效与名义**上下文之间的差距（在数百万 token 上进行真正的多跳推理）、有原则的**记忆管理**策略、**足够无损的压缩式记忆**、**无干扰**的参数化记忆，以及可靠的**长时程记忆评测**都尚未解决。混合/稀疏注意力是否会丢失长链推理所必需的东西（MiniMax 的观点），还是在公平比较下能与全注意力持平（Kimi Linear 的观点），仍无定论。未来究竟是"无限上下文"、显式记忆系统、测试时训练的权重，还是新架构——抑或频繁压缩与离线固化会让1M窗口的大部分变得不再必要——是一个开放且高风险的争论。
 
 ## 参考文献
 - Liu, N. et al. (2023). *Lost in the Middle.* arXiv:2307.03172.
@@ -76,3 +82,5 @@
 - DeepSeek-AI (2025). *DeepSeek-V3.2 (DeepSeek Sparse Attention).* arXiv:2512.02556.
 - Qiu, Z. et al. (2025). *Gated Attention for Large Language Models.* arXiv:2505.06708.
 - Stanford/NVIDIA et al. (2025). *End-to-End Test-Time Training for Long Context (TTT-E2E).* arXiv:2512.23675.
+- Behrouz, A., Mirrokni, V. (2026). *The sleep framework: a new way for LLMs to retain knowledge in continual learning.* arXiv:2606.03979; Google Research blog.
+- NVIDIA (2026). *You don't need long context.* arXiv:2611.05306.

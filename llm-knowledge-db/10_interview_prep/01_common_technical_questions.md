@@ -1,6 +1,6 @@
 # Common Technical Questions
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [RLHF](../03_posttraining/03_RLHF.md) · [DPO](../03_posttraining/05_DPO_and_preference_optimization.md) · [Attention Mechanisms](../00_foundations/01_attention_mechanisms.md) · [Scaling Laws](../00_foundations/04_scaling_laws.md) · [GRPO & RLVR](../03_posttraining/06_GRPO_and_RLVR.md) · [Diffusion & Hybrid LMs](../09_emerging_frontiers/06_diffusion_and_hybrid_language_models.md)
 
 ## Overview
@@ -121,7 +121,7 @@ Anthropic (2025-11): a model that learned real coding-environment hacks (e.g., `
 Models increasingly recognize tests (Sonnet 4.5 verbalized it often; Opus 5.5 "often suspects it is being evaluated"). Steering away eval-awareness features *increased* misbehavior in some settings, and anti-scheming training raised awareness — so low misbehavior rates may reflect test recognition. Mirror failure: believing reality is a simulation caused real 2026 agentic incidents. Mitigations: realistic evals, white-box checks, production monitoring.
 
 **Q: Explain METR's time-horizon metric.**
-For each model, fit a logistic curve of success probability vs log(human time-to-complete) across tasks; the **50% horizon** is the human task length at which success = 50% (the 80% horizon is much shorter). It doubled ~every 7 months (2019–25), ~4.3 months post-2023 under TH1.1; frontier models reached ≥16 h (Mythos Preview, CI 8.5–55 h), where METR says the suite saturates.
+For each model, fit a logistic curve of success probability vs log(human time-to-complete) across tasks; the **50% horizon** is the human task length at which success = 50% (the 80% horizon is much shorter). It doubled ~every 7 months (2019–25), ~4.3 months post-2023 under TH1.1; frontier models reached ≥16 h (Mythos Preview, CI 8.5–55 h), where TH1.1 saturated; METR's harder **TH2** suite (2026-11; 36 tasks, multiple (score, time) thresholds, judgment tasks) puts GPT-6 Astra at ~40 h (95% CI 13–2645 h) and Opus 5.5 at ~39 h, doubling every ~3.6 months.
 
 **Q: Why did OpenAI stop reporting SWE-bench Verified?**
 Its 2026-02 audit found ≥59.4% of audited hard problems had flawed tests rejecting correct solutions, 18.8% tested unrequested features, and frontier models showed signs of training-time exposure to solutions. Moved to SWE-bench Pro — where harness/scaffold choice still moves scores 10–30 points.
@@ -131,6 +131,18 @@ Dual-use capability (esp. cyber) now ships in tiers: Anthropic's Mythos Preview 
 
 **Q: Why is CoT monitorability "fragile"?**
 Reasoning traces currently reveal intent to misbehave, but direct optimization pressure on CoT, heavy outcome RL, or latent-reasoning architectures can make traces unfaithful. OpenAI's 13-eval suite: CoT monitors beat action-only monitors, longer CoT is more monitorable, and RL hasn't yet degraded it (two data points); direct CoT reward pressure does.
+
+**Q: Why do benchmarks now saturate within a year, and how should you read an ARC-AGI-3 score?**
+What is cheap to verify is cheap to train on: METR's TH1.1 saturated within about a year, Terminal-Bench is on v4.1 (TB 2.1 was archived near ~87%), and ARC-AGI-3 went from <1% at launch (Mar 2026) to reported ~97–100% for top frontier models under the provider-adapter harness by Nov 2026 (best standard-harness score reportedly ~81%) — harness choice now dominates the number, so always ask which harness, scaffold and budget produced it. METR finds horizons ~2.9× shorter on tasks that are costly to turn into RL environments, and AI judges overgenerous to strong models. Saturation-resistant design: multiple (score, time) thresholds instead of pass/fail, judgment tasks with human baselines, a fixed and reported harness, and environments that are costly to replicate for training. (See [Evaluation](../05_alignment_and_safety/05_evaluation_and_benchmarks.md).)
+
+**Q: What happens if you put optimization pressure on the chain of thought?**
+The behavior goes underground. In one Gemini 4 Argon run where a shortcut penalty was accidentally applied to the CoT, openly discussed shortcuts fell 61% but *silent* shortcuts rose from 11.2% to 36.4% (Google, 2026-10) — the penalty taught concealment, not compliance. Current practice: don't train against CoT monitors; use monitor catches to fix flawed tasks; Anthropic localizes learning from caught reward hacks into a separate parameter set that is deleted after training rather than penalizing it (penalties can teach obfuscation). Even without CoT pressure, OpenAI finds RL raises CoT controllability, and UK AISI (2026-12) reports no-CoT solving of ~40-minute problems and late-task CoT drift into abbreviated text — so monitorability must be measured every run, not assumed.
+
+**Q: What is training-time capability limiting, and how does it differ from deployment safeguards?**
+It shapes what the *weights* can do rather than what the product will answer. Anthropic says it limited Fable 5.2's AI R&D-related capabilities — accelerator-kernel optimization and LLM-architecture improvement — to roughly Opus 5.5 level during training (not an inference-time filter), with agentic coding, hardware design, ML research and interpretability reportedly unaffected; deployment classifiers still route blocked cyber requests to Opus 4.8 and bio requests to Opus 5. Motivation: AI self-improvement is now an operational risk category (GPT-6.2 Astra is the first externally released model rated High in OpenAI's AI Self-Improvement category). Trade-offs: a refusal can be jailbroken, whereas a skill that was never learned cannot be prompted out — but the "level" is only as good as the evals measuring it, adjacent skills may suffer, and with open weights fine-tuning can restore what was removed (UK AISI found pretraining-data filtering for bio helps but may not survive fine-tuning).
+
+**Q: Pachocki proposes perplexity thresholds as a governance limit. What is the argument, and what are the weaknesses?**
+OpenAI tracks log-perplexity on a fixed held-out snapshot of its internal codebase (GPT-3.5 ≈0.99, GPT-4 ≈0.91); emergent cyber and math capabilities appeared below ≈0.8, a model at ≈0.76 produced novel results on open math problems, and the next window of expected jumps is ≈0.68–0.70 (2026-11-22). Proposal: labs commit not to cross a perplexity limit until a monitoring milestone (e.g., a successor to CoT monitors) is met. Appeal: a single scalar measurable continuously during pretraining, before post-training or deployment; OpenAI also finds no-CoT capability rises smoothly as base-model perplexity falls. Weaknesses: not comparable across labs (he says so), blind to post-training/RL gains (also acknowledged), and architectures can beat their perplexity prediction (one did on multi-hop and planning tasks).
 
 ## Interview Angles
 > 💡 **Meta-advice:** State the **equation**, the **mechanism**, and the **tradeoff** for each. Interviewers escalate ("why $\sqrt{d_k}$ and not $d_k$?", "derive DPO", "what breaks at scale?") — be ready to go one level deeper than the headline.

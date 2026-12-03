@@ -1,6 +1,6 @@
 # 世界模型（World Models）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [音频、视频及其他模态](../07_multimodal/03_audio_video_and_beyond.md) · [非 Transformer 架构](04_neuromorphic_and_non_transformer.md) · [前沿开放问题](05_frontier_open_problems.md)
 > **关键论文：** Ha & Schmidhuber 2018 World Models ([arXiv:1803.10122](https://arxiv.org/abs/1803.10122)) · OpenAI 2024 Sora (Video Generation as World Simulators) · Bruce et al. 2024 Genie ([arXiv:2402.15391](https://arxiv.org/abs/2402.15391)) · LeCun 2022 A Path Towards Autonomous Machine Intelligence (JEPA) · Assran et al. 2025 V-JEPA 2 ([arXiv:2506.09985](https://arxiv.org/abs/2506.09985))
 
@@ -32,11 +32,11 @@
 
 ## 各实验室观点
 - **OpenAI：** 把 Sora 视为"世界模拟器"；Sora 2（2025-09）加入了联合生成的同步音频并改善了物理合理性；押注扩展生成式视频将产生世界模型。
-- **Google DeepMind：** **Genie 3**（实时交互世界，定位为智能体训练场；仅有限研究预览）、Veo 3（原生音频；帧链推理）、Dreamer/MuZero（基于模型的 RL）、Gemini Robotics 2 / ER 2（2026-07，二手来源）；拥有深厚的基于模型规划传统；设有明确的"世界模型"研究组织。
+- **Google DeepMind：** **Genie 3**（实时交互世界，定位为智能体训练场；仅有限研究预览）→ **Genie 4**（2026-10发布；自2026-11-18起通过Project Genie向Ultra订阅用户开放）、Veo 3（原生音频；帧链推理）、Dreamer/MuZero（基于模型的 RL）、Gemini Robotics 2 / ER 2（2026-07，二手来源）→ **Gemini Robotics 2.5**（2026-11，训练时以Gemini 4 Argon作为模拟引擎）；拥有深厚的基于模型规划传统；设有明确的"世界模型"研究组织。
 - **Meta FAIR：** **JEPA**（I-JEPA、V-JEPA、**V-JEPA 2**）——最著名的*反生成式*世界模型计划，如今已有机器人规划成果；LeCun 是"LLM 即 AGI"观点最响亮的怀疑者。（Meta 的前沿 LLM 工作在 2026 年转向闭源的 Muse 系列，与 FAIR 的 JEPA 工作相互独立。）
 - **机器人/具身实验室：** 将世界模型用于仿真到现实迁移和规划（RT-2、机器人基础模型）。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **交互式世界模型**快速进步（Genie 2/3、生成的可游玩环境），成为训练智能体的基底。**视频生成**（Sora、Veo）重新点燃了"涌现物理"的争论。**V-JEPA 2** 与抽象预测方法作为 LeCun 的替代方案逐渐成熟。人们对**面向智能体/机器人的世界模型**（规划、仿真到现实）以及严格检验规模化生成模型学到的是因果结构还是复杂插值的兴趣日益增长。
 
 **2025 年中 → 2026 年 11 月更新：**
@@ -45,6 +45,10 @@
 - **帧链（2025-09，GDM）。** "Video models are zero-shot learners and reasoners"：Veo 3 零样本解决感知、物理、操作和迷宫类任务，相对 Veo 2 大幅提升（[arXiv:2509.20328](https://arxiv.org/abs/2509.20328)）——支持"扩展生成式视频 → 通用视觉推理"的论点。
 - **音视频联合生成（2025-05 → 2025-09）。** Veo 3 引入原生音频；Sora 2 联合生成视频与同步对白/音效，物理合理性更好（媒体报道）——世界模拟器正变得多模态。
 - **具身基础模型（2026-07，二手来源）。** Gemini Robotics 2（用于全身人形机器人控制的 VLA）与 Gemini Robotics ER 2（具身推理规划器，据报道基于 Gemini 3.5 Flash 构建）的主打功能是多机器人任务拆分——前沿视觉-语言模型（VLM）的世界知识正被导入规划器，而不再仅仅从像素中学习。
+
+**2026年11月 → 12月更新：**
+- **以前沿大模型充当机器人的模拟器（2026-11-10，GDM）。** Gemini Robotics 2.5是一个由两部分组成的VLA——Robotics ER负责跟踪工作流程，另一个独立的动作模型控制手和手臂——训练时以**Gemini 4 Argon作为模拟引擎**，由它生成模拟练习过程、根据摄像头场景构建的数字孪生以及失败分析。厂商数据：在200多项任务上成功率比Gemini Robotics 2高30–100%，速度快20–30%；在梅赛德斯-奔驰与Apptronik Apollo 2合作的试点中，汽车零件配套（kitting）成功率96%；越狱抵抗率99.5%，而Gemini Robotics ER 2为82%。ASIMOV-Jailbreak基准已在Hugging Face上开放；模型本身仅向合作伙伴提供。在这里充当模拟器的是一个通用多模态前沿模型，而非专门的视频世界模型。
+- **交互式世界模型走向付费用户（2026-11-18，GDM）。** Genie 4（10月发布，确切日期未经核实）已通过Project Genie向Ultra订阅用户开放，新增会话中途提示和原生音频——从研究预览迈向面向消费者的模拟器。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

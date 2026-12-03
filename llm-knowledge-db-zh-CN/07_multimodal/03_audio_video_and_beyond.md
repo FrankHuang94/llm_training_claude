@@ -1,6 +1,6 @@
 # 音频、视频及其他（Audio, Video, and Beyond）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [多模态预训练](01_multimodal_pretraining.md) · [视觉-语言模型](00_vision_language_models.md) · [世界模型](../09_emerging_frontiers/02_world_models.md) · [长上下文与记忆](../09_emerging_frontiers/00_long_context_and_memory.md)
 > **关键论文：** Radford et al. 2022 Whisper（[arXiv:2212.04356](https://arxiv.org/abs/2212.04356)）· Rubenstein et al. 2023 AudioPaLM（[arXiv:2306.12925](https://arxiv.org/abs/2306.12925)）· Défossez et al. 2024 Moshi（[arXiv:2410.00037](https://arxiv.org/abs/2410.00037)）· Zhang et al. 2023 Video-LLaMA（[arXiv:2306.02858](https://arxiv.org/abs/2306.02858)）· Wiedemer et al. 2025 Video Models Are Zero-Shot Learners and Reasoners（[arXiv:2509.20328](https://arxiv.org/abs/2509.20328)）
 
@@ -34,13 +34,13 @@
 
 ## 各实验室观点
 - **OpenAI：** Whisper（开放 ASR）、**GPT-4o** 原生语音（低延迟、富有情感）、Sora → **Sora 2**（2025-09；联合生成视频+音频，对白与音效同步，物理合理性更好）。
-- **Google DeepMind：** **Gemini** 原生的音频+视频理解，配合**长上下文**（长达数小时的视频）；AudioPaLM、Lyria（音乐）、**Veo 3**（2025-05；首个具备原生音频的模型；零样本"帧链"推理）、**Genie 3**（2025-08；实时交互式 720p/24fps 世界，有限预览）；I/O 2026 上发布 Gemini Omni；Gemini Robotics 2 VLA。
-- **Meta：** ImageBind、SeamlessM4T（语音翻译）、Audiobox、MovieGen（视频）、**V-JEPA 2**（自监督视频世界模型，可零样本进行机器人规划）。
+- **Google DeepMind：** **Gemini** 原生的音频+视频理解，配合**长上下文**（长达数小时的视频）；AudioPaLM、Lyria（音乐）、**Veo 3**（2025-05；首个具备原生音频的模型；零样本"帧链"推理）、**Genie 3**（2025-08；实时交互式 720p/24fps 世界，有限预览）→ **Genie 4**（2026-11-18起向Ultra订阅用户开放；原生音频）；I/O 2026 上发布 Gemini Omni；**Gemini 4 Live**（2026-12；初始延迟约0.39 s）；Gemini Robotics 2 → 2.5 VLA。
+- **Meta：** ImageBind、SeamlessM4T（语音翻译）、Audiobox、MovieGen（视频）、**V-JEPA 2**（自监督视频世界模型，可零样本进行机器人规划）；Muse Ember（2026-11，API）支持文本、图像、音频和视频输入。
 - **Qwen/阿里巴巴：** **Qwen3-Omni**（30B-A3B Thinker–Talker，流式语音）。
 - **Kyutai/开放社区：** **Moshi**（实时全双工语音）、开放音频编解码器；小米 MiMo-V2.5 和 Gemma 4 端侧模型支持原生音频输入。
 - **Anthropic：** 主要是文本+视觉；公开的音频/视频工作较少。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **实时原生语音**（GPT-4o、Gemini Live、Moshi）取代了级联流水线，实现了带韵律/可打断的自然口语交互。**长上下文视频**理解（Gemini）可处理数小时的素材。**统一的任意到任意**模型可跨模态生成。**视频生成**（Sora、Veo、Genie）快速进步，与世界模型的界限日益模糊。**高效视频分词**、**时间推理**以及**流式/双工**架构是活跃的研究方向。
 
 **2025年中 → 2026年11月更新：**
@@ -52,6 +52,12 @@
 - **原生音频扩展到开放与端侧模型（2026-04）。** 小米 MiMo-V2.5（MIT，约 310.8B/15B 激活，原生视觉+音频，1M 上下文）以及 Gemma 4 E2B/E4B（Apache 2.0，端侧文本/图像/音频）。
 - **1M token 上下文变得便宜（2025-10 → 2026-04）。** Kimi Linear 的 KDA 混合结构（KV 缓存最多减少 75%，1M 下解码速度提升 6 倍）以及 DeepSeek-V4 的压缩稀疏注意力（据评测者称，1M 下 KV 缓存约为 V3.2 的 10%），使长音频/视频 token 流的服务成本大幅降低。
 - **具身 VLA（2026-07）。** Gemini Robotics 2 面向全身人形机器人控制，配合 ER 2 规划器在多台机器人之间拆分任务（二手报道）。
+
+**2026年11月 → 12月更新：**
+- **原生语音延迟持续下降（2026-12-02）。** Gemini 4 Live是一个实时语音模型，初始延迟约0.39 s，首个音频输出时间（time-to-first-audio）比Gemini 3.8 Live快3倍以上；Gemini 4 Live Translate覆盖70多种语言；两者都搭载于2026-12-10开售的Google"智能眼镜"——眼镜成为原生语音的一种载体形态。
+- **交互式世界模型有了声音和用户（2026-11-18）。** Genie 4（10月发布）已通过Project Genie向Ultra订阅用户开放，支持会话中途提示和原生音频——音视频联合生成如今出现在交互式、以动作为条件的场景中。
+- **全模态输入变得便宜（2026-09 → 2026-11）。** Meta的Muse Ember（2026-11-09）接收文本、图像、音频和视频输入，上下文1M，价格为每百万token $0.10/$0.50（200K token以内；厂商定价）；Gemini 4 Argon报告在长视频基准LVBench上得分91.7%（厂商数据）。
+- **以模型生成的训练世界打造具身VLA（2026-11-10）。** Gemini Robotics 2.5把工作流程跟踪（Robotics ER）与一个独立的手/臂动作模型分开，训练时以Gemini 4 Argon作为模拟引擎（模拟练习过程、根据摄像头场景构建的数字孪生、失败分析）；厂商报告称在200多项任务上成功率比Gemini Robotics 2高30–100%。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

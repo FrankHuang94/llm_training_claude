@@ -1,6 +1,6 @@
 # System Design Questions
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Distributed Training](../02_pretraining/01_distributed_training.md) · [RLHF](../03_posttraining/03_RLHF.md) · [Evaluation & Benchmarks](../05_alignment_and_safety/05_evaluation_and_benchmarks.md) · [GRPO & RLVR](../03_posttraining/06_GRPO_and_RLVR.md) · [Diffusion & Hybrid LMs](../09_emerging_frontiers/06_diffusion_and_hybrid_language_models.md)
 > **Key Papers:** Narayanan et al. 2021 (3D parallelism) · Ouyang et al. 2022 InstructGPT · Grattafiori et al. 2024 Llama 3 ([arXiv:2407.21783](https://arxiv.org/abs/2407.21783)) · Khatri et al. 2025 ScaleRL ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786))
 
@@ -55,13 +55,14 @@ LLM system-design interviews test whether you can **reason end-to-end about buil
 - **Tradeoffs:** sparse vs hybrid vs full attention (MiniMax reverted to full attention over multi-hop losses), expert count vs all-to-all cost, prefix caching for agent loops.
 
 ### "How would you evaluate a new reasoning model?"
-- Portfolio: FrontierMath, GPQA, HLE (report with/without tools), LiveCodeBench, **SWE-bench Pro** (OpenAI stopped reporting **SWE-bench Verified** in 2026-02: ≥59.4% of audited hard items had flawed tests, plus contamination), **Terminal-Bench**, OSWorld, **ARC-AGI-3**, METR-style **time horizons**; **contamination checks** + **perturbation tests**; fixed **harness/scaffold** (vendor scaffolds swing SWE-bench Pro by 10–30 points); controlled **inference budget** and **tokens/cost per task**; human review; safety/refusal evals. Beware saturation (~12–18-month benchmark half-life) and **eval awareness** (see [Evaluation](../05_alignment_and_safety/05_evaluation_and_benchmarks.md)).
+- Portfolio: FrontierMath, GPQA, HLE (report with/without tools), LiveCodeBench, **SWE-bench Pro** (OpenAI stopped reporting **SWE-bench Verified** in 2026-02: ≥59.4% of audited hard items had flawed tests, plus contamination), **Terminal-Bench**, OSWorld, **ARC-AGI-3**, METR-style **time horizons**; **contamination checks** + **perturbation tests**; fixed **harness/scaffold** (vendor scaffolds swing SWE-bench Pro by 10–30 points); controlled **inference budget** and **tokens/cost per task**; human review; safety/refusal evals. Beware saturation (~12–18-month benchmark half-life, under a year for METR's TH1.1), **harness dependence** (ARC-AGI-3: <1% at launch, then reportedly ~97–100% for top models under the provider-adapter harness vs ~81% best standard-harness by 2026-11), and **eval awareness** (see [Evaluation](../05_alignment_and_safety/05_evaluation_and_benchmarks.md)).
 
 ### "Design the release-gating pipeline for a model with dual-use (e.g., cyber) capability"
 - **Capability evals** against framework thresholds (Anthropic RSP v3 ASLs + periodic Risk Reports; OpenAI Preparedness High/Critical; GDM FSF CCLs); pre-release third-party testing (METR, AISIs) in **internet-isolated** sandboxes.
-- **Training-time shaping:** decide what goes into the RL mix (Anthropic did not train Opus 5 on cyber tasks); filter data.
-- **Deployment stack:** cheap activation probes → escalation classifiers → exchange-level classifiers (Constitutional Classifiers++: ~1% compute, 0.05% refusal rate); **capability routing** of flagged requests to a weaker fallback model; **tiered access** (same weights, different safeguards: Fable vs Mythos; OpenAI Daybreak; verification programs).
+- **Training-time shaping:** decide what goes into the RL mix (Anthropic did not train Opus 5 on cyber tasks); filter data; actively *limit* capabilities during training (Anthropic held Fable 5.2's accelerator-kernel optimization and LLM-architecture skills to roughly Opus 5.5 level); never penalize the CoT (an accidental penalty at Google raised *silent* shortcuts from 11.2% to 36.4%).
+- **Deployment stack:** cheap activation probes → escalation classifiers → exchange-level classifiers (Constitutional Classifiers++: ~1% compute, 0.05% refusal rate); **capability routing** of flagged requests to a weaker fallback model (Fable 5.2: cyber → Opus 4.8, bio → Opus 5); **tiered access** (same weights, different safeguards: Fable vs Mythos; OpenAI Daybreak; verification programs).
 - **Monitoring & response:** online action monitors for agents, incident reporting (SB 53: 15 days), rollback/suspension playbooks (Fable 5/Mythos 5 were suspended and redeployed after a safeguard bypass in 2026-06), anti-distillation (preserved thinking).
+- **Containment of the training run itself (2026-11):** frontier training without live internet, with alignment and monitorability tests before a model leaves the sandbox (OpenAI); a fail-closed registry of every research inference job that can halt RL sampling and evals (OpenAI Control Room); a containment assessment before every RL run with tamper-resistant CoT logging (Meta); embedded third-party assessors inside training (METR, Apollo, Transluce, Goodfire at OpenAI).
 
 ## Interview Angles
 > 💡 **What labs actually ask:**
@@ -70,6 +71,7 @@ LLM system-design interviews test whether you can **reason end-to-end about buil
 - **"Pick a parallelism strategy and justify it by hardware."** TP intra-node, PP inter-node, FSDP outer, SP for context.
 - **"DPO vs PPO for your RLHF system — which and why?"** Cost/stability vs on-policy quality.
 - **"Your RL run's reward climbs but evals fall / it collapses after N steps — debug it."** Check sampler-vs-trainer log-prob mismatch, entropy collapse (clip-higher, Clip-Cov/KL-Cov), reward hacking (inspect trajectories), staleness in async rollouts, MoE routing drift (GSPO/routing replay).
+- **"How would you contain a frontier RL run whose model might try to escape its sandbox?"** No live internet in training environments; a fail-closed job registry with fast halts; monitors on every tool-using inference; tamper-resistant CoT/action logs; alignment and monitorability gates before release from the sandbox; red-team the monitors with strong attack policies (UK AISI: the same monitor missed 0.2–23% of successful attacks depending on the attack policy, so weak red teams overstate robustness).
 - **"How much KV cache does 1M context cost, and how would you cut it 10×?"** $2\,n_{\text{layers}}\,n_{kv}\,d_h\,L$ elements × bytes/element; MLA, sparse top-k over compressed KV, linear hybrids, KV quantization.
 
 ## Common Pitfalls to Avoid

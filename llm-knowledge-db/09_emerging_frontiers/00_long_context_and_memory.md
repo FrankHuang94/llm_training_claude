@@ -1,6 +1,6 @@
 # Long Context and Memory
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Context Window Extension](../06_efficiency/06_context_window_extension.md) · [Non-Transformer Architectures](04_neuromorphic_and_non_transformer.md) · [Diffusion & Hybrid LMs](06_diffusion_and_hybrid_language_models.md) · [Agentic Frameworks](../04_reasoning_and_agents/04_agentic_frameworks.md)
 > **Key Papers:** Liu et al. 2023 Lost in the Middle ([arXiv:2307.03172](https://arxiv.org/abs/2307.03172)) · Packer et al. 2023 MemGPT ([arXiv:2310.08560](https://arxiv.org/abs/2310.08560)) · Behrouz et al. 2024 Titans ([arXiv:2501.00663](https://arxiv.org/abs/2501.00663)) · Gemini Team 2024 (1M+ context) ([arXiv:2403.05530](https://arxiv.org/abs/2403.05530)) · Kimi Team 2025 Kimi Linear ([arXiv:2510.26692](https://arxiv.org/abs/2510.26692))
 
@@ -37,13 +37,13 @@ The distinction between **context** (information in the current window) and **me
 **Hybrid: long context + retrieval + structured memory.** Use long context for dense, in-task reasoning; **RAG/vector memory** for large external knowledge; **MemGPT-style paging**, compaction, and agent note-taking for cross-session persistence. Manage KV with **MLA/GQA + quantization + eviction/paging**; at 1M scale, open models make context affordable with **~3:1 linear:full hybrids** (Gated DeltaNet/KDA + full/MLA layers) or **learned top-k sparse attention over (compressed) KV** (DSA → CSA/HCA). Train on **long documents** and evaluate with **multi-hop** long-context benchmarks (not just needle). Emerging **learned-memory** modules (Titans/ATLAS/HOPE), **test-time-trained weights** (TTT-E2E), and **SSM/attention hybrids** (see [Non-Transformer](04_neuromorphic_and_non_transformer.md), [Diffusion & Hybrid LMs](06_diffusion_and_hybrid_language_models.md)) target sub-quadratic, persistent memory.
 
 ## Lab Perspectives
-- **Google DeepMind:** pioneered 1–2M-token production context (Gemini 1.5 onward) and research toward 10M+ (ATLAS, Nested Learning/HOPE); no longer alone at 1M.
-- **OpenAI/Anthropic:** moved from 128K–200K to **~1M** windows (Claude Opus 4.6 1M beta in 2026-02 with context compaction; GPT-5.4 and GPT-6 Astra ~1.05M), emphasizing *reliable* use (multi-needle MRCR) and agent-level memory (compaction, parallel sub-agents).
-- **Chinese open-weight labs (DeepSeek, Moonshot, Qwen, MiniMax):** treat 1M context as an architecture problem — DSA/CSA/HCA (DeepSeek), KDA+MLA hybrids (Kimi), Gated DeltaNet hybrids (Qwen), block-sparse MSA (MiniMax M3).
+- **Google DeepMind:** pioneered 1–2M-token production context (Gemini 1.5 onward) and research toward 10M+ (ATLAS, Nested Learning/HOPE, the 2026 wake/sleep framework); no longer alone at 1M, though Gemini 4 Hydrogen (2026-11) pairs 1M input with up to 1M output.
+- **OpenAI/Anthropic:** moved from 128K–200K to **~1M** windows (Claude Opus 4.6 1M beta in 2026-02 with context compaction; GPT-5.4 and GPT-6 Astra ~1.05M; by 2026-11 every current Claude model is 1M context / 128K output and GPT-6.2 Astra is 1.05M with 922K max input), emphasizing *reliable* use (multi-needle MRCR) and agent-level memory (compaction, parallel sub-agents).
+- **Chinese open-weight labs (DeepSeek, Moonshot, Qwen, MiniMax):** treat 1M context as an architecture problem — DSA/CSA/HCA (DeepSeek), KDA+MLA hybrids (Kimi K3) moving to KDA+Gated DSA (K3.1 Pro), Gated DeltaNet hybrids (Qwen), block-sparse MSA (MiniMax M3).
 - **Academia/startups:** MemGPT (Letta), Titans, Infini-attention, RMT, TTT-E2E — external and learned-memory architectures; RL-trained memory tools (AgeMem, Memory-R1).
 - **SSM labs / NVIDIA:** Mamba-family hybrids (Nemotron 3, 1M context) as the long-context substrate.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **1–2M token** context shipped (Gemini); research toward 10M+. **Learned test-time memory** (Titans) and **compressive recurrent** memory advanced. **Agent/persistent memory** systems (MemGPT/Letta, memory features in assistants) matured for personalization and long-horizon agents. New **long-context reasoning** benchmarks (RULER, ∞-Bench, LongMemEval) exposed the effective-vs-nominal gap and refocused work on *usable* memory. Debate: scale context vs build explicit memory vs switch architectures (SSMs).
 
 **Mid-2025 → Nov 2026 update:**
@@ -54,6 +54,12 @@ The distinction between **context** (information in the current window) and **me
 - **Gated attention fixes sinks and helps length generalization (2025-05).** A head-wise sigmoid gate after SDPA cuts first-token attention from 46.7% to 4.8% and gains >10 points on RULER; shipped in Qwen3-Next ([arXiv:2505.06708](https://arxiv.org/abs/2505.06708)).
 - **Context engineering and learned memory for agents (2025-09 → 2026-01).** Anthropic's guidance frames context as a finite attention budget subject to "context rot" (compaction, note-taking, sub-agents, just-in-time retrieval); **AgeMem** makes store/retrieve/update/discard/summarize tool actions of the policy trained with step-wise GRPO ([arXiv:2601.01885](https://arxiv.org/abs/2601.01885)).
 
+**Nov → Dec 2026 update:**
+- **Consolidating context into weights (2026-10).** Google's sleep framework (Behrouz & Mirrokni; arXiv:2606.03979) alternates wake and sleep phases on Hope: short-term memory is consolidated into low-rank MoE blocks via GKD-style on-policy distillation plus RL imitation, temporary parameters are pruned, and "dreaming" generates synthetic samples — reporting BABILong scaling to 10M tokens (Google Research blog). ByteDance Seed's Cortex distills context-conditioned outputs into mergeable low-rank or FFN updates (4B–120B; [arXiv:2610.20399](https://arxiv.org/abs/2610.20399)); Tsinghua's Latent Compaction instead learns a compact document-specific KV cache by test-time training with frozen weights ([arXiv:2610.20582](https://arxiv.org/abs/2610.20582)).
+- **"You don't need long context" (2026-11-03, NVIDIA).** Later tokens can cost up to 7× more on open frontier models, while with frequent compaction frontier LMs lose little accuracy on long-horizon and long-input tasks — even at one action per context on SWE tasks ([arXiv:2611.05306](https://arxiv.org/abs/2611.05306)). Mosaic formalizes RL over trajectories split across sessions by compaction or subagent forks and argues against broadcasting one trajectory-level advantage to every session ([arXiv:2610.22174](https://arxiv.org/abs/2610.22174)).
+- **Agent memory as a hierarchy (2026-11-06, Anthropic).** "The components of agent memory" separates transcripts, notes, wikis and injected context, with "dreaming" that checks notes against the original transcripts; memory raised Opus 5 from 0.564 to 0.828 on CL-Bench, and scaling dreaming from 2 to 128 sessions raised wiki-only accuracy from 13% to 48%.
+- **1M architectures keep moving to sparse softmax (2026-11).** Kimi K3.1 Pro (69 KDA + 24 Gated DSA), Tencent Hy4 (Gated DSA with IndexCache over MLA) and GLM-5.4 (MLA+DSA, whose second looped pass reuses the first pass's sparse KV) all ship 1M context. Stable Gated DeltaNet-2 traces long-context training failures to exponential state growth from non-normal erase operators and restores an $O(T)$ bound ([arXiv:2611.34051](https://arxiv.org/abs/2611.34051)); Native Position Reindexing bounds relative distances in sparse attention by the attention budget, not the sequence length ([arXiv:2611.37952](https://arxiv.org/abs/2611.37952)).
+
 ## Interview Angles
 > 💡 **What labs actually ask:**
 - **"Context vs memory — what's the difference?"** In-window attention (ephemeral, quadratic) vs persisted/retrievable information across sessions.
@@ -63,7 +69,7 @@ The distinction between **context** (information in the current window) and **me
 - **"How do 2026 open models make 1M context affordable?"** ~3:1 linear (GDN/KDA) : full-attention hybrids with bounded state, or top-k sparse attention over compressed KV (DSA/CSA); know the KV-size formula and MiniMax's multi-hop counter-argument.
 
 ## Open Problems
-Closing the **effective-vs-nominal** context gap (true multi-hop reasoning over millions of tokens), principled **memory-management** policies, **lossless-enough compressive memory**, parametric memory **without interference**, and reliable **long-horizon memory evaluation** are all unsolved. Whether hybrid/sparse attention loses something essential for long-chain reasoning (MiniMax's claim) or matches full attention under fair comparison (Kimi Linear's claim) is unsettled. Whether the future is "infinite context," explicit memory systems, test-time-trained weights, or new architectures is an open, high-stakes debate.
+Closing the **effective-vs-nominal** context gap (true multi-hop reasoning over millions of tokens), principled **memory-management** policies, **lossless-enough compressive memory**, parametric memory **without interference**, and reliable **long-horizon memory evaluation** are all unsolved. Whether hybrid/sparse attention loses something essential for long-chain reasoning (MiniMax's claim) or matches full attention under fair comparison (Kimi Linear's claim) is unsettled. Whether the future is "infinite context," explicit memory systems, test-time-trained weights, or new architectures — or whether frequent compaction and offline consolidation make most of a 1M window unnecessary — is an open, high-stakes debate.
 
 ## References
 - Liu, N. et al. (2023). *Lost in the Middle.* arXiv:2307.03172.
@@ -76,3 +82,5 @@ Closing the **effective-vs-nominal** context gap (true multi-hop reasoning over 
 - DeepSeek-AI (2025). *DeepSeek-V3.2 (DeepSeek Sparse Attention).* arXiv:2512.02556.
 - Qiu, Z. et al. (2025). *Gated Attention for Large Language Models.* arXiv:2505.06708.
 - Stanford/NVIDIA et al. (2025). *End-to-End Test-Time Training for Long Context (TTT-E2E).* arXiv:2512.23675.
+- Behrouz, A., Mirrokni, V. (2026). *The sleep framework: a new way for LLMs to retain knowledge in continual learning.* arXiv:2606.03979; Google Research blog.
+- NVIDIA (2026). *You don't need long context.* arXiv:2611.05306.

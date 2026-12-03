@@ -1,6 +1,6 @@
 # 测试时训练（Test-Time Training）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [非 Transformer 架构](04_neuromorphic_and_non_transformer.md) · [扩散与混合语言模型](06_diffusion_and_hybrid_language_models.md) · [推断时扩展](../04_reasoning_and_agents/02_inference_time_scaling.md) · [持续学习](01_continual_learning.md)
 > **关键论文：** Sun et al. 2020 Test-Time Training ([arXiv:1909.13231](https://arxiv.org/abs/1909.13231)) · Sun et al. 2024 TTT layers / "Learning to (Learn at Test Time)" ([arXiv:2407.04620](https://arxiv.org/abs/2407.04620)) · Gu & Dao 2023 Mamba ([arXiv:2312.00752](https://arxiv.org/abs/2312.00752)) · Akyürek et al. 2024 TTT for ARC ([arXiv:2411.07279](https://arxiv.org/abs/2411.07279)) · TTT-E2E 2025 ([arXiv:2512.23675](https://arxiv.org/abs/2512.23675))
 
@@ -32,11 +32,11 @@
 ## 各实验室观点
 - **学术界（Stanford/CMU/MIT）：** TTT 层（Sun et al.）、用于 ARC 的 TTT（Akyürek et al.）——研究的推动者。
 - **SSM/高效架构社区：** 把 TTT 视为线性注意力/SSM 连续谱的一部分（Mamba、DeltaNet、Gated DeltaNet、RWKV-7 的"表达性状态"）。
-- **前沿实验室：** 主要追求推断时*扩展*（推理 token/搜索，如今已产品化为 effort 等级和自适应思考）；TTT 式参数适应更具探索性。**Google** 是最活跃的闭源实验室（Titans → ATLAS → Nested Learning/HOPE）。
+- **前沿实验室：** 主要追求推断时*扩展*（推理 token/搜索，如今已产品化为 effort 等级和自适应思考）；TTT 式参数适应更具探索性。**Google** 是最活跃的闭源实验室（Titans → ATLAS → Nested Learning/HOPE → 2026年的醒/睡固化框架）。
 - **中国开放实验室（Qwen、Moonshot）：** 大规模交付 delta 规则快速权重层（Qwen3-Next/3.5 的 Gated DeltaNet；Kimi Linear 以及具有 69 个 KDA 层 + 24 个 MLA 层的 Kimi K3）。
 - **ARC Prize / 推理研究者：** 把测试时适应视为通往抽象、分布外泛化的道路。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **TTT 层**作为一种具有*可学习*记忆的可信线性复杂度序列原语出现，在长上下文上可与 Mamba/Transformer 竞争。**面向 ARC-AGI 的测试时训练**取得了突出的抽象推理结果，使参数级测试时适应受到关注。更广泛的**"表达性循环状态"**趋势（Gated DeltaNet、RWKV-7、Titans）与 TTT 高度重叠，统一了 SSM、快速权重和在线学习。争论焦点：参数级测试时学习是否是 token 级推断扩展之后的下一个维度？
 
 **2025 年中 → 2026 年 11 月更新：**
@@ -46,6 +46,12 @@
 - **TTT-E2E（2025-12）。** 滑动窗口 Transformer + 在部分 MLP 上执行测试时下一 token 梯度步 + 元学习初始化；在 3B 规模上像全注意力一样随上下文扩展，同时保持每 token 延迟恒定，在 128K 下比全注意力快 2.7×（[arXiv:2512.23675](https://arxiv.org/abs/2512.23675)）。
 - **Mamba-3（2026-03，ICLR 2026 oral）。** 指数-梯形离散化、用于状态追踪的复数值状态转移，以及提高解码算术强度的 MIMO 更新；以一半的状态规模达到 Mamba-2 的困惑度（[arXiv:2603.15569](https://arxiv.org/abs/2603.15569)）。
 - **ARC 超越静态谜题（2026）。** ARC-AGI-2 已被前沿 API 模型接近饱和（90–95%，聚合站数据），受效率约束的 Kaggle 赛道据报道最高超过 88%（单一来源）；**ARC-AGI-3**（2026-03）是一个交互式游戏基准，发布时所有前沿模型得分都低于 1%——把考察重点从单实例适应转向探索与目标推断。
+
+**2026年11月 → 12月更新：**
+- **在缓存而非权重上做测试时训练（2026-10-14）。** 清华NLP的Latent Compaction在冻结权重的情况下，通过测试时训练学习一个紧凑的、针对特定文档的KV缓存，只用关于该文档的通用提示从全缓存模型中蒸馏（[arXiv:2610.20582](https://arxiv.org/abs/2610.20582)）；字节跳动Seed的Cortex则把上下文固化为可合并的低秩或FFN权重更新（[arXiv:2610.20399](https://arxiv.org/abs/2610.20399)）。
+- **让测试时记忆持久化（2026-10-27，Google）。** 睡眠框架在Hope上运行醒/睡两个阶段：快速的短期记忆通过同策略蒸馏加RL模仿被离线固化进低秩MoE块，临时参数随后被剪除——这是对"测试时更新是暂时的"这一问题的双时间尺度回答，报告称在持续翻译上遗忘接近于零，并在BABILong上可扩展到10M token（arXiv:2606.03979）。
+- **delta规则快速权重的稳定性（2026-11）。** Stable Gated DeltaNet-2把长上下文失败归因于擦除中读取方向与修改方向的不对称——非正规的擦除算子，其增益即使没有写入也会累积成状态的指数增长——并通过对称擦除和由衰减调节的残差写入恢复了$O(T)$的状态范数上界（[arXiv:2611.34051](https://arxiv.org/abs/2611.34051)）；Muir发现GDN式更新对擦除的敏感度远低于对写入的敏感度，因此擦除门可以是低秩的（[arXiv:2611.08376](https://arxiv.org/abs/2611.08376)）。
+- **ARC-AGI-3的分数由测试框架主导（2026-11）。** ARC-AGI-3从发布时（2026年3月）的<1%，到2026年11月据报道顶尖前沿模型在provider-adapter测试框架（harness）下达到约97–100%（据报道标准测试框架下的最佳成绩约81%）；测试框架的选择如今主导了这个数字。开放模型和较小模型仍停留在个位数；ARC Prize 2026最终结果将于2026-12-04公布。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
@@ -68,3 +74,4 @@
 - Stanford/NVIDIA et al. (2025). *End-to-End Test-Time Training for Long Context (TTT-E2E).* arXiv:2512.23675.
 - Kimi Team (2025). *Kimi Linear: An Expressive, Efficient Attention Architecture.* arXiv:2510.26692.
 - CMU/Princeton/Together AI (Gu, Dao et al.) (2026). *Mamba-3.* arXiv:2603.15569.
+- Tsinghua NLP (2026). *Latent Compaction with Test-Time Training.* arXiv:2610.20582.

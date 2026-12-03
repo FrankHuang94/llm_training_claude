@@ -1,6 +1,6 @@
 # Vision-Language Models (VLMs)
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Multimodal Pretraining](01_multimodal_pretraining.md) · [Cross-Modal Alignment](02_cross_modal_alignment.md) · [Transformer Architecture](../00_foundations/00_transformer_architecture.md) · [Tool Use & Function Calling](../04_reasoning_and_agents/03_tool_use_and_function_calling.md)
 > **Key Papers:** Radford et al. 2021 CLIP ([arXiv:2103.00020](https://arxiv.org/abs/2103.00020)) · Liu et al. 2023 LLaVA ([arXiv:2304.08485](https://arxiv.org/abs/2304.08485)) · Alayrac et al. 2022 Flamingo ([arXiv:2204.14198](https://arxiv.org/abs/2204.14198)) · Dosovitskiy et al. 2020 ViT ([arXiv:2010.11929](https://arxiv.org/abs/2010.11929)) · Tschannen et al. 2025 SigLIP 2 ([arXiv:2502.14786](https://arxiv.org/abs/2502.14786))
 
@@ -33,13 +33,13 @@ Vision-language models extend LLMs to *see* — accepting images (and increasing
 **Default open recipe (connector style):** SigLIP/SigLIP 2 ViT + **MLP projector** + strong LLM, with **any-resolution tiling**, two-stage training (alignment → visual instruction tuning), and **high-quality synthetic instruction data**. Use **SigLIP** (sigmoid loss) over CLIP for better encoders. For efficiency, **compress visual tokens** (resampler/pooling). **Frontier and flagship open models** now train vision **natively** into the base model, though a small dedicated encoder (1–3B parameters) feeding a trillion-parameter MoE remains common (Mistral Large 3/4). For agents, train on screenshot→action trajectories with RL in parallel virtual desktops. Evaluate on MMMU, MathVista, DocVQA, ChartQA, hallucination benchmarks (POPE), and OSWorld-Verified/OSWorld 2.x for computer use.
 
 ## Lab Perspectives
-- **OpenAI:** GPT-4V → **GPT-4o** (natively multimodal, any-to-any) → **GPT-5.4** (2026-03), its first general model with **native computer use** (screenshots + mouse/keyboard; OSWorld-Verified 75%, vendor); GPT-5.5 78.7%.
-- **Google DeepMind:** **Gemini** is **natively multimodal from pretraining** (text/image/audio/video together) — a key architectural differentiator; long video understanding via long context; Gemini 3.5 Flash default since I/O 2026; **Gemini Robotics 2** (VLA) and ER 2 (embodied-reasoning planner reportedly built on 3.5 Flash).
-- **Anthropic:** Claude 3+ vision focused on document/chart/diagram understanding and safe visual reasoning; Opus 4.7 (2026-04) raised image input to 2,576 px; Opus 5.5 scores 81.8% on OSWorld 2.1 (partial credit, vendor); Haiku 5.5 adds beta computer/browser use in the SDKs.
-- **Meta:** Llama 3.2 Vision (cross-attention adapters on Llama); its closed **Muse Spark** (2026-04) is claimed strongest in multimodal understanding (vendor).
-- **Open/academia:** LLaVA (projector paradigm), Qwen-VL/InternVL (strong open VLMs), BLIP-2 (Q-Former); 2026 flagships with native vision: Qwen3.5-397B-A17B, Kimi K3, DeepSeek V4.1-Flash, MiMo-V2.5, Gemma 4.
+- **OpenAI:** GPT-4V → **GPT-4o** (natively multimodal, any-to-any) → **GPT-5.4** (2026-03), its first general model with **native computer use** (screenshots + mouse/keyboard; OSWorld-Verified 75%, vendor); GPT-5.5 78.7%; GPT-6.2 Astra (2026-11) takes text and image input at 1.05M context.
+- **Google DeepMind:** **Gemini** is **natively multimodal from pretraining** (text/image/audio/video together) — a key architectural differentiator; long video understanding via long context (Gemini 4 Argon: LVBench 91.7%, vendor); the **Gemini 4** "element" family (Argon, Carbon, Hydrogen, Neon; 2026-09 → 2026-11) now fills the Gemini app's model picker; **Gemini Robotics 2** (VLA) and ER 2 (embodied-reasoning planner reportedly built on 3.5 Flash) → **Gemini Robotics 2.5** (2026-11).
+- **Anthropic:** Claude 3+ vision focused on document/chart/diagram understanding and safe visual reasoning; Opus 4.7 (2026-04) raised image input to 2,576 px; Opus 5.5 scores 81.8% on OSWorld 2.1 (partial credit, vendor); Haiku 5.5 adds beta computer/browser use in the SDKs; Fable 5.2 (2026-11) reports 89.3% on OSWorld 2.1 (vendor).
+- **Meta:** Llama 3.2 Vision (cross-attention adapters on Llama); its closed **Muse Spark** (2026-04) is claimed strongest in multimodal understanding (vendor); **Muse Spark Open** (2026-10, 816B/42B active, natively multimodal, custom license) and **Muse Ember** (2026-11; offered via API, weights status unstated; text, image, audio and video input).
+- **Open/academia:** LLaVA (projector paradigm), Qwen-VL/InternVL (strong open VLMs), BLIP-2 (Q-Former); 2026 flagships with native vision: Qwen3.5-397B-A17B, Kimi K3/K3.1 Pro, DeepSeek V4.1-Flash, MiMo-V2.5, Gemma 4, Tencent Hy4, LongCat-2.5.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **Native multimodal, any-to-any** models (GPT-4o, Gemini) that handle text/image/audio/video in one model and can *generate* across modalities. **Any-resolution** and dynamic token allocation improved document/OCR/chart tasks. **Video** understanding via long context (Gemini). **Vision for agents** — GUI/computer-use models that perceive screenshots and act. **SigLIP/SigLIP2** replaced CLIP as the preferred encoder. Persistent focus on reducing **visual hallucination** and improving fine-grained perception.
 
 **Mid-2025 → Nov 2026 update:**
@@ -50,6 +50,11 @@ Vision-language models extend LLMs to *see* — accepting images (and increasing
 - **Higher native resolution.** Opus 4.7 accepts images up to 2,576 px, reflecting dense-screenshot and document workloads where downsampling destroys small text.
 - **Edge multimodality.** Gemma 4 (2026-04, Apache 2.0) E2B/E4B edge models use per-layer embeddings and take text, image and audio with 128K context; MiMo-V2.5 (2026-04, MIT) adds native vision and audio at ~310.8B/15B active with 1M context.
 - **Vision-language-action.** Gemini Robotics 2 (2026-07) is a VLA for whole-body humanoid control, paired with the ER 2 planner and multi-robot task splitting (secondary reports).
+
+**Nov → Dec 2026 update:**
+- **Small encoders on giant MoEs — and discrete visual tokens (2026-11).** Kimi K3.1 Pro (open weights, 2.8T/104B active, 1M context) pairs the LM with a 401M MoonViT-V2 encoder; Tencent Hy4 (770B/49B) adds a 1.23B ViT plus CLI and GUI computer use; Meituan's LongCat-2.5 (1.6T, MIT) is natively multimodal with visual features *discretized into tokens*. Meanwhile Qwen4-Max (2026-11-16, 2.4T/71B, native vision) is API-only, continuing the pattern of keeping Qwen's multimodal flagship proprietary.
+- **Computer use keeps climbing (2026-11).** Anthropic's Fable 5.2 launch table reports OSWorld 2.1 at 89.3% vs 79.5% for GPT-6 Astra and 81.5% for Gemini 4 Carbon (vendor-reported); Hy4 brings computer use to an open-weight checkpoint.
+- **VLA trained against a frontier-model simulator (2026-11-10).** Gemini Robotics 2.5 splits workflow tracking (Robotics ER) from a separate hand/arm action model and was trained with Gemini 4 Argon generating simulated practice runs, digital twins from camera scenes and failure analysis; vendor-reported 30–100% higher success than Gemini Robotics 2 across >200 tasks and 99.5% jailbreak resistance (vs 82% for ER 2), with the ASIMOV-Jailbreak benchmark released on Hugging Face.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

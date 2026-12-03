@@ -1,6 +1,6 @@
 # 视觉-语言模型（Vision-Language Models, VLMs）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [多模态预训练](01_multimodal_pretraining.md) · [跨模态对齐](02_cross_modal_alignment.md) · [Transformer 架构](../00_foundations/00_transformer_architecture.md) · [工具使用与函数调用](../04_reasoning_and_agents/03_tool_use_and_function_calling.md)
 > **关键论文：** Radford et al. 2021 CLIP（[arXiv:2103.00020](https://arxiv.org/abs/2103.00020)）· Liu et al. 2023 LLaVA（[arXiv:2304.08485](https://arxiv.org/abs/2304.08485)）· Alayrac et al. 2022 Flamingo（[arXiv:2204.14198](https://arxiv.org/abs/2204.14198)）· Dosovitskiy et al. 2020 ViT（[arXiv:2010.11929](https://arxiv.org/abs/2010.11929)）· Tschannen et al. 2025 SigLIP 2（[arXiv:2502.14786](https://arxiv.org/abs/2502.14786)）
 
@@ -33,13 +33,13 @@
 **默认的开放配方（连接器式）：** SigLIP/SigLIP 2 ViT + **MLP 投影器** + 强 LLM，配合**任意分辨率切块**、两阶段训练（对齐 → 视觉指令微调）以及**高质量合成指令数据**。使用 **SigLIP**（sigmoid 损失）而非 CLIP 以获得更好的编码器。为提高效率，**压缩视觉 token**（重采样器/池化）。**前沿模型与旗舰开放模型**如今把视觉**原生**训练进基础模型，不过给万亿参数 MoE 配一个小型专用编码器（1–3B 参数）的做法依然常见（Mistral Large 3/4）。对于智能体，在并行虚拟桌面中用强化学习（RL）训练"截图→行动"轨迹。在 MMMU、MathVista、DocVQA、ChartQA、幻觉基准（POPE）上评测，计算机操作则使用 OSWorld-Verified/OSWorld 2.x。
 
 ## 各实验室观点
-- **OpenAI：** GPT-4V → **GPT-4o**（原生多模态，任意到任意）→ **GPT-5.4**（2026-03），其首个具备**原生计算机操作**的通用模型（截图 + 鼠标/键盘；OSWorld-Verified 75%，厂商数据）；GPT-5.5 为 78.7%。
-- **Google DeepMind：** **Gemini** **从预训练起就是原生多模态的**（文本/图像/音频/视频一起训练）——一项关键的架构差异；借助长上下文（long context）理解长视频；自 I/O 2026 起 Gemini 3.5 Flash 成为默认模型；**Gemini Robotics 2**（VLA）和 ER 2（具身推理规划器，据报道基于 3.5 Flash 构建）。
-- **Anthropic：** Claude 3+ 的视觉能力侧重文档/图表/示意图理解与安全的视觉推理；Opus 4.7（2026-04）把图像输入提高到 2,576 px；Opus 5.5 在 OSWorld 2.1 上得分 81.8%（部分得分制，厂商数据）；Haiku 5.5 在 SDK 中增加了 beta 版计算机/浏览器操作。
-- **Meta：** Llama 3.2 Vision（在 Llama 上加交叉注意力适配器（adapter））；其闭源的 **Muse Spark**（2026-04）声称在多模态理解上最强（厂商声明）。
-- **开放社区/学术界：** LLaVA（投影器范式）、Qwen-VL/InternVL（强大的开放 VLM）、BLIP-2（Q-Former）；2026 年具备原生视觉的旗舰模型：Qwen3.5-397B-A17B、Kimi K3、DeepSeek V4.1-Flash、MiMo-V2.5、Gemma 4。
+- **OpenAI：** GPT-4V → **GPT-4o**（原生多模态，任意到任意）→ **GPT-5.4**（2026-03），其首个具备**原生计算机操作**的通用模型（截图 + 鼠标/键盘；OSWorld-Verified 75%，厂商数据）；GPT-5.5 为 78.7%；GPT-6.2 Astra（2026-11）支持文本和图像输入，上下文1.05M。
+- **Google DeepMind：** **Gemini** **从预训练起就是原生多模态的**（文本/图像/音频/视频一起训练）——一项关键的架构差异；借助长上下文（long context）理解长视频（Gemini 4 Argon：LVBench 91.7%，厂商数据）；**Gemini 4**"元素"家族（Argon、Carbon、Hydrogen、Neon；2026-09 → 2026-11）如今占据了Gemini应用的模型选择器；**Gemini Robotics 2**（VLA）和 ER 2（具身推理规划器，据报道基于 3.5 Flash 构建）→ **Gemini Robotics 2.5**（2026-11）。
+- **Anthropic：** Claude 3+ 的视觉能力侧重文档/图表/示意图理解与安全的视觉推理；Opus 4.7（2026-04）把图像输入提高到 2,576 px；Opus 5.5 在 OSWorld 2.1 上得分 81.8%（部分得分制，厂商数据）；Haiku 5.5 在 SDK 中增加了 beta 版计算机/浏览器操作；Fable 5.2（2026-11）报告OSWorld 2.1得分89.3%（厂商数据）。
+- **Meta：** Llama 3.2 Vision（在 Llama 上加交叉注意力适配器（adapter））；其闭源的 **Muse Spark**（2026-04）声称在多模态理解上最强（厂商声明）；**Muse Spark Open**（2026-10，816B/激活42B，原生多模态，自定义许可证）以及**Muse Ember**（2026-11；通过API提供，权重状态未说明；支持文本、图像、音频和视频输入）。
+- **开放社区/学术界：** LLaVA（投影器范式）、Qwen-VL/InternVL（强大的开放 VLM）、BLIP-2（Q-Former）；2026 年具备原生视觉的旗舰模型：Qwen3.5-397B-A17B、Kimi K3/K3.1 Pro、DeepSeek V4.1-Flash、MiMo-V2.5、Gemma 4、腾讯Hy4、LongCat-2.5。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **原生多模态、任意到任意**模型（GPT-4o、Gemini）在一个模型中处理文本/图像/音频/视频，并能跨模态*生成*。**任意分辨率**与动态 token 分配改进了文档/OCR/图表任务。借助长上下文实现**视频**理解（Gemini）。**面向智能体的视觉**——感知截图并采取行动的 GUI/计算机操作模型。**SigLIP/SigLIP2** 取代 CLIP 成为首选编码器。持续聚焦于减少**视觉幻觉**和提升细粒度感知。
 
 **2025年中 → 2026年11月更新：**
@@ -50,6 +50,11 @@
 - **更高的原生分辨率。** Opus 4.7 接受最高 2,576 px 的图像，这反映了密集截图和文档类工作负载的需求——降采样会毁掉其中的小字。
 - **端侧多模态。** Gemma 4（2026-04，Apache 2.0）的 E2B/E4B 端侧模型使用逐层嵌入，可接收文本、图像和音频，上下文 128K；MiMo-V2.5（2026-04，MIT）在约 310.8B/15B 激活的规模上增加了原生视觉与音频，上下文 1M。
 - **视觉-语言-动作（VLA）。** Gemini Robotics 2（2026-07）是用于全身人形机器人控制的 VLA，配合 ER 2 规划器以及多机器人任务拆分（二手报道）。
+
+**2026年11月 → 12月更新：**
+- **巨型MoE配小型编码器——以及离散视觉token（2026-11）。** Kimi K3.1 Pro（开放权重，2.8T/激活104B，1M上下文）为语言模型配备了一个401M的MoonViT-V2编码器；腾讯Hy4（770B/49B）加入了1.23B的ViT以及CLI与GUI计算机操作；美团的LongCat-2.5（1.6T，MIT许可）是原生多模态模型，其视觉特征被*离散化为token*。与此同时，Qwen4-Max（2026-11-16，2.4T/71B，原生视觉）仅通过API提供，延续了Qwen把多模态旗舰模型保留为专有的模式。
+- **计算机操作能力持续攀升（2026-11）。** Anthropic在Fable 5.2发布时的对比表中报告其OSWorld 2.1得分为89.3%，而GPT-6 Astra为79.5%、Gemini 4 Carbon为81.5%（厂商数据）；Hy4把计算机操作能力带到了开放权重检查点上。
+- **以前沿模型为模拟器训练的VLA（2026-11-10）。** Gemini Robotics 2.5把工作流程跟踪（Robotics ER）与一个独立的手/臂动作模型分开，训练时由Gemini 4 Argon生成模拟练习过程、根据摄像头场景构建的数字孪生以及失败分析；厂商报告称在200多项任务上成功率比Gemini Robotics 2高30–100%，越狱抵抗率99.5%（ER 2为82%），并在Hugging Face上发布了ASIMOV-Jailbreak基准。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

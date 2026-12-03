@@ -1,6 +1,6 @@
 # Continual Learning
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Long Context & Memory](00_long_context_and_memory.md) · [LoRA & Variants](../06_efficiency/01_LoRA_and_variants.md) · [Test-Time Training](03_test_time_training.md) · [Knowledge Distillation](../06_efficiency/03_knowledge_distillation.md)
 > **Key Papers:** Kirkpatrick et al. 2017 EWC ([arXiv:1612.00796](https://arxiv.org/abs/1612.00796)) · French 1999 Catastrophic Forgetting · Ke et al. 2023 Continual Pretraining ([arXiv:2302.03241](https://arxiv.org/abs/2302.03241)) · Ibrahim et al. 2024 Simple Continual Pretraining ([arXiv:2403.08763](https://arxiv.org/abs/2403.08763)) · Lin et al. 2025 Sparse Memory Finetuning ([arXiv:2510.15103](https://arxiv.org/abs/2510.15103))
 
@@ -35,14 +35,14 @@ For **continual pretraining** (updating a base model with new data): **LR re-war
 
 ## Lab Perspectives
 - **Frontier labs** mostly handle "new knowledge" via **retrieval + periodic retraining** rather than online continual learning (RAG updates the knowledge store; new model generations refresh weights — now at a 4–8-week cadence per lab, which itself is a coarse form of continual learning). Agents get "memory" via context engineering and compaction rather than weight updates.
-- **Google Research:** **Nested Learning / HOPE** reframes architecture and optimizer as nested learners at different update frequencies, explicitly targeting continual learning.
+- **Google Research:** **Nested Learning / HOPE** reframes architecture and optimizer as nested learners at different update frequencies, explicitly targeting continual learning; the 2026 **sleep framework** adds offline wake/sleep consolidation on Hope.
 - **Meta FAIR:** **sparse memory finetuning** on memory-layer models as a forgetting-resistant update path.
 - **Thinking Machines:** LoRA-without-regret and on-policy distillation results reframe cheap adapter updates and behavior recovery after domain training.
 - **Academia/DeepMind:** plasticity-loss research (continual RL, "dormant neuron" phenomena), EWC lineage, and replay studies.
 - **Open community:** continual pretraining recipes (domain/language adaptation of Llama/Qwen) and per-task adapters are widely used.
 - **Test-time-training researchers** treat continual/online adaptation as part of inference (see [Test-Time Training](03_test_time_training.md)).
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 Practical **continual pretraining recipes** (re-warm/re-decay + replay) became standard for cheaply updating base models with new data/time periods without full retraining. **Plasticity loss** gained attention as a distinct failure mode. **LoRA-based continual learning** and **model merging** (averaging task-specialized models) emerged as cheap composition tools. The dominant *production* answer to "stale knowledge," however, remains **RAG + scheduled retraining**, leaving true online lifelong learning an open research goal.
 
 **Mid-2025 → Nov 2026 update:**
@@ -53,6 +53,12 @@ Practical **continual pretraining recipes** (re-warm/re-decay + replay) became s
 - **LoRA Without Regret (2025-09).** LoRA on all layers (esp. MLP/MoE) matches full FT with ~10× the LR; for RL even rank-1 suffices since policy gradient absorbs ~1 bit/episode (blog; secondary coverage) — supports adapter-based, low-interference updates.
 - **Where updates land (2026-03).** PRISM reports midtraining restructures >90% of weights while RL makes sparse updates to ~5% of parameters ([arXiv:2603.17074](https://arxiv.org/abs/2603.17074)); with CMU's finding that the *timing* of specialized data interacts with its mixture weight ([arXiv:2510.14865](https://arxiv.org/abs/2510.14865)), this reframes forgetting as a property of *which stage* edits the weights.
 
+**Nov → Dec 2026 update:**
+- **Sleep-phase consolidation (2026-10-27, Google Research).** Behrouz and Mirrokni's sleep framework alternates wake and sleep phases on Hope: short-term memory is consolidated into low-rank MoE blocks via GKD-style on-policy distillation plus RL imitation, temporary parameters are then pruned, and "dreaming" generates synthetic samples. Reports near-zero forgetting on continual translation (Manchu, Kalamang) and BABILong scaling to 10M tokens (arXiv:2606.03979; Google Research blog) — replay, distillation and parameter isolation combined in one offline cycle.
+- **RL forgets endogenously (2026-11-26, Microsoft Research).** On-policy RL forgets because the evolving policy sets its own data distribution; replaying an RL run's successful traces in temporal order causes *more* forgetting and lower solution coverage than replaying them shuffled, and successful-trajectory replay is studied as the fix ([arXiv:2611.35529](https://arxiv.org/abs/2611.35529)) — a caveat to "RL forgets less than SFT".
+- **Context → weights without data (2026-10).** ByteDance Seed's Cortex generates prospective queries and distills context-conditioned outputs into mergeable low-rank or FFN updates, sitting on the consolidation-vs-retention Pareto frontier from 4B to 120B ([arXiv:2610.20399](https://arxiv.org/abs/2610.20399)); Google's On-Policy Self-Training starts from topic descriptions only, generating its own queries and privileged reasoning traces, and improves across domains while keeping capability elsewhere ([arXiv:2610.32770](https://arxiv.org/abs/2610.32770)).
+- **Measuring experiential improvement (2026-10 → 2026-11).** The Continual Learning Exam (CLE) has 120 expert-written tasks, each a 5-level ladder (600 levels, 89 roles) where later levels need experience from earlier ones ([arXiv:2610.33956](https://arxiv.org/abs/2610.33956)); Anthropic's agent-memory study reports memory lifting Opus 5 from 0.564 to 0.828 on CL-Bench — a strong non-parametric baseline for weight-update methods.
+
 ## Interview Angles
 > 💡 **What labs actually ask:**
 - **"What is catastrophic forgetting and why does it happen?"** New-task gradients overwrite shared weights encoding old tasks.
@@ -61,7 +67,7 @@ Practical **continual pretraining recipes** (re-warm/re-decay + replay) became s
 - **"Why do labs often use RAG instead of updating weights?"** Externalizing changing knowledge avoids forgetting/retraining cost — update the database, not the model.
 - **"Stability–plasticity dilemma?"** Retain old vs absorb new; the core tension.
 - **"Your domain fine-tune broke instruction-following — how do you fix it without redoing post-training?"** On-policy distillation from the pre-domain checkpoint (dense reverse-KL on the student's own samples), replay of general SFT data, or restrict updates (all-layer LoRA, sparse memory slots).
-- **"Why might RL forget less than SFT?"** RL updates are sparse/low-information (~1 bit per episode; ~5% of parameters move), whereas SFT/midtraining rewrites most weights.
+- **"Why might RL forget less than SFT?"** RL updates are sparse/low-information (~1 bit per episode; ~5% of parameters move), whereas SFT/midtraining rewrites most weights. But RL still forgets *endogenously* — the policy chooses its own training data — and replaying successful trajectories (shuffled, not in temporal order) mitigates it.
 
 ## Open Problems
 Truly **unbounded lifelong learning** without forgetting or plasticity loss is unsolved. Whether multi-timescale architectures (HOPE), sparse memory layers, or test-time-trained weights scale to frontier models — and how to make *deployed* updates safe (a weight update is also an unreviewed behavior change) — are new open questions. Updating **parametric knowledge** reliably and surgically (editing without side effects), learning **online** during deployment, and the deep question of *why* SGD-trained nets forget (and how brains avoid it) remain central open problems linking ML, neuroscience, and systems.
@@ -76,3 +82,5 @@ Truly **unbounded lifelong learning** without forgetting or plasticity loss is u
 - Stanford/NVIDIA et al. (2025). *End-to-End Test-Time Training for Long Context (TTT-E2E).* arXiv:2512.23675.
 - CMU et al. (2025). *Midtraining Bridges Pretraining and Posttraining Distributions.* arXiv:2510.14865.
 - Google Research (2025). *Nested Learning / HOPE.* NeurIPS 2025; Google Research blog.
+- Behrouz, A., Mirrokni, V. (2026). *The sleep framework: a new way for LLMs to retain knowledge in continual learning.* arXiv:2606.03979; Google Research blog.
+- Microsoft Research (2026). *Endogenous Forgetting in RL Post-Training.* arXiv:2611.35529.

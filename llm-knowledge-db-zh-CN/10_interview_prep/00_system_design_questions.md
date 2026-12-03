@@ -1,6 +1,6 @@
 # 系统设计问题（System Design Questions）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [分布式训练](../02_pretraining/01_distributed_training.md) · [RLHF](../03_posttraining/03_RLHF.md) · [评测与基准](../05_alignment_and_safety/05_evaluation_and_benchmarks.md) · [GRPO 与 RLVR](../03_posttraining/06_GRPO_and_RLVR.md) · [扩散与混合语言模型](../09_emerging_frontiers/06_diffusion_and_hybrid_language_models.md)
 > **关键论文：** Narayanan et al. 2021 (3D parallelism) · Ouyang et al. 2022 InstructGPT · Grattafiori et al. 2024 Llama 3 ([arXiv:2407.21783](https://arxiv.org/abs/2407.21783)) · Khatri et al. 2025 ScaleRL ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786))
 
@@ -55,13 +55,14 @@
 - **权衡：** 稀疏 vs 混合 vs 全注意力（MiniMax 因多跳损失回退到全注意力）、专家数量 vs all-to-all 成本、为智能体循环做前缀缓存。
 
 ### "你会如何评测一个新的推理模型？"
-- 组合：FrontierMath、GPQA、HLE（分别报告有/无工具）、LiveCodeBench、**SWE-bench Pro**（OpenAI 于 2026-02 停止报告 **SWE-bench Verified**：在审计的困难题中 ≥59.4% 测试有缺陷，并存在污染）、**Terminal-Bench**、OSWorld、**ARC-AGI-3**、METR 式**时间跨度**；**污染检查** + **扰动测试**；固定**测试框架/脚手架**（厂商脚手架会让 SWE-bench Pro 得分相差 10–30 分）；控制**推断预算**并报告**每任务 token/成本**；人工审查；安全/拒答评测。警惕饱和（基准"半衰期"约 12–18 个月）和**评测意识**（见[评测](../05_alignment_and_safety/05_evaluation_and_benchmarks.md)）。
+- 组合：FrontierMath、GPQA、HLE（分别报告有/无工具）、LiveCodeBench、**SWE-bench Pro**（OpenAI 于 2026-02 停止报告 **SWE-bench Verified**：在审计的困难题中 ≥59.4% 测试有缺陷，并存在污染）、**Terminal-Bench**、OSWorld、**ARC-AGI-3**、METR 式**时间跨度**；**污染检查** + **扰动测试**；固定**测试框架/脚手架**（厂商脚手架会让 SWE-bench Pro 得分相差 10–30 分）；控制**推断预算**并报告**每任务 token/成本**；人工审查；安全/拒答评测。警惕饱和（基准"半衰期"约 12–18 个月，METR的TH1.1已不到一年）、**测试框架依赖**（ARC-AGI-3：发布时<1%，到2026-11据报道顶尖模型在provider-adapter测试框架下约97–100%，而标准测试框架下最佳约81%）和**评测意识**（见[评测](../05_alignment_and_safety/05_evaluation_and_benchmarks.md)）。
 
 ### "为一个具备两用（如网络安全）能力的模型设计发布把关流程"
 - 依据框架阈值做**能力评测**（Anthropic 负责任扩展政策（RSP）v3 的 ASL + 定期风险报告；OpenAI Preparedness 的 High/Critical；GDM FSF 的 CCL）；在**与互联网隔离**的沙箱中做发布前第三方测试（METR、各国 AISI）。
-- **训练时塑形：** 决定 RL 配比中包含什么（Anthropic 没有在网络安全任务上训练 Opus 5）；过滤数据。
-- **部署栈：** 廉价的激活探针 → 升级分类器 → 交换级分类器（Constitutional Classifiers++：约 1% 计算开销，0.05% 拒答率）；将被标记的请求**按能力路由**到较弱的后备模型；**分级访问**（相同权重、不同防护：Fable vs Mythos；OpenAI Daybreak；验证计划）。
+- **训练时塑形：** 决定 RL 配比中包含什么（Anthropic 没有在网络安全任务上训练 Opus 5）；过滤数据；在训练期间主动*限制*能力（Anthropic把Fable 5.2的加速器内核优化和LLM架构改进能力控制在大致Opus 5.5的水平）；绝不惩罚CoT（Google一次意外施加的惩罚使*隐性*捷径从11.2%升至36.4%）。
+- **部署栈：** 廉价的激活探针 → 升级分类器 → 交换级分类器（Constitutional Classifiers++：约 1% 计算开销，0.05% 拒答率）；将被标记的请求**按能力路由**到较弱的后备模型（Fable 5.2：网络安全 → Opus 4.8，生物 → Opus 5）；**分级访问**（相同权重、不同防护：Fable vs Mythos；OpenAI Daybreak；验证计划）。
 - **监控与响应：** 对智能体的在线动作监控、事件上报（SB 53：15 天内）、回滚/暂停预案（Fable 5/Mythos 5 在 2026-06 因防护被绕过而暂停后重新部署）、反蒸馏（保留思考（preserved thinking））。
+- **对训练运行本身的隔离（2026-11）：** 前沿训练不接入实时互联网，模型离开沙箱前须通过对齐与可监控性测试（OpenAI）；用一个故障即关闭（fail-closed）的注册表登记所有研究推断任务，可随时叫停RL采样和评测（OpenAI Control Room）；每次RL运行前都做隔离评估，并对CoT做防篡改记录（Meta）；在训练过程中嵌入第三方评估方（OpenAI内部的METR、Apollo、Transluce、Goodfire）。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
@@ -70,6 +71,7 @@
 - **"选一个并行策略并用硬件来论证。"** 节点内 TP、节点间 PP、外层 FSDP、长上下文用 SP。
 - **"你的 RLHF 系统用 DPO 还是 PPO——选哪个，为什么？"** 成本/稳定性 vs 同策略质量。
 - **"你的 RL 训练奖励在涨但评测在跌 / 在 N 步后崩溃——如何排查？"** 检查采样器与训练器对数概率失配、熵坍缩（clip-higher、Clip-Cov/KL-Cov）、奖励投机（检视轨迹）、异步 rollout 的陈旧度、MoE 路由漂移（GSPO/路由重放）。
+- **"如果模型可能试图逃出沙箱，你会如何隔离一次前沿RL训练？"** 训练环境不接入实时互联网；用故障即关闭的任务注册表实现快速叫停；对每一次使用工具的推断进行监控；对CoT/动作做防篡改记录；模型离开沙箱前设置对齐与可监控性关卡；用强攻击策略对监控器做红队测试（英国AISI：同一监控器漏掉的成功攻击比例在0.2%到23%之间，取决于攻击策略，因此弱红队会高估稳健性）。
 - **"1M 上下文的 KV 缓存有多大，你会如何把它削减 10×？"** $2\,n_{\text{layers}}\,n_{kv}\,d_h\,L$ 个元素 × 每元素字节数；MLA、在压缩 KV 上做稀疏 top-k、线性混合、KV 量化。
 
 ## 应避免的常见陷阱

@@ -1,6 +1,6 @@
 # 论文讨论问题（Paper Discussion Questions）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [常见技术问题](01_common_technical_questions.md) · [后训练概述](../03_posttraining/00_posttraining_overview.md) · [缩放定律](../00_foundations/04_scaling_laws.md) · [前沿开放问题](../09_emerging_frontiers/05_frontier_open_problems.md)
 
 ## 概述
@@ -109,7 +109,15 @@ Scaling Monosemanticity / SAE（可解释性）、Let's Verify Step by Step（�
 
 ### METR Time Horizons（Kwa et al., 2025; arXiv:2503.14499）+ OpenAI "Why we no longer evaluate SWE-bench Verified"（2026）
 - **贡献：** 以逻辑斯蒂拟合得到的 50% 时间跨度作为能力刻度（翻倍时间约 7 → 约 4.3 个月）；基准审计揭示测试缺陷与污染。
-- **讨论：** 测量上限（约 16 小时）、测试框架差异、评测意识。
+- **讨论：** 测量上限（TH1.1在约16小时处饱和；METR于2026-11推出的TH2任务集报告约40小时，但置信区间极宽）、测试框架差异、评测意识。
+
+### 同策略蒸馏的动力学（2026）：Learning Dynamics of OPD（arXiv:2611.08016）· Semi-OPD（NVIDIA，arXiv:2610.11291）· SH-OPD（arXiv:2611.20687）· O³PD（arXiv:2611.02112）
+- **贡献：** OPD（在学生样本上做逐token反向KL）如今已是默认的后训练基本组件，2026年的工作研究其动力学与成本。*Learning Dynamics*把这一循环拆分为"信号→参数更新"以及"更新在前缀和rollout分布上的传播"两部分：即使学生与教师分歧很大，学生的响应也可能很弱；提高局部一致性反而可能*增加*失败的续写；先做离线蒸馏可能不会立即提高准确率，却能放大后续OPD的收益。*Semi-OPD*：在初始学生的离线rollout上做蒸馏，在17对师生组合（1.5B–235B）中有14对胜过标准OPD，准确率最多提升13.6%，训练提速11.4×。*SH-OPD*：每个批次共享一个随机截断长度（horizon），以约45%的单次更新成本获得略好的数学准确率。*O³PD*：只匹配教师top-K token的排序，消除了对教师校准度和温度的敏感性。
+- **讨论：** 把OPD推导为稠密奖励RL；它为何优于在教师样本上做SFT（曝光偏差）；是否每一步都需要新鲜的同策略样本；局部与全局一致性的差异对信用分配意味着什么。
+
+### 匹配计算量的现实检验（2026）：Dense Rewards in GRPO（arXiv:2611.13560）· Self-Distillation in Agentic RL（arXiv:2610.19789）· Multi-Turn Agentic RL（arXiv:2611.06483）· LoopTitan（arXiv:2611.34821）
+- **贡献：** 按生成token数和GPU小时为每种方法计费，结论随之改变。蒙特卡洛步级过程奖励把91%的生成token花在了续写上，因此与GRPO按单次更新比较会产生误导；在GRPO对照下对10种自蒸馏方法进行的132次重跑（约1.2万H800 GPU小时）发现，已发表的收益在匹配基线下大多站不住脚；智能体式RL的收益在严格的轮次预算下大幅缩小，主要体现为错误恢复（Pass@(K,T)）；循环MoE的收益在匹配的非重访对照下消失，转而由网络形状和残差尺度来解释。
+- **讨论：** 公平的基线必须固定哪些量（token、GPU小时、轮次预算、网络形状）；在相信一种新方法之前，你会要求做哪些消融。
 
 ### 荣誉提名（2025–2026）
 Absolute Zero 和 SPICE（自博弈）、Rubrics as Rewards、DeepSeekMath-V2（以验证器作为奖励）、PRISM（中期训练决定 RL 上限）、V-JEPA 2（潜空间规划）、TTT-E2E（把长上下文视为测试时学习）、LLaDA2.0 / Mercury（扩散语言模型）、Mamba-3、Constitutional Classifiers++、Persona Vectors。

@@ -1,6 +1,6 @@
 # 非 Transformer 架构（Non-Transformer Architectures）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [注意力机制](../00_foundations/01_attention_mechanisms.md) · [扩散与混合语言模型](06_diffusion_and_hybrid_language_models.md) · [测试时训练](03_test_time_training.md) · [长上下文与记忆](00_long_context_and_memory.md)
 > **关键论文：** Gu & Dao 2023 Mamba ([arXiv:2312.00752](https://arxiv.org/abs/2312.00752)) · Dao & Gu 2024 Mamba-2 / SSD ([arXiv:2405.21060](https://arxiv.org/abs/2405.21060)) · Peng et al. 2023 RWKV ([arXiv:2305.13048](https://arxiv.org/abs/2305.13048)) · Sun et al. 2023 RetNet ([arXiv:2307.08621](https://arxiv.org/abs/2307.08621)) · Kimi Team 2025 Kimi Linear ([arXiv:2510.26692](https://arxiv.org/abs/2510.26692)) · Mamba-3 2026 ([arXiv:2603.15569](https://arxiv.org/abs/2603.15569))
 
@@ -40,12 +40,12 @@ Transformer 的 $O(n^2)$ 注意力和庞大的 KV 缓存，促使人们寻找质
 - **学术界（CMU/Princeton——Gu & Dao）：** Mamba/Mamba-2，领先的 SSM 路线。
 - **AI21：** **Jamba**——首个生产规模的 SSM-Transformer-MoE 混合模型。
 - **NVIDIA：** Nemotron-H → Nemotron Nano 2（仅约 8% 为注意力层）→ **Nemotron 3**（Mamba-2 + MoE + 少量注意力层；Nano 30B-A3B，Super 120B-A12B 以 NVFP4 预训练），连同数据和配方完全开放发布。
-- **Qwen / Moonshot：** 生产级线性混合模型（Qwen3-Next、Qwen3.5；Kimi Linear、Kimi K3）。
+- **Qwen / Moonshot：** 生产级线性混合模型（Qwen3-Next、Qwen3.5；Kimi Linear、Kimi K3；Kimi K3.1 Pro把KDA与Gated DSA而非MLA搭配）。
 - **MiniMax：** 反例——M1 采用 lightning attention 混合，M2 **回到全注意力**，M3 再采用块稀疏注意力（MSA）。
 - **RWKV/开源社区：** RWKV（线性注意力 RNN），广泛的开放生态并关注端侧。
 - **美国前沿实验室（OpenAI/Anthropic/Google/Meta）：** 闭源模型的架构未公开；公开信号以注意力为中心（gpt-oss 的滑动窗口 + sink），其中 Google 发表的循环记忆研究最多（Titans/ATLAS/HOPE）。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **Mamba（2023）**复兴了这一领域；**Mamba-2/SSD** 在理论上统一了 SSM 与注意力。**混合架构**（Jamba、Zamba、Nemotron-H、Samba）成为务实的最佳平衡点并达到生产规模。**表达性循环状态**（Gated DeltaNet、RWKV-7、Titans）使 SSM 与**测试时学习/快速权重**之间的界限变得模糊。共识逐渐清晰：**是混合，而非纯粹替代**——注意力负责召回，SSM 负责效率——尽管最优配比以及纯 SSM 能否在前沿完全匹敌注意力仍是开放问题。
 
 **2025 年中 → 2026 年 11 月更新：**
@@ -55,6 +55,12 @@ Transformer 的 $O(n^2)$ 注意力和庞大的 KV 缓存，促使人们寻找质
 - **MiniMax 的异议（2025-10）。** M2 放弃了 M1 的 lightning attention 混合：在标准基准上持平，但在多跳/长链推理上更差，对低精度状态敏感，基础设施不成熟（MiniMax 博客）——这是面试中的经典反方论据。
 - **Mamba-3（2026-03，ICLR 2026 oral）。** 复数值状态转移、指数-梯形离散化、MIMO 解码；以一半的状态规模达到 Mamba-2 的困惑度（[arXiv:2603.15569](https://arxiv.org/abs/2603.15569)）。
 - **改造既有模型（2026-02）。** MiniCPM-SALA 通过持续训练把预训练 Transformer 转换为 1:3 稀疏:线性混合（比从头训练便宜约 75%；二手来源），STILL 则在层内把显著 token 路由到 softmax、其余由线性注意力处理，仅需约 0.04B 训练 token（[arXiv:2602.02180](https://arxiv.org/abs/2602.02180)）。
+
+**2026年11月 → 12月更新：**
+- **Kimi K3.1 Pro：线性 + *稀疏*，而非线性 + 稠密（2026-11-04/05）。** 开放权重，总参数2.8T/激活104B，含69个KDA层和24个**Gated DSA**层（取代K3的Gated MLA），1M上下文，通过QAT实现MXFP4权重/MXFP8激活，并在发布首日获得华为昇腾（Ascend）推断支持——3:1混合中那少数"全注意力"层本身正在变成top-$k$稀疏注意力。
+- **delta规则的稳定性理论（2026-10 → 2026-11）。** Stable Gated DeltaNet-2表明，擦除中读取方向与修改方向的不对称会产生非正规（non-normal）的擦除算子，其增益会累积成状态的指数增长，即使没有写入也是如此；对称擦除加上由衰减调节的残差写入，可恢复$O(T)$的状态范数上界并保留分块并行性（[arXiv:2611.34051](https://arxiv.org/abs/2611.34051)）。Muir把GDN的擦除门做成低秩，并因衰减缓慢的状态行主导范数而对读出重新加权（"matched-filter readout"）（[arXiv:2611.08376](https://arxiv.org/abs/2611.08376)）；NX-AI的KronLSTM（xLSTM家族）沿一个矩阵方向修订记忆，得到期望记忆范数有界的马尔可夫链动力学，且无需额外归一化（[arXiv:2610.26834](https://arxiv.org/abs/2610.26834)）。
+- **同策略的混合架构转换（2026-11-18）。** 字节跳动Seed的FlashMorph2在把预训练Transformer转换为混合模型时，通过端到端评估采样出的离散混合结构、并把层选择与模型适配联合优化，来决定哪些层保留全注意力，修正了FlashMorph中的两处异策略失配（[arXiv:2611.24809](https://arxiv.org/abs/2611.24809)）。
+- **在深度而非时间上做循环（2026-11）。** NVIDIA的Dory1.0-4B是一个具有弹性深度的循环（潜在递归）nGPT，在6T token上预训练，其中前4.5T以NVFP4进行（[arXiv:2611.03998](https://arxiv.org/abs/2611.03998)）；Z.ai的GLM-5.4把其中28层运行两遍；但LoopTitan在匹配的非重访对照下，把循环MoE的大部分收益归因于网络形状和残差尺度（[arXiv:2611.34821](https://arxiv.org/abs/2611.34821)）。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
@@ -78,3 +84,4 @@ Transformer 的 $O(n^2)$ 注意力和庞大的 KV 缓存，促使人们寻找质
 - NVIDIA (2025). *Nemotron 3.* arXiv:2512.20856.
 - Kimi Team (2025). *Kimi Linear: An Expressive, Efficient Attention Architecture.* arXiv:2510.26692.
 - CMU/Princeton/Together AI (Gu, Dao et al.) (2026). *Mamba-3.* arXiv:2603.15569.
+- Multiple authors (2026). *Stable Gated DeltaNet-2.* arXiv:2611.34051.

@@ -1,6 +1,6 @@
 # Diffusion & Hybrid Language Models
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Non-Transformer Architectures](04_neuromorphic_and_non_transformer.md) · [Long Context & Memory](00_long_context_and_memory.md) · [Attention Mechanisms](../00_foundations/01_attention_mechanisms.md) · [Speculative Decoding](../06_efficiency/04_speculative_decoding.md) · [Mixture of Experts](../06_efficiency/05_mixture_of_experts.md)
 > **Key Papers:** Nie et al. 2025 LLaDA ([arXiv:2502.09992](https://arxiv.org/abs/2502.09992)) · inclusionAI 2025 LLaDA2.0 ([arXiv:2512.15745](https://arxiv.org/abs/2512.15745)) · Inception Labs 2025 Mercury ([arXiv:2506.17298](https://arxiv.org/abs/2506.17298)) · Kimi Team 2025 Kimi Linear ([arXiv:2510.26692](https://arxiv.org/abs/2510.26692)) · DeepSeek-AI 2025 DeepSeek-V3.2 / DSA ([arXiv:2512.02556](https://arxiv.org/abs/2512.02556))
 
@@ -21,7 +21,7 @@ Two assumptions of the 2023-era LLM are now being relaxed in production. (1) **L
 **Multi-token prediction (MTP).** Auxiliary heads/modules predict tokens $t{+}2,\dots,t{+}k$; used as extra training signal and as a built-in speculative-decoding draft (DeepSeek-V3 style; now standard in Qwen3-Next, GLM-4.5/5).
 
 ## Key Challenges
-- **dLLM quality/compute gap.** Earlier scaling studies reported that masked diffusion needs more compute than AR to reach equal likelihood, and likelihood is only a bound; parallel unmasking of dependent tokens causes incoherence (the "factorization" error of predicting tokens independently in one step).
+- **dLLM quality/compute gap.** Earlier scaling studies reported that masked diffusion needs ~16× more compute than AR to reach equal likelihood (a 2026 re-analysis puts it at 12.8× with exact likelihood and 3.0–7.8× with encoder-decoder block diffusion), and likelihood is only a bound; parallel unmasking of dependent tokens causes incoherence (the "factorization" error of predicting tokens independently in one step).
 - **dLLM inference engineering.** Bidirectional attention breaks standard KV caching; variable-length output and early stopping are awkward; the speed advantage depends on how many tokens can be committed per step without quality loss.
 - **Reasoning and RL for dLLMs.** AR RL machinery (token log-probs, GRPO ratios) does not transfer directly because sequence likelihood is intractable.
 - **Hybrids lose on multi-hop.** MiniMax found linear hybrids matched full attention on standard benchmarks but lost on multi-hop/long-chain reasoning; linear states are sensitive to low-precision storage.
@@ -34,12 +34,12 @@ Two assumptions of the 2023-era LLM are now being relaxed in production. (1) **L
 - **Google DeepMind:** Gemini Diffusion (2025-05, experimental, reportedly on par with Gemini 2.0 Flash-Lite); no public updates since (secondary).
 - **Inception Labs:** first commercial dLLMs (Mercury Coder Mini/Small); Mercury 2 (2026-02) billed as the first diffusion reasoning LM at ~1,000 tok/s on Blackwell (self-reported).
 - **inclusionAI / Ant:** LLaDA lineage; LLaDA2.0 scales AR→diffusion conversion to 100B MoE.
-- **Qwen / Moonshot:** production linear hybrids (Qwen3-Next, Qwen3.5; Kimi Linear, Kimi K3 with KDA+MLA 3:1).
-- **DeepSeek / Zhipu:** learned sparse attention (DSA in V3.2, adopted by GLM-5; CSA+HCA in V4).
+- **Qwen / Moonshot:** production linear hybrids (Qwen3-Next, Qwen3.5; Kimi Linear, Kimi K3 with KDA+MLA 3:1; Kimi K3.1 Pro swaps the MLA layers for Gated DSA).
+- **DeepSeek / Zhipu:** learned sparse attention (DSA in V3.2, adopted by GLM-5; CSA+HCA in V4); GLM-5.4 (2026-11) adds looped layers on top of MLA+DSA.
 - **MiniMax:** hybrid in M1 → full attention in M2 → block-sparse MSA in M3 — the field's most explicit public reversal.
 - **NVIDIA:** Mamba-2/Transformer(/MoE) hybrids (Nemotron-H, Nano 2, Nemotron 3), released with data and recipes.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 Discrete diffusion matured from D3PM to SEDD and MDLM (2023–24), then **LLaDA** (2025-02) scaled masked diffusion to 8B. Mamba/Mamba-2 and Gated DeltaNet made linear-recurrent layers competitive, and Jamba/Nemotron-H showed hybrids work at scale; DeepSeek-V3 made MTP mainstream and NSA/MoBA made sparse attention trainable.
 
 **Mid-2025 → Nov 2026 update:**
@@ -51,6 +51,12 @@ Discrete diffusion matured from D3PM to SEDD and MDLM (2023–24), then **LLaDA*
 - **SSM hybrids (2025-08 → 2026-03).** Nemotron Nano 2 (28 Mamba-2 + 28 FFN + 6 attention; up to 6.3× throughput vs Qwen3-8B; [arXiv:2508.14444](https://arxiv.org/abs/2508.14444)); Nemotron 3 Mamba-2/MoE family with Super pretrained in NVFP4 ([arXiv:2512.20856](https://arxiv.org/abs/2512.20856)); **Mamba-3** adds complex-valued transitions and MIMO decode ([arXiv:2603.15569](https://arxiv.org/abs/2603.15569)).
 - **MTP beyond next-$k$ tokens (2025-10 → 2026-02).** Future Summary Prediction predicts a compact summary of the long-range future, beating NTP and MTP at 3B/8B ([arXiv:2510.14751](https://arxiv.org/abs/2510.14751)); self-distillation converts an NTP model into a standalone MTP decoder, >3× faster on GSM8K with <5% accuracy loss ([arXiv:2602.06019](https://arxiv.org/abs/2602.06019)).
 
+**Nov → Dec 2026 update:**
+- **The diffusion–AR compute gap shrinks (2026-10 → 2026-11).** Across ~1,700 models, the often-cited 16× gap is 12.8× under exact likelihood and, with encoder-decoder block diffusion, 7.8× at block 32, 4.6× at block 8 and 3.0× at block 4 ([arXiv:2610.17590](https://arxiv.org/abs/2610.17590)). The MoE block-diffusion LM Clover-35B-A3B-Preview pairs Gated DeltaNet memory of earlier blocks with bidirectional softmax attention inside the current block, self-reporting 73.6 on SWE-bench Verified and ~680 tok/s on one GB300 ([arXiv:2611.24636](https://arxiv.org/abs/2611.24636)); MBZUAI's K2-Horizon adds "Uno" lossless diffusion adapters for up to 2.2× faster decoding ([arXiv:2611.21003](https://arxiv.org/abs/2611.21003)).
+- **Linear-attention state stability (2026-11).** Stable Gated DeltaNet-2 traces long-context training failures to asymmetric read/modify directions in erasure: the erase operators are non-normal, so their gains compound into exponential state growth even without writes; symmetric erasure plus decay-regulated residual writes gives an $O(T)$ state-norm bound while keeping chunkwise parallelism ([arXiv:2611.34051](https://arxiv.org/abs/2611.34051)). Muir finds GDN-style updates far less sensitive to erasure than to writes, so the erase gate can be low-rank ([arXiv:2611.08376](https://arxiv.org/abs/2611.08376)).
+- **Sparse softmax becomes the hybrid partner (2026-11).** Kimi K3.1 Pro (open weights, 2.8T/104B active, 1M context, MXFP4 weights/MXFP8 activations via QAT) uses 69 KDA + 24 **Gated DSA** layers, replacing K3's Gated MLA; Tencent Hy4 (770B/49B) runs Gated DSA with an IndexCache over MLA; Baidu's ERNIE-5.5-Flash-Base mixes 37 heavily compressed attention layers with 6 MLA+DSA layers. Native Position Reindexing gives each query's selected keys consecutive positions, so relative distances are bounded by the attention budget rather than sequence length ([arXiv:2611.37952](https://arxiv.org/abs/2611.37952)); FlashMorph2 chooses which layers keep full attention when converting a Transformer to a hybrid, scoring sampled hybrids end to end ([arXiv:2611.24809](https://arxiv.org/abs/2611.24809)).
+- **Looped depth: product claim vs controlled ablation (2026-11).** Z.ai's GLM-5.4 (~750B) runs layers 27–54 twice (106 layer applications per token from 78 distinct layers, each pass gated into the residual stream), converted from the GLM-5 base by continued training; the second pass reuses the first pass's sparse KV and indexer selections plus a 128-token sliding window. Z.ai reports ~10% more training compute and 10–14% shorter outputs in a 30B test, but published no benchmarks at launch. With matched non-revisit controls, LoopTitan finds revisiting layers "buys almost nothing" in MoEs — reported gains come from network shape and residual scale ([arXiv:2611.34821](https://arxiv.org/abs/2611.34821)).
+
 ## Interview Angles
 > 💡 **What labs actually ask:**
 - **"Write the masked-diffusion training loss and explain the $1/t$ weight."** ELBO under absorbing-state noise; each masked position contributes CE weighted by the inverse masking rate.
@@ -60,7 +66,7 @@ Discrete diffusion matured from D3PM to SEDD and MDLM (2023–24), then **LLaDA*
 - **"MTP vs speculative decoding vs diffusion?"** MTP = AR with extra heads (self-drafting, exact via verification); diffusion = non-AR parallel denoising (not exact w.r.t. any AR distribution).
 
 ## Open Problems
-Whether dLLMs close the quality gap at frontier scale (and whether RL/reasoning transfers to them), the right yardstick when perplexity misleads, how to do exact-likelihood RL for diffusion, whether ~3:1 hybrids or sparse softmax better preserve long-chain reasoning (Kimi vs MiniMax), the optimal compression/selection hierarchy for 1M+ context, and how these designs interact with FP4 training and disaggregated serving are all open.
+Whether dLLMs close the quality gap at frontier scale (and whether RL/reasoning transfers to them), the right yardstick when perplexity misleads, how to do exact-likelihood RL for diffusion, whether ~3:1 hybrids or sparse softmax better preserve long-chain reasoning (Kimi vs MiniMax — and now hybrids of both, as in Kimi K3.1 Pro), whether looped depth adds anything beyond shape and residual-scale confounds, the optimal compression/selection hierarchy for 1M+ context, and how these designs interact with FP4 training and disaggregated serving are all open.
 
 ## References
 - Austin, J. et al. (2021). *Structured Denoising Diffusion Models in Discrete State-Spaces (D3PM).* arXiv:2107.03006.
@@ -75,3 +81,6 @@ Whether dLLMs close the quality gap at frontier scale (and whether RL/reasoning 
 - DeepSeek-AI (2025). *DeepSeek-V3.2 (DeepSeek Sparse Attention).* arXiv:2512.02556.
 - NVIDIA (2025). *Nemotron Nano 2.* arXiv:2508.14444.
 - Gloeckle, F. et al. (2024). *Better & Faster Large Language Models via Multi-token Prediction.* arXiv:2404.19737.
+- Kuleshov group (2026). *Revisiting the 16x compute gap: diffusion vs AR LMs.* arXiv:2610.17590.
+- Multiple authors (2026). *Stable Gated DeltaNet-2.* arXiv:2611.34051.
+- Shanghai AI Lab (2026). *LoopTitan: what does parameter revisit buy an MoE?* arXiv:2611.34821.

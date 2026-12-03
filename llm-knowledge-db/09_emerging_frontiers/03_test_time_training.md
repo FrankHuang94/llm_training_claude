@@ -1,6 +1,6 @@
 # Test-Time Training
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Non-Transformer Architectures](04_neuromorphic_and_non_transformer.md) · [Diffusion & Hybrid LMs](06_diffusion_and_hybrid_language_models.md) · [Inference-Time Scaling](../04_reasoning_and_agents/02_inference_time_scaling.md) · [Continual Learning](01_continual_learning.md)
 > **Key Papers:** Sun et al. 2020 Test-Time Training ([arXiv:1909.13231](https://arxiv.org/abs/1909.13231)) · Sun et al. 2024 TTT layers / "Learning to (Learn at Test Time)" ([arXiv:2407.04620](https://arxiv.org/abs/2407.04620)) · Gu & Dao 2023 Mamba ([arXiv:2312.00752](https://arxiv.org/abs/2312.00752)) · Akyürek et al. 2024 TTT for ARC ([arXiv:2411.07279](https://arxiv.org/abs/2411.07279)) · TTT-E2E 2025 ([arXiv:2512.23675](https://arxiv.org/abs/2512.23675))
 
@@ -32,11 +32,11 @@ For **architecture**: delta-rule layers (Gated DeltaNet, KDA) — the production
 ## Lab Perspectives
 - **Academia (Stanford/CMU/MIT):** TTT layers (Sun et al.), TTT-for-ARC (Akyürek et al.) — the research drivers.
 - **SSM/efficient-architecture community:** views TTT as part of the linear-attention/SSM continuum (Mamba, DeltaNet, Gated DeltaNet, RWKV-7 "expressive state").
-- **Frontier labs:** primarily pursue inference-time *scaling* (reasoning tokens/search, now productized as effort levels and adaptive thinking); TTT-style parameter adaptation is more exploratory. **Google** is the most active closed lab (Titans → ATLAS → Nested Learning/HOPE).
+- **Frontier labs:** primarily pursue inference-time *scaling* (reasoning tokens/search, now productized as effort levels and adaptive thinking); TTT-style parameter adaptation is more exploratory. **Google** is the most active closed lab (Titans → ATLAS → Nested Learning/HOPE → the 2026 wake/sleep consolidation framework).
 - **Chinese open labs (Qwen, Moonshot):** ship delta-rule fast-weight layers at scale (Qwen3-Next/3.5 Gated DeltaNet; Kimi Linear and Kimi K3 with 69 KDA + 24 MLA layers).
 - **ARC Prize / reasoning researchers:** test-time adaptation as a route to abstract, OOD generalization.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **TTT layers** emerged as a credible linear-complexity sequence primitive with *learnable* memory, competitive with Mamba/Transformers on long context. **Test-time training for ARC-AGI** produced standout abstract-reasoning results, spotlighting parameter-level test-time adaptation. The broader **"expressive recurrent state"** trend (Gated DeltaNet, RWKV-7, Titans) overlaps heavily with TTT, unifying SSMs, fast weights, and online learning. Debate: is parameter-level test-time learning the next axis beyond token-level inference scaling?
 
 **Mid-2025 → Nov 2026 update:**
@@ -46,6 +46,12 @@ For **architecture**: delta-rule layers (Gated DeltaNet, KDA) — the production
 - **TTT-E2E (2025-12).** Sliding-window Transformer + test-time next-token gradient steps on some MLPs + meta-learned init; at 3B it scales with context like full attention while keeping constant per-token latency, 2.7× faster than full attention at 128K ([arXiv:2512.23675](https://arxiv.org/abs/2512.23675)).
 - **Mamba-3 (2026-03, ICLR 2026 oral).** Exponential-trapezoidal discretization, complex-valued transitions for state tracking, and MIMO updates for decode arithmetic intensity; Mamba-2 perplexity at half the state size ([arXiv:2603.15569](https://arxiv.org/abs/2603.15569)).
 - **ARC moves past static puzzles (2026).** ARC-AGI-2 is near-saturated by frontier API models (90–95%, aggregator figures) and the efficiency-constrained Kaggle track reportedly topped 88% (single source); **ARC-AGI-3** (2026-03), an interactive game benchmark, had every frontier model under 1% at launch — shifting the test from per-instance adaptation to exploration and goal inference.
+
+**Nov → Dec 2026 update:**
+- **Test-time training on the cache, not the weights (2026-10-14).** Tsinghua NLP's Latent Compaction learns a compact, document-specific KV cache by test-time training with frozen weights, distilling from the full-cache model using only generic prompts about the document ([arXiv:2610.20582](https://arxiv.org/abs/2610.20582)); ByteDance Seed's Cortex instead consolidates context into mergeable low-rank or FFN weight updates ([arXiv:2610.20399](https://arxiv.org/abs/2610.20399)).
+- **Making test-time memory persistent (2026-10-27, Google).** The sleep framework runs wake/sleep phases on Hope: fast short-term memory is consolidated offline into low-rank MoE blocks via on-policy distillation plus RL imitation, and temporary parameters are pruned — a two-timescale answer to "test-time updates are transient", reporting near-zero forgetting on continual translation and BABILong scaling to 10M tokens (arXiv:2606.03979).
+- **Stability of delta-rule fast weights (2026-11).** Stable Gated DeltaNet-2 traces long-context failures to asymmetric read/modify directions in erasure — non-normal erase operators whose gains compound into exponential state growth even without writes — and restores an $O(T)$ state-norm bound with symmetric erasure and decay-regulated residual writes ([arXiv:2611.34051](https://arxiv.org/abs/2611.34051)); Muir finds GDN-style updates far less sensitive to erasure than to writes, so the erase gate can be low-rank ([arXiv:2611.08376](https://arxiv.org/abs/2611.08376)).
+- **ARC-AGI-3 numbers are harness-dominated (2026-11).** ARC-AGI-3 went from <1% at launch (Mar 2026) to reported ~97–100% for top frontier models under the provider-adapter harness by Nov 2026 (best standard-harness score reportedly ~81%); harness choice now dominates the number. Open and smaller models remain in single digits; ARC Prize 2026 final results are due 2026-12-04.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**
@@ -68,3 +74,4 @@ Whether **parameter-level test-time learning** becomes a mainstream axis (vs tok
 - Stanford/NVIDIA et al. (2025). *End-to-End Test-Time Training for Long Context (TTT-E2E).* arXiv:2512.23675.
 - Kimi Team (2025). *Kimi Linear: An Expressive, Efficient Attention Architecture.* arXiv:2510.26692.
 - CMU/Princeton/Together AI (Gu, Dao et al.) (2026). *Mamba-3.* arXiv:2603.15569.
+- Tsinghua NLP (2026). *Latent Compaction with Test-Time Training.* arXiv:2610.20582.

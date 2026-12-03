@@ -1,6 +1,6 @@
 # Audio, Video, and Beyond
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Multimodal Pretraining](01_multimodal_pretraining.md) · [Vision-Language Models](00_vision_language_models.md) · [World Models](../09_emerging_frontiers/02_world_models.md) · [Long Context & Memory](../09_emerging_frontiers/00_long_context_and_memory.md)
 > **Key Papers:** Radford et al. 2022 Whisper ([arXiv:2212.04356](https://arxiv.org/abs/2212.04356)) · Rubenstein et al. 2023 AudioPaLM ([arXiv:2306.12925](https://arxiv.org/abs/2306.12925)) · Défossez et al. 2024 Moshi ([arXiv:2410.00037](https://arxiv.org/abs/2410.00037)) · Zhang et al. 2023 Video-LLaMA ([arXiv:2306.02858](https://arxiv.org/abs/2306.02858)) · Wiedemer et al. 2025 Video Models Are Zero-Shot Learners and Reasoners ([arXiv:2509.20328](https://arxiv.org/abs/2509.20328))
 
@@ -34,13 +34,13 @@ Beyond images, frontier models increasingly handle **audio** (speech and general
 
 ## Lab Perspectives
 - **OpenAI:** Whisper (open ASR), **GPT-4o** native voice (low-latency, emotional), Sora → **Sora 2** (2025-09; joint video+audio with synchronized dialogue and SFX, better physical plausibility).
-- **Google DeepMind:** **Gemini** native audio+video understanding with **long context** (hour-long video); AudioPaLM, Lyria (music), **Veo 3** (2025-05; first with native audio; zero-shot "chain-of-frames" reasoning), **Genie 3** (2025-08; real-time interactive 720p/24fps worlds, limited preview); Gemini Omni announced at I/O 2026; Gemini Robotics 2 VLA.
-- **Meta:** ImageBind, SeamlessM4T (speech translation), Audiobox, MovieGen (video), **V-JEPA 2** (self-supervised video world model with zero-shot robot planning).
+- **Google DeepMind:** **Gemini** native audio+video understanding with **long context** (hour-long video); AudioPaLM, Lyria (music), **Veo 3** (2025-05; first with native audio; zero-shot "chain-of-frames" reasoning), **Genie 3** (2025-08; real-time interactive 720p/24fps worlds, limited preview) → **Genie 4** (available to Ultra subscribers 2026-11-18; native audio); Gemini Omni announced at I/O 2026; **Gemini 4 Live** (2026-12; ~0.39 s initial latency); Gemini Robotics 2 → 2.5 VLA.
+- **Meta:** ImageBind, SeamlessM4T (speech translation), Audiobox, MovieGen (video), **V-JEPA 2** (self-supervised video world model with zero-shot robot planning); Muse Ember (2026-11, API) takes text, image, audio and video input.
 - **Qwen/Alibaba:** **Qwen3-Omni** (30B-A3B Thinker–Talker, streaming speech).
 - **Kyutai/open:** **Moshi** (real-time full-duplex speech), open audio codecs; Xiaomi MiMo-V2.5 and Gemma 4 edge models with native audio input.
 - **Anthropic:** primarily text+vision; less public audio/video.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **Real-time native voice** (GPT-4o, Gemini Live, Moshi) replaced cascaded pipelines, enabling natural spoken interaction with prosody/interruptions. **Long-context video** understanding (Gemini) handles hours of footage. **Unified any-to-any** models generate across modalities. **Video generation** (Sora, Veo, Genie) advanced rapidly, blurring into world models. Active work on **efficient video tokenization**, **temporal reasoning**, and **streaming/duplex** architectures.
 
 **Mid-2025 → Nov 2026 update:**
@@ -52,6 +52,12 @@ Beyond images, frontier models increasingly handle **audio** (speech and general
 - **Native audio spreads to open and edge models (2026-04).** Xiaomi MiMo-V2.5 (MIT, ~310.8B/15B active, native vision+audio, 1M context) and Gemma 4 E2B/E4B (Apache 2.0, text/image/audio on-device).
 - **1M-token contexts get cheap (2025-10 → 2026-04).** Kimi Linear's KDA hybrid (up to 75% less KV cache, 6× decode at 1M) and DeepSeek-V4's compressed sparse attention (~10% of V3.2's KV cache at 1M, per reviewers) make long audio/video token streams far more affordable to serve.
 - **Embodied VLAs (2026-07).** Gemini Robotics 2 targets whole-body humanoid control, with the ER 2 planner splitting tasks across multiple robots (secondary reports).
+
+**Nov → Dec 2026 update:**
+- **Native voice latency keeps falling (2026-12-02).** Gemini 4 Live is a real-time voice model with ~0.39 s initial latency, more than 3× faster time-to-first-audio than Gemini 3.8 Live; Gemini 4 Live Translate covers 70+ languages; both ship on Google "intelligent eyewear" going on sale 2026-12-10 — glasses as a native-voice form factor.
+- **Interactive world models get sound and users (2026-11-18).** Genie 4 (announced in October) is available to Ultra subscribers through Project Genie with mid-session prompting and native audio — joint audio-video generation now in an interactive, action-conditioned setting.
+- **Omni input becomes cheap (2026-09 → 2026-11).** Meta's Muse Ember (2026-11-09) accepts text, image, audio and video with 1M context at $0.10/$0.50 per MTok (up to 200K tokens; vendor pricing); Gemini 4 Argon reports 91.7% on the long-video benchmark LVBench (vendor).
+- **Embodied VLA with a model-generated training world (2026-11-10).** Gemini Robotics 2.5 splits workflow tracking (Robotics ER) from a separate hand/arm action model and was trained using Gemini 4 Argon as a simulation engine (simulated practice runs, digital twins from camera scenes, failure analysis); vendor-reported 30–100% higher success than Gemini Robotics 2 across >200 tasks.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**
