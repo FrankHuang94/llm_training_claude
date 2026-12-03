@@ -38,7 +38,7 @@
 - **Thinking Machines Lab。** 由 Mira Murati 于 2025 年创立；发表了颇具影响的后训练研究博客——**"LoRA Without Regret"**（2025-09：全层 LoRA 可匹敌全量微调（fine-tuning）；对强化学习而言秩 1 即足够，因为策略梯度每个回合只吸收约 1 bit 信息）和 **"On-Policy Distillation"**（2025-10：学生自行采样，教师给出逐 token 的反向 KL 奖励；以约 1/10 的强化学习 GPU 时数在 AIME24 上达到约 70%）。有报道称其推出了微调 API（Tinker），但此处未经核实。
 - **Microsoft——phi / MAI。** phi-1→phi-4 证明了小模型的"教科书级"合成数据（synthetic data）论点；**MAI-1-preview**（2025-08）是 Microsoft 首个完全自研的基础模型，据报道还发布了一个推理模型（MAI-Thinking-1，2026-06）——以对冲对 OpenAI 的依赖。
 - **Cohere。** 聚焦企业/检索增强生成（RAG）（Command R/R+、Command A），多语言（Aya）；面向企业而非消费者。
-- **其他：** 01.AI（Yi）；**Reflection**（Beam：总参数 501B / 激活 23.4B 的 MoE，预训练 23.8T token，并在 10.5K 块 GB300 GPU 上用完全异步的强化学习进行后训练——4 周内产生超过 1 亿条 rollout；arXiv:2611.26358）；Google 的 **Gemma 4** 和 OpenAI 的 **gpt-oss** 分别在各自实验室的文件中介绍（2026年11月均无新发布）。
+- **其他：** 01.AI（Yi）；**Reflection**（Beam：总参数 501B / 激活 23.4B 的 MoE，预训练 23.8T token，并在 10.5K 块 GB300 GPU 上用完全异步的强化学习进行后训练——4 周内产生超过 1 亿条 rollout；arXiv:2611.26358）；Google 的 **Gemma 4** 和 OpenAI 的 **gpt-oss** 分别在各自实验室的文件中介绍（2026年11月均未发现新发布）。
 
 ## 关键挑战（共性）
 - 相对于签约数十吉瓦的美国实验室存在**算力劣势**；对中国实验室而言，还有**出口管制（export controls）**（自 2026-11-16 起也覆盖为中国总部企业服务的境外数据中心）以及向国产加速器的迁移，华为昇腾如今已是首日推断服务的目标平台。
@@ -75,7 +75,7 @@
 - **2026-11——DSA 扩散，深度被复用：** Gated DSA（K3.1 Pro、Hy4）、MLA+DSA（GLM-5.4、ERNIE-5.5）和超连接（Hy4 的 iHC、ERNIE 的 mHC）日益普遍；GLM-5.4 让第 27–54 层运行两遍，训练计算增加约 10%——不过一项匹配对照研究发现，在 MoE 中重复使用层"几乎没有带来任何收益"，并把已报道的收益归因于网络形状和残差缩放（LoopTitan，arXiv:2611.34821）。
 - **2026-11-16——旗舰闭源，许可收紧：** Qwen4-Max（2.4T / 71B）仅提供 API，尽管 Qwen3.8 的 Max 档曾经开放；GLM-5.4 的权重仅在"计划中"；腾讯、Kimi、百度和 Amazon 采用定制许可，DeepSeek 和 LongCat 成为仅剩的 MIT 坚守者。
 - **2026-12-01——美国重返开放权重：** Amazon Ergo（厂商自报在 DeepSWE 上为美国开放模型第一）与 NVIDIA 的 Nemotron 3 Ultra、Meta 的 Muse Spark Open 并列，NVIDIA 对 Hugging Face 的收购也在推进中；Kimi K3.1 Pro 仍在开放权重 SWE 基准上领先。（Amazon Ergo 页面）
-- **xAI，已核实：** Grok 已确认更新到 4.7（2026-09-21；500K 上下文），xAI 自 2026-02-02 起隶属 SpaceX，Colossus 2 在 Epoch 按当前 IT 功率的 AI 数据中心排名中位居第一（约 1,246 MW，领先于约 1,037 MW 的 Anthropic–Amazon New Carlisle）。（docs.grok.com；Epoch AI）
+- **2026-02 → 11——xAI，已核实：** Grok 已确认更新到 4.7（2026-09-21；500K 上下文），xAI 自 2026-02-02 起隶属 SpaceX，Colossus 2 在 Epoch 按当前 IT 功率的 AI 数据中心排名中位居第一（约 1,246 MW，领先于约 1,037 MW 的 Anthropic–Amazon New Carlisle）。（docs.grok.com；Epoch AI）
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
