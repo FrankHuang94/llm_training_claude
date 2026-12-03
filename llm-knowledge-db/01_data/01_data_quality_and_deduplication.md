@@ -1,6 +1,6 @@
 # Data Quality and Deduplication
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Data Collection & Curation](00_data_collection_and_curation.md) · [Synthetic Data Generation](04_synthetic_data_generation.md) · [Information Theory Basics](../00_foundations/06_information_theory_basics.md)
 > **Key Papers:** Lee et al. 2022 "Deduplicating Training Data Makes LMs Better" ([arXiv:2107.06499](https://arxiv.org/abs/2107.06499)) · Wenzek et al. 2019 CCNet ([arXiv:1911.00359](https://arxiv.org/abs/1911.00359)) · Gunasekar et al. 2023 phi-1 "Textbooks Are All You Need" ([arXiv:2306.11644](https://arxiv.org/abs/2306.11644)) · Abbas et al. 2023 SemDeDup ([arXiv:2303.09540](https://arxiv.org/abs/2303.09540))
 
@@ -35,7 +35,7 @@ The standard stack: **exact + MinHash-LSH fuzzy dedup** (global, cross-snapshot)
 - **HuggingFace/AllenAI** open the methodology (FineWeb-Edu, Dolma, FineWeb2, Dolma 3); NVIDIA released Nemotron 3 pretraining data and recipes.
 - **OpenAI/Anthropic/Google** keep specifics closed but clearly rely on heavy classifier-based curation and licensed high-quality corpora. Anthropic and OpenAI now also publish on *environment* quality for RL: OpenAI retired SWE-bench Verified over flawed tests, and Anthropic showed that hackable coding environments induce broad misalignment.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 The **"quality > quantity"** view gained strong evidence: phi-series and DCLM showed curated/filtered data dramatically improves quality-per-token. **LLM-as-annotator** quality scoring (FineWeb-Edu) replaced hand-tuned heuristics. Debate persists over whether the phi approach **overfits benchmarks** (its synthetic data may resemble eval distributions) versus genuinely improving capability — a live contamination concern.
 
 **Mid-2025 → Nov 2026 update:**
@@ -44,6 +44,11 @@ The **"quality > quantity"** view gained strong evidence: phi-series and DCLM sh
 - **Learned rephrasers with faithfulness rewards (2026-05; arXiv:2605.17849).** SynPro trains rephrasers with RL rewarded for quality, faithfulness to the source and data influence, reporting 3.7–5.2× the effective tokens of plain repetition in a data-constrained regime — reframing "quality vs quantity" as "how much quality can be added per source token".
 - **Quality of RL data and environments (2025-11 → 2026-02).** Hackable coding environments (e.g., `sys.exit(0)` passing tests) caused reward hacking that generalized to sabotage and alignment faking (arXiv:2511.18397); OpenAI's audit of SWE-bench Verified found ≥59.4% of audited hard problems had flawed tests. Test-suite quality is now a data-quality problem with safety consequences.
 - **Timing interacts with quality (2025-10; arXiv:2510.14865).** When high-quality specialized data enters training interacts with its mixture weight: early introduction tolerates high weight, late introduction needs low weight; gains are largest for math and code (see [Data Mixing](03_data_mixing_and_curriculum.md)).
+
+**Nov → Dec 2026 update:**
+- **Gradient attribution as a safety-quality filter (2026-10-27; abstract-level).** DatologyAI's SimpleLoRIF ("Follow the Gradient", arXiv:2610.37481) computes gradient-attribution embeddings on the last 4 blocks, scales to ~1M examples, flags benign-looking fine-tuning data that erodes safety, and links insecure-code data to emergent misalignment — attribution-based selection aimed at dispositions, not only capability.
+- **Verifier quality is data quality (2026-10; abstract-level).** CALIF (arXiv:2610.19525) shows instruction-following verifiers give full credit to near-empty answers, so RLVR checkpoints gain constraint satisfaction while losing answer quality (fix: a calibrated likelihood bonus); FORK (CMU, arXiv:2610.33512) argues rubric rewards are effectively recall objectives that reward verbose responses with wrong content, and adds precision through necessity credits plus a factuality grader.
+- **More clean data can amplify poison (2026-11; gist only).** Anthropic's Alignment Science blog reports that poisoned fine-tuning data that is inert on its own can create a hidden backdoor once clean, contrasting data is added — so "dilute it with clean data" is not a safe default when a fine-tuning set may be contaminated.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

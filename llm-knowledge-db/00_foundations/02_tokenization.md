@@ -1,6 +1,6 @@
 # Tokenization
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Tokenizer Training](../01_data/02_tokenizer_training.md) · [Transformer Architecture](00_transformer_architecture.md) · [Information Theory Basics](06_information_theory_basics.md)
 > **Key Papers:** Sennrich et al. 2016 BPE ([arXiv:1508.07909](https://arxiv.org/abs/1508.07909)) · Kudo 2018 Unigram LM ([arXiv:1804.10959](https://arxiv.org/abs/1804.10959)) · Kudo & Richardson 2018 SentencePiece ([arXiv:1808.06226](https://arxiv.org/abs/1808.06226)) · Radford et al. 2019 GPT-2 (byte-level BPE) · Xue et al. 2022 ByT5 ([arXiv:2105.13626](https://arxiv.org/abs/2105.13626))
 
@@ -37,7 +37,7 @@ Current practice: **byte-level BPE or Unigram via SentencePiece/`tiktoken`**, vo
 - **DeepSeek/Mistral** use byte-level BPE tuned for code-heavy and multilingual mixtures.
 - A research undercurrent across labs (Meta's BLT, DeepMind) pushes toward **tokenizer-free / byte-level** models.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **Byte Latent Transformer (BLT)** (Meta, 2024) replaces fixed tokens with dynamically-sized byte patches based on entropy, aiming to eliminate the tokenizer entirely while matching token-level efficiency. **MegaByte**, **MambaByte**, and entropy-based patching explore the same frontier. Multilingual vocab expansion and per-language fertility audits are now standard pre-training hygiene.
 
 **Mid-2025 → Nov 2026 update:**
@@ -47,6 +47,10 @@ Current practice: **byte-level BPE or Unigram via SentencePiece/`tiktoken`**, vo
 - **Beyond one-token-at-a-time factorization.** Multi-token prediction heads are standard in DeepSeek-V3-style models; MTP via self-distillation (arXiv:2602.06019) turns an NTP model into an MTP decoder with >3× faster GSM8K decoding at <5% accuracy loss, and diffusion LMs (Mercury, arXiv:2506.17298; LLaDA2.0, arXiv:2512.15745) emit many subword tokens per step. The tokenizer still defines the unit, but no longer the number of sequential steps.
 - **Embedding tables as a deployment cost.** Gemma 4's E2B/E4B edge models (2026-04) use per-layer embeddings — a reminder that large-vocabulary embedding parameters are cheap in FLOPs but not in memory, which shapes vocabulary decisions on-device.
 - **Native multimodal and speech tokens.** Qwen3-Omni (arXiv:2509.17765) streams speech through a multi-codebook codec (~234 ms first-packet latency), so "tokenization" now includes discrete audio codes alongside text subwords.
+
+**Nov → Dec 2026 update:**
+- **N-gram embeddings as vocabulary-side capacity (2026-08 → 11; aggregator-sourced).** Qwen3.8-Flash-Next (2026-08-26), billed as a "preview of the Qwen4 architecture", reportedly pairs a 125B-total / 6B-active MoE with a 51B n-gram embedding; coverage of Qwen4-Max (2026-11-16) reports 328B n-gram-embedding parameters on top of its 2.4T backbone, and Alibaba lists "embeddings" among its upgrades without details. Lookup-table embeddings add parameters (memory) at almost no FLOP cost, so this is the embedding-memory trade-off above at a much larger scale.
+- **Digit grouping and vocabulary sizes in new open releases (2026-11).** ERNIE-5.5-Flash-Base ships a ~200K BPE tokenizer that groups numbers right-to-left in threes, so digit chunks line up with place-value groups; Kimi K3.1 Pro uses a 160K vocabulary; LongCat-2.5 discretizes visual features into tokens for native multimodality (HF model cards).
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

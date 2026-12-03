@@ -1,6 +1,6 @@
 # Transformer 架构（Transformer Architecture）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [注意力机制](01_attention_mechanisms.md) · [位置编码](03_positional_encoding.md) · [模型架构变体](05_model_architecture_variants.md)
 > **关键论文：** Vaswani et al. 2017 "Attention Is All You Need"（[arXiv:1706.03762](https://arxiv.org/abs/1706.03762)）· Radford et al. 2018/2019（GPT-1/2）· Devlin et al. 2018 BERT（[arXiv:1810.04805](https://arxiv.org/abs/1810.04805)）· Touvron et al. 2023 LLaMA（[arXiv:2302.13971](https://arxiv.org/abs/2302.13971)）· Shoeybi et al. 2019 Megatron-LM（[arXiv:1909.08053](https://arxiv.org/abs/1909.08053)）
 
@@ -38,10 +38,10 @@ $$\text{MHA}(X)=\text{Concat}(\text{head}_1,\dots,\text{head}_h)W_O,\quad \text{
 - **Google DeepMind** 坚持编码器-解码器的时间最长（T5/UL2），并在部分 Gemini 组件中使用；PaLM 推广了注意力与 FFN 并行的层结构以及多查询注意力（MQA）。
 - **Meta** 通过 LLaMA 确立了开放的仅解码器配方（RMSNorm+RoPE+SwiGLU），使之成为社区默认；在 Llama 4（MoE）之后，其前沿产品线转向闭源的 Muse 模型（2026 年 4 月），因此 Meta 不再定义开放基线。
 - **DeepSeek** 直接在注意力模块本身上创新：多头潜在注意力（MLA）、可学习的稀疏注意力（sparse attention）（V3.2 中的 DSA、V4 中的压缩稀疏注意力）、细粒度 MoE FFN，以及残差流研究（mHC）（见 [DeepSeek 路线图](../08_lab_roadmaps/04_deepseek_roadmap.md)）。
-- **Qwen / Moonshot** 推动混合模块：以 3:1 组合 Gated DeltaNet 与门控 softmax 注意力（Qwen3-Next、Qwen3.5），以及以 3:1 组合 Kimi Delta Attention 与 MLA（Kimi Linear、Kimi K3）。
+- **Qwen / Moonshot** 推动混合模块：以 3:1 组合 Gated DeltaNet 与门控 softmax 注意力（Qwen3-Next、Qwen3.5），以及以 3:1 组合 Kimi Delta Attention 与 MLA（Kimi Linear、Kimi K3），K3.1 Pro（2026-11）则把其中的 MLA 层换成了门控 DSA。
 - **Mistral** 为了效率强调滑动窗口注意力和 MoE（Mixtral）。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 稠密的仅解码器模块正日益混合化：MoE FFN（Mixtral、DeepSeek-V3、Llama 4）把参数量与激活计算量解耦；注意力变体（MLA、GQA）削减 KV 内存；非注意力的 token 混合器（Mamba/状态空间模型（SSM）混合体，见[非 Transformer 架构](../09_emerging_frontiers/04_neuromorphic_and_non_transformer.md)）与注意力层交错排列（如 Jamba、Zamba）。归一化研究（QK-norm、三明治归一化）仍在继续，以稳定超大规模训练。
 
 **2025年中 → 2026年11月更新：**
@@ -51,6 +51,11 @@ $$\text{MHA}(X)=\text{Concat}(\text{head}_1,\dots,\text{head}_h)W_O,\quad \text{
 - **借助优化器实现稳定（2025-07；arXiv:2507.20534）。** MuonClip/QK-Clip 在最大注意力 logit 超过阈值时按头重新缩放 $W_Q,W_K$，使一个 1T 参数的 MoE（Kimi K2）在 15.5T token 上训练且零损失尖峰（loss spike）——这是应对 logit 增长的 QK-norm 之外的另一条路。
 - **MTP 头已成标配。** DeepSeek-V3 风格的多 token 预测模块（既提供训练信号，又充当投机解码（speculative decoding）的草稿）如今已出现在 Qwen3-Next 和 GLM-4.5/5 中。
 - **自回归假设正在受到检验。** LLaDA2.0（2025-12；arXiv:2512.15745）把预训练好的自回归 MoE Transformer 转换为最大 100B 参数的块扩散语言模型——同样的 Transformer 堆叠，只是用分块双向去噪取代了因果掩码。
+
+**2026年11月 → 12月更新：**
+- **拓宽的残差流进入开放检查点（2026-11）。** 腾讯 Hy4（770B/49B）使用 4 条残差流的 iHC（identity Hyper-Connections），ERNIE-5.5-Flash-Base（280B/14B）使用扩展率为 4 的流形约束超连接（mHC），延续了据报道 DeepSeek-V4 所用的 mHC（HF 模型卡）。cmHC（arXiv:2611.27193；摘要层面）分析了 mHC 中位于 Birkhoff 多面体上的流混合矩阵的混合权衡——混合不足会让各条流近乎独立，混合过度则让它们难以区分——并提出基于收缩的平衡方法。
+- **在层栈内部复用深度（2026-11-23）。** GLM-5.4 把其 78 层中的 28 层（第 27–54 层）运行两遍，每个 token 共 106 次层计算，每一遍各有一个门控来控制写入残差流的更新量；第二遍复用第一遍的稀疏 KV 缓存和索引器选择。它是由 GLM-5 基座经继续训练转换而来，而非从头训练，发布时也未公布基准分数。LoopTitan（arXiv:2611.34821）提醒，在形状匹配的对照下，循环 MoE 的大部分收益都可以得到解释（见[模型架构变体](05_model_architecture_variants.md)）。
+- **模块仍在被重新组合（2026-11）。** ERNIE-5.5-Flash-Base 的"ECHO"让最后一层预测未来 token，取代单独的 MTP 模块，并将其复用为投机解码的草稿模型，同时在每一层都使用 QK-norm；Kimi K3.1 Pro 保留了 K3 的 69 个 KDA 层，但把 24 个门控 MLA 层换成门控 DSA，于是混合架构中的"全注意力"位置本身也变成了稀疏的。与此同时，一项针对 40 份开放权重技术报告的审查（arXiv:2611.20003；摘要层面）发现，2025 年加入 HF transformers 的 48 种架构中有 39 种至少复用了另一模型三个核心模块中的两个，通常来自 Llama。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

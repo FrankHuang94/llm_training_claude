@@ -1,6 +1,6 @@
 # 注意力机制（Attention Mechanisms）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [Transformer 架构](00_transformer_architecture.md) · [上下文窗口扩展](../06_efficiency/06_context_window_extension.md) · [计算与内存效率](../02_pretraining/05_compute_and_memory_efficiency.md)
 > **关键论文：** Dao et al. 2022 FlashAttention（[arXiv:2205.14135](https://arxiv.org/abs/2205.14135)）· Dao 2023 FlashAttention-2（[arXiv:2307.08691](https://arxiv.org/abs/2307.08691)）· Shazeer 2019 MQA（[arXiv:1911.02150](https://arxiv.org/abs/1911.02150)）· Ainslie et al. 2023 GQA（[arXiv:2305.13245](https://arxiv.org/abs/2305.13245)）· Liu et al. 2023 Ring Attention（[arXiv:2310.01889](https://arxiv.org/abs/2310.01889)）
 
@@ -35,17 +35,17 @@ $$S_t=\alpha_t\,S_{t-1}\big(I-\beta_t k_tk_t^\top\big)+\beta_t\,v_tk_t^\top,\qqu
 - **长程信息丢失。** 滑动窗口和稀疏模式有可能丢掉真正的长程依赖。
 
 ## 解决方案与当前最佳实践
-稠密模型（dense model）的默认方案仍是 **FlashAttention-2/3 内核 + GQA**，长上下文则配合**滑动窗口或全局/局部混合**模式。对于 2026 年支持 1M token 的开放旗舰模型，选择集中在两条路线之间：(a) **约 3:1 的线性:全注意力混合**（Gated DeltaNet/KDA + 门控注意力或 MLA）；(b) **在（压缩后的）KV 上做可学习的 top-$k$ 稀疏注意力**（DSA → CSA/HCA、MiniMax MSA），通常与 MLA 结合。推断栈（vLLM、TensorRT-LLM）引入了 **PagedAttention**——以类似虚拟内存分页的方式管理 KV 缓存，消除碎片并支持高吞吐批处理。对 KV 缓存做量化（quantization）（FP8/INT8）日益成为标配。DeepSeek 的 **MLA** 把 K/V 压缩为低秩潜变量，以接近 GQA 的内存获得接近 MHA 的质量。
+稠密模型（dense model）的默认方案仍是 **FlashAttention-2/3 内核 + GQA**，长上下文则配合**滑动窗口或全局/局部混合**模式。对于 2026 年支持 1M token 的开放旗舰模型，选择集中在两条路线之间：(a) **约 3:1 的线性:全注意力混合**（Gated DeltaNet/KDA + 门控注意力或 MLA）；(b) **在（压缩后的）KV 上做可学习的 top-$k$ 稀疏注意力**（DSA → CSA/HCA、MiniMax MSA），通常与 MLA 结合——到 2026 年底，两条路线正在合流（Kimi K3.1 Pro 把 KDA 线性层与门控 DSA 层搭配使用）。推断栈（vLLM、TensorRT-LLM）引入了 **PagedAttention**——以类似虚拟内存分页的方式管理 KV 缓存，消除碎片并支持高吞吐批处理。对 KV 缓存做量化（quantization）（FP8/INT8）日益成为标配。DeepSeek 的 **MLA** 把 K/V 压缩为低秩潜变量，以接近 GQA 的内存获得接近 MHA 的质量。
 
 ## 各实验室观点
 - **Google** 提出了 MQA（Shazeer 2019），并在 TPU 部署中采用激进的 KV 削减；PaLM 使用了 MQA。
 - **Meta/Mistral** 在开放模型中把 GQA（以及 Mistral 的 SWA）确立为标准。
 - **DeepSeek** 把 MLA 作为设计空间中一个独特的点——做潜在 KV 压缩而不是共享头——随后在其上叠加可学习的稀疏性：NSA（研究）→ DSA（V3.2）→ CSA + HCA（V4，默认 1M 上下文）。
-- **Moonshot/Qwen** 押注 delta 规则混合架构（Kimi Linear/K3 中的 KDA + MLA；Qwen3-Next/3.5 中的 Gated DeltaNet + 门控注意力）；Moonshot 还用 MoBA 块稀疏来支撑长上下文服务。
+- **Moonshot/Qwen** 押注 delta 规则混合架构（Kimi Linear/K3 中的 KDA + MLA、K3.1 Pro 中的 KDA + 门控 DSA；Qwen3-Next/3.5 中的 Gated DeltaNet + 门控注意力）；Moonshot 还用 MoBA 块稀疏来支撑长上下文服务。
 - **MiniMax** 的路径是闪电注意力（lightning attention）混合（M1）→ 全注意力（M2，理由是多跳推理受损以及状态对低精度敏感）→ 块稀疏的 MSA（M3）。
-- **Anthropic/OpenAI** 的内核属于专有技术，但长上下文的 Claude/GPT 显然依赖 FlashAttention 级别的内核加上 KV 优化；两家如今都提供约 1M token 的窗口（Opus 4.6 的 1M beta，在 1M 长度的 MRCR v2 8-needle 上达到 76%；GPT-5.4/GPT-6 Astra 约 1.05M）。OpenAI 的开放模型 gpt-oss 让 128 token 的带状层与稠密层交替，配合 GQA（64 个 Q 头 / 8 个 KV 头）和可学习的注意力汇（attention sink）logit。
+- **Anthropic/OpenAI** 的内核属于专有技术，但长上下文的 Claude/GPT 显然依赖 FlashAttention 级别的内核加上 KV 优化；两家如今都提供约 1M token 的窗口（Opus 4.6 的 1M beta，在 1M 长度的 MRCR v2 8-needle 上达到 76%；到 2026 年 11 月，所有在售 Claude 模型均标注 1M；GPT-5.4/GPT-6 Astra/GPT-6.2 Astra 约 1.05M）。OpenAI 的开放模型 gpt-oss 让 128 token 的带状层与稠密层交替，配合 GQA（64 个 Q 头 / 8 个 KV 头）和可学习的注意力汇（attention sink）logit。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 带 FP8 的 FlashAttention-3；**MLA** 经由 DeepSeek-V2/V3 得到普及；**PagedAttention/前缀缓存**成为服务标准；只在少数层使用全注意力的注意力-SSM 混合模型（Jamba、Zamba）；以及对**原生稀疏注意力**（例如 DeepSeek 的 NSA，2025）的研究——这类注意力可以端到端训练，而不是事后施加。
 
 **2025年中 → 2026年11月更新：**
@@ -55,6 +55,12 @@ $$S_t=\alpha_t\,S_{t-1}\big(I-\beta_t k_tk_t^\top\big)+\beta_t\,v_tk_t^\top,\qqu
 - **注意力汇已可被工程化处理。** 输出门控（arXiv:2505.06708）消除了首 token 汇（质量占比从 46.7% 降至 4.8%），并使 RULER 提升超过 10 分；gpt-oss 则在 softmax 分母中为每个头学习一个显式的汇 logit。GDN 混合模型中的激活尖峰集中出现在全注意力层之前（arXiv:2608.12149，单一来源）。
 - **将预训练模型线性化。** STILL（arXiv:2602.02180）把显著 token 送入 softmax，其余 token 用线性方式汇总，仅需约 0.04B 训练 token；MiniCPM-SALA（arXiv:2602.11761，二手来源）把一个 Transformer 转换为 1:3 的稀疏:线性混合模型，成本约为从头训练的 25%。
 - **对服务的影响。** DSA 类索引器额外引入了"索引器 K 缓存"，使预填充/解码之间的 KV 传输更复杂；KV 变换编码（PCA + 自适应量化 + 熵编码，ICLR 2026）报告最高 20 倍压缩；注意力-FFN 解耦部署（arXiv:2605.28302）表明，注意力开销低的模型可以把 ≥90% 的 GPU 分给 FFN 专家。
+
+**2026年11月 → 12月更新：**
+- **DSA 取代 MLA，成为混合架构中的全注意力层（2026-11）。** Kimi K3.1 Pro 的开放权重（2026-11-05；2.8T/104B，1M 上下文）保留 69 个 Kimi Delta Attention 层，但把 K3 的 24 个门控 MLA 层换成了 24 个门控 DSA（Gated DSA）层——即线性 + 稀疏的混合。腾讯 Hy4（770B/49B；权重已于 12 月初前上线 HF）在 MLA 之上运行带 IndexCache 的门控 DSA（64 个头；索引器选出 top 2,048 个 token）；ERNIE-5.5-Flash-Base（280B/14B）则把 37 个"高度压缩注意力（Heavily Compressed Attention）"层与 6 个 MLA+DSA 层混合，并在每一层都使用 QK-norm。GLM-5.4 循环的第二遍复用第一遍的稀疏 KV 缓存和索引器选择，只额外加一个 128 token 的滑动窗口，因此循环不增加索引开销（HF 模型卡；GLM-5.4 据 Raschka 的架构图鉴）。
+- **delta 规则状态的稳定性（2026-11；摘要层面）。** Stable Gated DeltaNet-2（arXiv:2611.34051）把 GDN-2 在长上下文训练中的失败归因于擦除操作中读方向与改写方向的不对称：由此产生的非正规（non-normal）擦除算子即使没有写入，其增益也会复合成状态的指数增长；对称擦除加上受衰减调节的残差写入可给出 $O(T)$ 的状态范数上界，同时保留分块并行。Muir（arXiv:2611.08376）发现 GDN 式更新对擦除的敏感度远低于对写入的敏感度，因此擦除门可以是低秩的；又因为衰减慢的状态行主导了范数，所以要对读出重新加权（"匹配滤波读出"）。
+- **稀疏注意力需要专门的位置方案与转换配方（2026-11；摘要层面）。** 腾讯混元的 Native Position Reindexing（arXiv:2611.37952）为每个查询选中的键分配连续的位置，使相对距离受注意力预算而非序列长度约束（见[位置编码](03_positional_encoding.md)）。FlashMorph2（字节跳动 Seed，arXiv:2611.24809）在把预训练 Transformer 转换为混合架构时决定哪些层保留全注意力：对采样得到的离散混合结构做端到端打分，并把层选择与模型适配联合优化。
+- **用于训练的 FP8/FP4 注意力（2026-11-02；摘要层面）。** FLAMIA（Yandex，arXiv:2611.03344）为 Blackwell 上的训练提供 MXFP8 以及 NVFP4/FP8 混合的注意力内核：按 token 块缩放，使量化后的操作数能在不同矩阵方向之间复用；设置防护措施，防止因果信息经由共享缩放因子泄漏；前向与反向数值保持一致，并支持打包的变长文档——这是 FlashAttention-3 的 FP8 路线向 4 比特的延伸。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

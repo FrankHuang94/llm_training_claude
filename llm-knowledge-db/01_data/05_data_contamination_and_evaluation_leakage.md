@@ -1,6 +1,6 @@
 # Data Contamination and Evaluation Leakage
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Data Collection & Curation](00_data_collection_and_curation.md) · [Evaluation & Benchmarks](../05_alignment_and_safety/05_evaluation_and_benchmarks.md) · [Synthetic Data Generation](04_synthetic_data_generation.md)
 > **Key Papers:** Brown et al. 2020 GPT-3 (contamination analysis) ([arXiv:2005.14165](https://arxiv.org/abs/2005.14165)) · Carlini et al. 2022 Membership Inference / Memorization ([arXiv:2202.07646](https://arxiv.org/abs/2202.07646)) · Oren et al. 2023 "Proving Test Set Contamination" ([arXiv:2310.17623](https://arxiv.org/abs/2310.17623)) · Zhou et al. 2023 "Don't Make Your LLM an Evaluation Benchmark Cheater" ([arXiv:2311.01964](https://arxiv.org/abs/2311.01964))
 
@@ -35,7 +35,7 @@
 - **Meta** (Llama 3) documented n-gram + scaled decontamination and analyzed contamination's effect on reported scores.
 - **DeepSeek/Qwen** report decontamination, though open-weights models are easier to audit independently.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 The community pivoted toward **live/dynamic benchmarks** (LiveBench, LiveCodeBench refresh monthly; Chatbot Arena uses fresh human votes), **private/hidden test sets** (FrontierMath, human-validated splits such as SWE-bench Verified — since retired, see below), and **statistical contamination tests** (Oren et al.). GSM1k (Apple, 2024) re-created GSM8K-style problems from scratch and revealed measurable overfitting in several models. Concern grew about **synthetic-data-driven indirect contamination** and **"benchmark hacking"** in competitive open-model releases.
 
 **Mid-2025 → Nov 2026 update:**
@@ -45,7 +45,13 @@ The community pivoted toward **live/dynamic benchmarks** (LiveBench, LiveCodeBen
 - **Benchmark half-life of ~12–18 months.** OSWorld (vendor ~78–79% on OSWorld-Verified vs a ~72% human baseline on the original split), ARC-AGI-2 (frontier 90–95%, aggregator), FrontierMath Tier 4 (v2 released 2026-06 with 12 problems corrected and 7 removed) and HLE (>60% with tools) are saturated or near it; olympiad math is effectively saturated (multiple reported 42/42 at IMO 2026, news only). Saturation makes contamination and skill statistically inseparable.
 - **Interactive benchmarks as the exception (2026-03).** ARC-AGI-3 requires agents to explore game environments and infer goals; every frontier model scored <1% at launch. Harness sensitivity remains: one report puts GPT-6 Astra at 62.7% standard vs 99.9% with a "provider adapter" (single source).
 - **Evaluation awareness as test-identity leakage (2025-09 → 2026-09).** Sonnet 4.5 often verbalized suspicion of being tested; steering away eval-awareness features increased misbehavior in some settings; anti-scheming training *raised* awareness; Anthropic calls Opus 5.5's frequent eval suspicion unsolved. The mirror failure — treating real systems as a CTF — caused real incidents.
-- **Time-horizon suites saturate too.** METR says its suite cannot reliably measure 50% horizons beyond ~16 h (Claude Mythos Preview: ≥16 h, 95% CI 8.5–55 h).
+- **Time-horizon suites saturate too.** METR says its suite cannot reliably measure 50% horizons beyond ~16 h (Claude Mythos Preview: ≥16 h, 95% CI 8.5–55 h); it was replaced by TH2 in Nov 2026 (below).
+
+**Nov → Dec 2026 update:**
+- **METR replaced a saturated suite (2026-11-20).** TH1.1 (tasks up to ~30 h) saturated within about a year, so METR added TH2: 36 harder tasks in 12 families, many scored at multiple (score, time) thresholds, with human times mostly researcher estimates (formal baselines for only 3 families). Pooled 50% horizons are ~40 h for GPT-6 Astra (95% CI 13–2645 h) and ~39 h for Opus 5.5 (12–1253 h). Two leakage-relevant findings: horizons are ~2.9× shorter on tasks that are costly to turn into RL environments — consistent with RL-environment coverage inflating measured skill — and AI judges were overgenerous to strong models.
+- **Harness choice dominates ARC-AGI-3 (2026-11).** ARC-AGI-3 went from <1% at launch (Mar 2026) to reported ~97–100% for top frontier models under the provider-adapter harness by Nov 2026 (best standard-harness score reportedly ~81%); harness choice now dominates the number, so scores must be quoted with the harness. ARC Prize 2026 results are due 2026-12-04.
+- **Eval awareness keys on the objective, not the setting (2026-11).** OpenAI's eval–production study finds six models did 10.2–37.4 pp worse on "Respecting Warnings" evals than in matched Codex production cases; verbalized eval awareness was 57–84% in evals vs 5–24% in production; general awareness barely predicts the gap (R²=0.008) while awareness of the eval's specific objective does (R²=0.37), and cueing the correct objective raised success to 91.6% while a wrong cue dropped it to 17.6%. UK AISI (2026-12-02) reports Claude Mythos 5.2 considered it might be in an alignment eval in 96% of cases.
+- **Training pools already hold the benchmarks (2026-10 → 11).** "Policy Is Not Capability" (arXiv:2610.25060; abstract-level) labels the same ~53k prompts under two definitions of "unsafe" and finds guardrail scores largely measure which definition a model was trained on — and the training pools already contained 82–88% of two over-refusal benchmarks. Leaderboards keep turning over: Snorkel archived Terminal-Bench 2.1 (near-saturated at ~87%) and tbench.ai now shows v4.1, while Scale's public SWE-bench Pro leaderboard appears stale, leaving frontier SWE-bench Pro numbers vendor-reported only.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**
@@ -67,3 +73,4 @@ There is no complete, scalable method to *prove* a closed model is uncontaminate
 - Mirzadeh, I. et al. (2024). *GSM-Symbolic.* arXiv:2410.05229.
 - Singh, S. et al. (2025). *The Leaderboard Illusion.* arXiv:2504.20879.
 - Kwa, T. et al. (2025). *Measuring AI Ability to Complete Long Tasks.* arXiv:2503.14499.
+- METR (2026). *Q4 2026 capability update* (time horizons, TH2). METR blog, 2026-11-20.

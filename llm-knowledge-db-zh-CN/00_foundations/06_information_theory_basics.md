@@ -1,6 +1,6 @@
 # 面向大语言模型的信息论基础（Information Theory Basics for LLMs）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [缩放定律](04_scaling_laws.md) · [预训练目标](../02_pretraining/00_pretraining_objectives.md) · [DPO 与偏好优化](../03_posttraining/05_DPO_and_preference_optimization.md)
 > **关键论文：** Shannon 1948 "A Mathematical Theory of Communication" · Cover & Thomas, *Elements of Information Theory* · Schulman 2015 TRPO（KL 信赖域，[arXiv:1502.05477](https://arxiv.org/abs/1502.05477)）· Rafailov et al. 2023 DPO（[arXiv:2305.18290](https://arxiv.org/abs/2305.18290)）
 
@@ -36,9 +36,9 @@ $$\text{PPL}=\exp\!\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
 在做跨模型论断时，与困惑度一起报告 **BPB**（当实验室在版本之间更换分词器时这一点必不可少，例如 Anthropic 在 Claude Opus 4.7 上就这样做了）。在 RLHF/GRPO 中，使用低方差的 KL 估计量（John Schulman 的 $k_3$ 估计量 $\frac{r-1-\log r}{}$，无偏且非负），并调节 $\beta$ 以平衡奖励与 KL。**标签平滑**可理解为加入一个与均匀分布之间的交叉熵项（惩罚过度自信，起正则作用）。RL 中的熵奖励通过最大化策略熵来鼓励探索；2025–26 年的推理（reasoning）RL 实践更偏好有针对性的熵控制（clip-higher、基于协方差的裁剪/惩罚），而不是全局的熵奖励。在蒸馏（distillation）方面，**同策略（on-policy）反向 KL**（学生采样，教师为每个 token 打分）如今已是标准的后训练阶段。
 
 ## 各实验室观点
-各实验室在理论上大体一致，但表述角度不同。**OpenAI/DeepMind** 倾向于"压缩即智能"的观点（DeepMind 的 "Language Modeling Is Compression"（2023）表明 LLM 胜过 gzip/PNG）。**Anthropic** 强调在 RLHF 和 CAI 中把"与参考模型的 KL"作为安全/保守性的调节杠杆。**DeepSeek** 公开了 GRPO 中简洁的 KL 处理方式。**Thinking Machines** 把同策略蒸馏表述为逐 token 的反向 KL 奖励，并论证 RL 每个回合只传递约 1 比特信息。**OpenAI**（Kalai et al. 2025）把幻觉（hallucination）重新阐释为预训练加上二元评分评测共同导致的统计后果。各家内部都报告 BPB 一类的归一化指标。
+各实验室在理论上大体一致，但表述角度不同。**OpenAI/DeepMind** 倾向于"压缩即智能"的观点（DeepMind 的 "Language Modeling Is Compression"（2023）表明 LLM 胜过 gzip/PNG）。**Anthropic** 强调在 RLHF 和 CAI 中把"与参考模型的 KL"作为安全/保守性的调节杠杆。**DeepSeek** 公开了 GRPO 中简洁的 KL 处理方式。**Thinking Machines** 把同策略蒸馏表述为逐 token 的反向 KL 奖励，并论证 RL 每个回合只传递约 1 比特信息。**OpenAI**（Kalai et al. 2025）把幻觉（hallucination）重新阐释为预训练加上二元评分评测共同导致的统计后果；2026 年 11 月，Pachocki 又提议把困惑度阈值作为能力上限。各家内部都报告 BPB 一类的归一化指标。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 "Language Modeling Is Compression"（Delétang et al. 2023）在实证上把语言模型质量与任意模态的无损压缩联系起来。关于**更低损失 ⇒ 更通用的智能**的争论仍在继续。对上下文学习的信息论分析、熵在推理模型探索（GRPO）中的作用，以及对泛化/顿悟的 MDL 解释，都是活跃的研究方向。
 
 **2025年中 → 2026年11月更新：**
@@ -48,6 +48,11 @@ $$\text{PPL}=\exp\!\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
 - **数值噪声下的似然比（2025-07 → 2025-10）。** GSPO（arXiv:2507.18071）用长度归一化的序列级比率取代 token 级重要性比率，以降低 MoE RL 中的方差。BF16 只有 7 位尾数，会使 rollout 引擎与训练器的对数概率出现偏差，悄无声息地把"同策略"RL 变成异策略（off-policy）；把 RL 切换到 FP16 基本消除了这种失配（arXiv:2510.26788），而批不变内核能让采样器与训练器之间的 KL 精确为零（Thinking Machines；二手来源）。
 - **作为统计下界的幻觉（2025-09；arXiv:2509.04664）。** 生成错误的下界由二元"是否有效"分类问题的错误率给出；恰好只出现过一次的事实（Good–Turing 单例率）必然以相当的比率产生幻觉。二元评分的基准（benchmark）进一步奖励猜测而非弃答；所提出的修复是采用带置信度阈值的评分，并为"我不知道"给分。
 - **再次证明损失 ≠ 能力（2026-02；arXiv:2602.15014）。** 在扩散语言模型中，均匀状态扩散的似然比掩码扩散差，却在 GSM8K 上表现更好——这清楚地说明，跨模型家族的似然界并不能为下游技能排序。
+
+**2026年11月 → 12月更新：**
+- **把损失当作可操作的能力刻度（2026-11-22）。** Jakub Pachocki 的"Perplexity and Intelligence"（OpenAI）根据 OpenAI 内部代码库一个固定留出快照上的对数困惑度来判读能力（GPT-3.5 约 0.99 → GPT-4 约 0.91；约 0.8 以下出现新的网络安全与数学能力；下一次预期跃迁在约 0.68–0.70），并提议设立困惑度上限：在达到某个监控里程碑之前各实验室不越过该上限。OpenAI 一篇配套的 CoT 可监控性文章发现，无 CoT（潜在）能力随基座模型困惑度下降而平滑上升。他自己列出的注意事项——困惑度在不同实验室之间不可比，且反映不了后训练带来的提升——恰恰是促使人们使用 BPB 的分词器与数据集依赖问题。
+- **OPD 中与散度相关的调节旋钮（2026-11；摘要层面）。** Order-Only OPD（O³PD，arXiv:2611.02112）只训练学生复现教师 top-K token 的排序，而不复现其概率，从而消除了对教师校准度和温度的敏感性；SH-OPD（arXiv:2611.20687）发现监督更多学生 token 的收益递减，并在每个批次中采样一个共享的 rollout 时域长度（horizon），每次更新的成本约为标准 OPD 的 45%；Learning Dynamics of OPD（arXiv:2611.08016）表明，提高局部教师一致性的更新反而可能增加失败的续写，因此逐 token 反向 KL 并不是序列质量的单调代理。美团的 LongCat-2.5 使用基于全词表 KL 的多教师蒸馏（HF 模型卡）。
+- **4 比特数值下的对数概率一致性（2026-10；摘要层面）。** miniTE（arXiv:2610.23928）发现，要做原生 NVFP4 的 RL，仅让训练器与采样器的权重和数值格式一致还不够——跨引擎的数值执行不一致会破坏训练稳定性——它用跨引擎对齐的 W4A4 GEMM 解决了这一问题（Qwen3-30B-A3B 可稳定训练，接近 BF16）。KV4-RL（arXiv:2610.14448）发现，朴素的 INT4 KV 缓存 rollout 即使配合截断重要性采样也会损害学习，除非注意力汇和最近上下文保持在 INT8：重要性比率对对数概率噪声的敏感性如今延伸到了 KV 量化。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
@@ -70,3 +75,4 @@ $$\text{PPL}=\exp\!\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
 - Cui, G. et al. (2025). *The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models.* arXiv:2505.22617.
 - Zheng, C. et al. (2025). *Group Sequence Policy Optimization (GSPO).* arXiv:2507.18071.
 - Kalai, A. T. et al. (2025). *Why Language Models Hallucinate.* arXiv:2509.04664.
+- Pachocki, J. (2026). *Perplexity and Intelligence.* OpenAI blog, 2026-11-22.

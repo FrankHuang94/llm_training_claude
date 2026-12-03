@@ -1,6 +1,6 @@
 # Scaling Laws
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Compute & Memory Efficiency](../02_pretraining/05_compute_and_memory_efficiency.md) · [Data Mixing & Curriculum](../01_data/03_data_mixing_and_curriculum.md) · [Model Architecture Variants](05_model_architecture_variants.md)
 > **Key Papers:** Kaplan et al. 2020 ([arXiv:2001.08361](https://arxiv.org/abs/2001.08361)) · Hoffmann et al. 2022 Chinchilla ([arXiv:2203.15556](https://arxiv.org/abs/2203.15556)) · Schaeffer et al. 2023 "Emergent Abilities a Mirage?" ([arXiv:2304.15004](https://arxiv.org/abs/2304.15004)) · Wei et al. 2022 Emergent Abilities ([arXiv:2206.07682](https://arxiv.org/abs/2206.07682))
 
@@ -30,13 +30,13 @@ with empirically $\alpha\approx0.34$, $\beta\approx0.28$ in the Chinchilla fit. 
 Labs fit **their own** scaling laws on their data/architecture, run IsoFLOP sweeps (vary $N$ at fixed $C$, find the loss-minimizing model), and extrapolate. For deployment, they optimize **inference-adjusted** scaling (overtrain). MoE has its own laws relating *active* vs *total* parameters; for MoE, use $C\approx6N_{\text{active}}D$ (e.g., Kimi K2: $6\times32\text{B}\times15.5\text{T}\approx3\times10^{24}$ FLOPs despite 1T total parameters). 2025–26 open MoEs sit at roughly 500–700 tokens per *active* parameter (K2 15.5T/32B; GLM-5 28.5T/40B) — heavily overtrained by Chinchilla standards. Data-constrained scaling laws (Muennighoff et al. 2023) quantify the value of repeating data: up to ~4 epochs is nearly as good as fresh data, then returns diminish.
 
 ## Lab Perspectives
-- **OpenAI** originated scaling laws (Kaplan) and o-series "inference scaling laws" — loss/accuracy improving with test-time compute (see [Reasoning Models](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md)). It attributes GPT-6 Astra's (2026-09) gains to large-scale pretraining plus long-horizon RL, i.e., pretraining scale is back alongside RL scale.
+- **OpenAI** originated scaling laws (Kaplan) and o-series "inference scaling laws" — loss/accuracy improving with test-time compute (see [Reasoning Models](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md)). It attributes GPT-6 Astra's (2026-09) gains to large-scale pretraining plus long-horizon RL, i.e., pretraining scale is back alongside RL scale. In Nov 2026 Jakub Pachocki proposed perplexity thresholds as a cross-lab capability limit (below).
 - **DeepMind** produced Chinchilla and continues IsoFLOP-driven design (Gemini, Gemma).
 - **Meta** epitomized the overtraining paradigm with the Llama series; its closed Muse Spark (2026-04) is pitched on compute efficiency (Llama-4-Maverick-level reasoning "using far less compute", vendor claim).
 - **Moonshot** reports optimizer-level efficiency gains (Muon ≈2× compute efficiency vs AdamW in Moonlight; Kimi K3 claims ~2.5× scaling efficiency over K2) — claims that careful third-party benchmarks temper (below).
 - **DeepSeek** publishes MoE scaling laws and hyperparameter scaling laws (batch size, LR vs compute).
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 Three shifts dominate. **(1) Inference-time scaling**: o1/o3/R1 show accuracy scaling with reasoning tokens at test time, a new axis beyond train compute. **(2) Data-constrained scaling**: with the public-text wall, work focuses on repetition, synthetic data, and quality-adjusted "effective data." **(3) Distillation scaling laws** (2024–2025) characterizing when training a small model on a large teacher's outputs beats training from scratch. Precision scaling laws (training in fp8/int4) are also emerging.
 
 **Mid-2025 → Nov 2026 update:**
@@ -48,6 +48,11 @@ Three shifts dominate. **(1) Inference-time scaling**: o1/o3/R1 show accuracy sc
 - **Midtraining sets post-RL ceilings (2026-03; arXiv:2603.17074).** Adding science data at midtraining yields +17–28 points GPQA-Diamond after RL, while changing the RL data mix moves results <2 points; midtraining restructures >90% of weights while RL sparsely updates ~5%.
 - **Capability trend lines.** METR's 50% time horizon originally doubled every ~7 months (arXiv:2503.14499); the Jan 2026 TH1.1 suite puts post-2023 doubling at ~4–4.5 months, with frontier horizons ≥16 h by mid-2026 where the suite saturates (secondary).
 
+**Nov → Dec 2026 update:**
+- **Perplexity as a capability coordinate — and a proposed limit (2026-11-22).** Jakub Pachocki's "Perplexity and Intelligence" (OpenAI) tracks log-perplexity on a fixed held-out snapshot of OpenAI's internal codebase, used since GPT-3.5: GPT-3.5 ≈0.99, GPT-4 ≈0.91; emergent cyber and math capabilities appear below ≈0.8, a model at ≈0.76 produced novel results on open math problems, and the next window of expected capability jumps is ≈0.68–0.70. He proposes that labs commit not to cross a perplexity limit until a monitoring milestone (e.g., a successor to CoT monitors) is met and forecasts an "avalanche" of pretraining advances as early as 2027; his own caveats are that perplexity is not comparable across labs and misses post-training gains. A companion OpenAI post reports no-CoT (latent) capability rising smoothly as base-model perplexity falls, with one architecture beating its perplexity prediction on multi-hop and planning tasks.
+- **Time horizons: new suite, same doubling (2026-11-20).** METR's Q4 update says TH1.1 (tasks up to ~30 h) saturated within about a year and adds TH2 (36 harder tasks in 12 families, many scored at several score/time thresholds; human times mostly researcher estimates). Pooled 50% horizons are ~40 h for GPT-6 Astra (95% CI 13–2645 h) and ~39 h for Opus 5.5 (12–1253 h); the doubling time is ~3.6 months (2.08–4.94), close to the prior ~105-day trend; and horizons are ~2.9× shorter on tasks that are costly to turn into RL environments — RL-environment coverage now visibly shapes the curve.
+- **Tokens per active parameter keep climbing (2026-11).** ERNIE-5.5-Flash-Base used 33.5T tokens for 14B active parameters (≈2,400 tokens per active parameter), Reflection's Beam 23.8T for 23.4B active (≈1,000; arXiv:2611.26358) and NVIDIA's Dory1.0-4B 6T tokens at 4B (≈1,500; arXiv:2611.03998), versus ~500–700 for K2 and GLM-5. On objectives, a ~1,700-model study (arXiv:2610.17590) finds the diffusion-vs-AR "16× compute gap" smaller under modern practice: 12.8× with exact likelihood, and 7.8× / 4.6× / 3.0× for encoder-decoder block diffusion at block sizes 32 / 8 / 4.
+
 ## Interview Angles
 > 💡 **What labs actually ask:**
 - **"State and explain the Chinchilla scaling law."** The $L(N,D)$ form, ~20 tokens/param, and the Gopher-was-undertrained punchline.
@@ -56,9 +61,10 @@ Three shifts dominate. **(1) Inference-time scaling**: o1/o3/R1 show accuracy sc
 - **"Why overtrain a small model past compute-optimal?"** Inference cost dominates lifetime cost.
 - **"Estimate training FLOPs for a 1T-total / 32B-active MoE on 15.5T tokens."** $6\cdot N_{\text{active}}\cdot D\approx3\times10^{24}$; note memory and communication scale with *total* parameters.
 - **"How would you decide whether an RL recipe is worth scaling?"** Fit a sigmoid to early compute–reward points (ScaleRL); compare asymptotes $A$, not just early slopes.
+- **"Could a perplexity threshold work as a safety limit?"** For: it is smooth, measurable during pretraining and, on OpenAI's internal code set, tied to capability jumps (≈0.8; next ≈0.68–0.70). Against (Pachocki's own caveats plus the obvious one): it depends on the tokenizer and held-out set so it is not comparable across labs, it misses post-training and RL gains, and a fixed held-out set can be Goodharted.
 
 ## Open Problems
-The **emergence debate** is unsettled: Wei et al. (2022) report capabilities appearing abruptly at scale, while Schaeffer et al. (2023) argue these are artifacts of discontinuous/nonlinear metrics — under smooth metrics the improvement is gradual. Whether truly discontinuous capability jumps exist matters for safety forecasting. Also open: scaling laws for reasoning/agentic capability (RL asymptotes, environment-count scaling), the true value of synthetic data, joint laws over total vs active parameters and precision, and whether the data wall caps the current paradigm.
+The **emergence debate** is unsettled: Wei et al. (2022) report capabilities appearing abruptly at scale, while Schaeffer et al. (2023) argue these are artifacts of discontinuous/nonlinear metrics — under smooth metrics the improvement is gradual. Whether truly discontinuous capability jumps exist matters for safety forecasting; OpenAI's Nov 2026 perplexity markers (capabilities appearing below ≈0.8 on an internal code set) are a new but not independently reproducible data point. Also open: scaling laws for reasoning/agentic capability (RL asymptotes, environment-count scaling), the true value of synthetic data, joint laws over total vs active parameters and precision, and whether the data wall caps the current paradigm.
 
 ## References
 - Kaplan, J. et al. (2020). *Scaling Laws for Neural Language Models.* arXiv:2001.08361.
@@ -70,3 +76,5 @@ The **emergence debate** is unsettled: Wei et al. (2022) report capabilities app
 - Wen, K. et al. (2025). *Fantastic Pretraining Optimizers and Where to Find Them.* arXiv:2509.02046.
 - NVIDIA (2025). *Pretraining Large Language Models with NVFP4.* arXiv:2509.25149.
 - Khatri, D. et al. (2025). *The Art of Scaling Reinforcement Learning Compute for LLMs.* arXiv:2510.13786.
+- Pachocki, J. (2026). *Perplexity and Intelligence.* OpenAI blog, 2026-11-22.
+- METR (2026). *Q4 2026 capability update* (time horizons, TH2). METR blog, 2026-11-20.

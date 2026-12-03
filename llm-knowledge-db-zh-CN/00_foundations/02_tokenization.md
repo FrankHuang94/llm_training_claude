@@ -1,6 +1,6 @@
 # 分词（Tokenization）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [分词器训练](../01_data/02_tokenizer_training.md) · [Transformer 架构](00_transformer_architecture.md) · [信息论基础](06_information_theory_basics.md)
 > **关键论文：** Sennrich et al. 2016 BPE（[arXiv:1508.07909](https://arxiv.org/abs/1508.07909)）· Kudo 2018 Unigram LM（[arXiv:1804.10959](https://arxiv.org/abs/1804.10959)）· Kudo & Richardson 2018 SentencePiece（[arXiv:1808.06226](https://arxiv.org/abs/1808.06226)）· Radford et al. 2019 GPT-2（字节级 BPE）· Xue et al. 2022 ByT5（[arXiv:2105.13626](https://arxiv.org/abs/2105.13626)）
 
@@ -37,7 +37,7 @@
 - **DeepSeek/Mistral** 使用针对代码密集和多语言配比调优的字节级 BPE。
 - 各实验室都存在一股研究暗流（Meta 的 BLT、DeepMind），推动**无分词器/字节级**模型。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **Byte Latent Transformer（BLT）**（Meta，2024）用基于熵动态确定大小的字节块取代固定 token，目标是在保持 token 级效率的同时彻底去掉分词器。**MegaByte**、**MambaByte** 以及基于熵的分块在探索同一前沿。多语言词表扩展和逐语言繁殖率审计如今已是预训练的标准卫生流程。
 
 **2025年中 → 2026年11月更新：**
@@ -47,6 +47,10 @@
 - **超越逐 token 的因子分解。** 多 token 预测头已是 DeepSeek-V3 风格模型的标配；基于自蒸馏（distillation）的 MTP（arXiv:2602.06019）把一个 NTP 模型转换为 MTP 解码器，在 GSM8K 上解码提速 3 倍以上，准确率损失不到 5%；扩散语言模型（Mercury，arXiv:2506.17298；LLaDA2.0，arXiv:2512.15745）每一步输出多个子词 token。分词器仍然定义了基本单元，但不再决定顺序步骤的数量。
 - **嵌入表是一项部署成本。** Gemma 4 的 E2B/E4B 端侧模型（2026-04）使用逐层嵌入（per-layer embeddings）——这提醒我们，大词表的嵌入参数在 FLOPs 上很便宜，但在内存上并不便宜，这会影响端侧的词表决策。
 - **原生多模态与语音 token。** Qwen3-Omni（arXiv:2509.17765）通过多码本编解码器流式输出语音（首包延迟约 234 ms），因此"分词"如今也包括与文本子词并存的离散音频码。
+
+**2026年11月 → 12月更新：**
+- **n-gram 嵌入作为词表侧的容量（2026-08 → 11；来自聚合媒体）。** 据报道，被称为"Qwen4 架构预览"的 Qwen3.8-Flash-Next（2026-08-26）在总参数 125B / 激活 6B 的 MoE 之外配有 51B 的 n-gram 嵌入；关于 Qwen4-Max（2026-11-16）的报道称其在 2.4T 主干之上另有 328B 的 n-gram 嵌入参数，而 Alibaba 只把"嵌入"列为升级项之一，未给出细节。查表式嵌入几乎不增加 FLOPs，却会增加参数（内存），因此这正是上文所说的嵌入内存权衡在大得多的规模上的体现。
+- **新开放模型中的数字分组与词表大小（2026-11）。** ERNIE-5.5-Flash-Base 附带一个约 200K 的 BPE 分词器，把数字从右向左每三位一组切分，使数字块与位值分组对齐；Kimi K3.1 Pro 使用 160K 词表；LongCat-2.5 把视觉特征离散化为 token，以实现原生多模态（HF 模型卡）。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

@@ -1,6 +1,6 @@
 # 预训练目标（Pretraining Objectives）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [Transformer 架构](../00_foundations/00_transformer_architecture.md) · [信息论基础](../00_foundations/06_information_theory_basics.md) · [模型架构变体](../00_foundations/05_model_architecture_variants.md)
 > **关键论文：** Radford et al. 2018 GPT（CLM）· Devlin et al. 2018 BERT（MLM）（[arXiv:1810.04805](https://arxiv.org/abs/1810.04805)）· Raffel et al. 2020 T5（span corruption）（[arXiv:1910.10683](https://arxiv.org/abs/1910.10683)）· Tay et al. 2022 UL2（[arXiv:2205.05131](https://arxiv.org/abs/2205.05131)）· Bavarian et al. 2022 FIM（[arXiv:2207.14255](https://arxiv.org/abs/2207.14255)）
 
@@ -43,7 +43,7 @@ $$\mathcal{L}_{CLM}=-\sum_{i=1}^{n}\log p_\theta(x_i\mid x_{<i})$$
 - **DeepSeek** 在 V3 中把 MTP 作为核心训练目标（效率与投机解码的协同）；**Qwen** 和**智谱（Zhipu）**在 Qwen3-Next 与 GLM-4.5/5 中跟进。
 - **Inception Labs** 和 **inclusionAI（蚂蚁）**是在商用规模 / 100B 规模上押注扩散语言模型最引人注目的两家。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **MTP** 从研究走向了生产（DeepSeek-V3）。在数据墙之下，人们对用**目标混合**提升数据效率重新产生兴趣。推理时代的后训练（post-training）已把*能力前沿*转移到建立在 CLM 预训练之上的强化学习（RL），但**预训练目标本身仍是 CLM**——更丰富的预训练目标（填充、去噪、MTP）在前沿规模上是否有实质帮助，争论仍在继续。
 
 **2025年中 → 2026年11月更新：**
@@ -54,6 +54,12 @@ $$\mathcal{L}_{CLM}=-\sum_{i=1}^{n}\log p_\theta(x_i\mid x_{<i})$$
 - **100B 规模的自回归→扩散转换（2025-12）。** LLaDA2.0 用块扩散日程转换预训练好的自回归 MoE 模型（16B mini、100B flash）：块大小逐步增大（预热）→ 全序列扩散（稳定）→ 小块（衰减），并加入辅助置信度损失以支持激进的并行解码（[arXiv:2512.15745](https://arxiv.org/abs/2512.15745)）。
 - **扩散模型的缩放定律（2026-02）。** 将掩码扩散、均匀状态扩散和插值扩散与自回归进行比较：在扩散变体中掩码扩散的似然缩放最好，但均匀状态扩散尽管困惑度更差，在 GSM8K 上表现更好——跨目标族比较时，似然是一个不完美的代理指标（[arXiv:2602.15014](https://arxiv.org/abs/2602.15014)）。
 - **中期训练作为目标层面的杠杆（2025-10 / 2026-03）。** 专门数据引入的时机与其配比权重相互作用（[arXiv:2510.14865](https://arxiv.org/abs/2510.14865)）；PRISM 发现，在中期训练（mid-training）加入科学数据可在 RL 后带来 GPQA-Diamond +17–28 分的提升，而改变 RL 数据配比带来的变化不到 2 分（[arXiv:2603.17074](https://arxiv.org/abs/2603.17074)）——决定上限的主要是 CLM 阶段，而不是 RL。
+
+**2026年11月 → 12月更新：**
+- **工具使用与控制通道进入预训练（2026-11；摘要层面）。** EPFL 的 Search-Native Pretraining（[arXiv:2611.26809](https://arxiv.org/abs/2611.26809)）在语料中加入搜索查询和本地检索结果，使语言模型（360M–3.3B）在下一个 token 预测的预训练中就学会发出并利用搜索调用，且优势在 SFT 之后依然保持。MIT 的 "Steerable by Design"（[arXiv:2611.32199](https://arxiv.org/abs/2611.32199)）在预训练 Mancelle-3B 时从一开始就把控制通道与数据通道分开——一个对后续文本特征进行编码的编码器通过交叉注意力向模型输入信息，而 token 流无法反向写入它——目标是应对提示注入和上下文内漂移。
+- **把 MTP 并入最后一层（2026-11）。** ERNIE-5.5-Flash-Base 的"ECHO"让最后一层预测未来 token，取代单独的 MTP 模块，且同一层兼作投机解码的草稿模型；腾讯 Hy4 则内置了一个单独的 3.3B "DFly2"草稿模型——这是让多 token 目标与推断共享的两种不同做法（HF 模型卡）。
+- **重新测量扩散与自回归的差距（2026-10/11）。** 一项涵盖约 1,700 个模型的研究发现，在现代实践下扩散与自回归之间的"16 倍计算差距"缩小了：以精确似然计为 12.8 倍，编码器–解码器块扩散在块大小 32 / 8 / 4 时分别为 7.8 倍 / 4.6 倍 / 3.0 倍（[arXiv:2610.17590](https://arxiv.org/abs/2610.17590)，v2 2026-11-03）。Clover-35B-A3B-Preview 把对此前各块的 Gated DeltaNet 记忆与当前块内的双向 softmax 注意力结合起来，自报 SWE-bench Verified 73.6、在单张 GB300 上约 680 tok/s（[arXiv:2611.24636](https://arxiv.org/abs/2611.24636)）；K2-Horizon 的 "Uno" 无损扩散适配器报告解码最多加速 2.2 倍（[arXiv:2611.21003](https://arxiv.org/abs/2611.21003)）。
+- **在普通 CLM 目标下做潜在循环（2026-11-02；摘要层面）。** NVIDIA 的 Dory1.0-4B 是一个具备弹性深度的循环（潜在循环）nGPT，在 6T token 上预训练（前 4.5T 采用 NVFP4），随后扩展到 256K 上下文，并用 SFT 和 RLVR 做后训练（[arXiv:2611.03998](https://arxiv.org/abs/2611.03998)）——目标函数不变，但深度以循环方式使用。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

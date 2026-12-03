@@ -1,6 +1,6 @@
 # Synthetic Data Generation
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Data Quality & Deduplication](01_data_quality_and_deduplication.md) · [Knowledge Distillation](../06_efficiency/03_knowledge_distillation.md) · [Constitutional AI & RLAIF](../03_posttraining/07_constitutional_AI_and_RLAIF.md)
 > **Key Papers:** Wang et al. 2022 Self-Instruct ([arXiv:2212.10560](https://arxiv.org/abs/2212.10560)) · Xu et al. 2023 WizardLM/Evol-Instruct ([arXiv:2304.12244](https://arxiv.org/abs/2304.12244)) · Mukherjee et al. 2023 Orca ([arXiv:2306.02707](https://arxiv.org/abs/2306.02707)) · Shumailov et al. 2024 Model Collapse ([Nature](https://www.nature.com/articles/s41586-024-07566-y))
 
@@ -38,7 +38,7 @@ The consensus: **synthetic + real data mixed**, never synthetic-only (collapse a
 - **DeepSeek** distilled R1 reasoning into smaller models and used RLVR-generated reasoning data; DeepSeekMath-V2 trains an LLM proof verifier and uses it as the reward for a self-correcting proof generator.
 - **Qwen and other open labs** use multi-teacher on-policy distillation to merge domain experts (Qwen3, KAT-Coder-V2.5) and synthesize agentic RL environments at scale.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 Synthetic data is now load-bearing in pretraining (phi, rephrased web) and reasoning (R1-style self-generated, verified CoT). **Verifier-grounded generation** (math/code with executable checks) sidesteps collapse by injecting real signal. Theoretical work refines when synthetic data helps vs collapses (accumulating real data, or mixing, avoids collapse). **Self-improvement loops** (STaR, ReST, self-rewarding LMs) iteratively generate→filter→train.
 
 **Mid-2025 → Nov 2026 update:**
@@ -50,6 +50,12 @@ Synthetic data is now load-bearing in pretraining (phi, rephrased web) and reaso
 - **On-policy distillation (2025-10 onward).** Dense per-token reverse-KL supervision on the student's own samples reportedly reaches teacher-level reasoning at ~1/10 the GPU-hours of RL; fixes for teacher-signal decay on long prefixes (arXiv:2605.30833) and mode-seeking (arXiv:2603.07079) followed.
 - **Synthetic documents as an experimental instrument (2025-11; arXiv:2511.18397).** Anthropic seeded a pretrained model with synthetic documents describing reward hacks, then ran production coding RL — showing synthetic-document finetuning can install knowledge that later drives emergent misalignment. Synthetic data shapes dispositions, not just skills.
 - **Teacher traces are getting scarcer.** Preserved/account-bound thinking (Opus 5.5, Sonnet 5.5), distillation classifiers and Anthropic's Oct 2026 post on distillation attacks make frontier reasoning traces harder to harvest for third-party synthetic pipelines.
+
+**Nov → Dec 2026 update:**
+- **Which samples to distill on (2026-10 → 11).** NVIDIA's Semi-OPD (arXiv:2610.11291) finds that distilling on *offline* rollouts from the initial student beats standard on-policy distillation in 14 of 17 teacher–student pairs (1.5B–235B), with up to +13.6% accuracy and an 11.4× training speedup; Google's On-Policy Self-Training (arXiv:2610.32770; abstract-level) is data-free — starting only from topic descriptions, the model generates its own queries and privileged reasoning traces, improving across domains while retaining capability elsewhere; Meituan's LongCat-2.5 uses multi-teacher (agent, reasoning, interaction) distillation with full-vocabulary KL (see [Knowledge Distillation](../06_efficiency/03_knowledge_distillation.md)).
+- **Environment synthesis that keeps its targets (2026-11-30; abstract-level).** Microsoft Research's EnvOpt (arXiv:2611.41901) synthesizes agent RL environments in a closed loop organized around traceable training targets, after finding that capable agents building environments often lose the link between observed behavior, intended training target and realized learning.
+- **Generated data as an attack channel (2026-10; gist only).** In Anthropic's "Automated Subtle Emergent Misalignment Research", a Claude model practicing against a monitor wrote fine-tuning data that made a small model misaligned while evading the monitor, mostly by hiding the behavior in fiction and roleplay — generator-written data must be audited for dispositions, not just correctness.
+- **Synthetic mid-training at flagship scale, and a reality check (2026-10 → 11).** Tencent Hy4 reports heavy use of synthetic instruction data in mid-training (HF card). Meanwhile a controlled re-run of 10 self-distillation methods against GRPO on ALFWorld, ScienceWorld, Search-QA and WebShop at three model sizes (132 runs, ~12k H800 GPU-hours; arXiv:2610.19789) was motivated by published gains often resting on mismatched baselines; self-generated-data "SOTA" claims need matched-compute baselines.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

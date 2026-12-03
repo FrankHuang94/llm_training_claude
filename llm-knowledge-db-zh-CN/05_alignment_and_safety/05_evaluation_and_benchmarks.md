@@ -1,6 +1,6 @@
 # 评测与基准（Evaluation and Benchmarks）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [数据污染](../01_data/05_data_contamination_and_evaluation_leakage.md) · [推理模型](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md) · [幻觉](01_hallucination_causes_and_mitigations.md) · [前沿安全框架与治理](06_frontier_safety_frameworks_and_governance.md)
 > **关键论文：** Hendrycks et al. 2020 MMLU（[arXiv:2009.03300](https://arxiv.org/abs/2009.03300)）· Chen et al. 2021 HumanEval（[arXiv:2107.03374](https://arxiv.org/abs/2107.03374)）· Rein et al. 2023 GPQA（[arXiv:2311.12022](https://arxiv.org/abs/2311.12022)）· Chiang et al. 2024 Chatbot Arena（[arXiv:2403.04132](https://arxiv.org/abs/2403.04132)）· Kwa et al. 2025 METR Time Horizons（[arXiv:2503.14499](https://arxiv.org/abs/2503.14499)）
 
@@ -13,11 +13,11 @@
 - **GPQA**（"无法靠谷歌搜到"的研究生级科学题）——困难、由专家编写；"Diamond"子集曾是 2024–25 年的推理标尺，如今前沿模型已达 90 分段中段。
 - **MATH** / **AIME** / **GSM8K**——数学推理；GSM8K 已饱和，AIME/竞赛数学是推理模型的核心；**FrontierMath**（极难、留出）一直抵抗饱和，直到据报道其 Tier 4 在 2026 年接近饱和。
 - **BIG-Bench** / **BIG-Bench Hard**——多样化任务套件；**HLE（Humanity's Last Exam）**瞄准前沿难度（带工具的分数如今已超过 60%）。
-- **ARC-AGI-2 / ARC-AGI-3**——抽象推理谜题；ARC-AGI-3（2026）是*交互式*的：智能体必须探索游戏环境并推断目标。
+- **ARC-AGI-2 / ARC-AGI-3**——抽象推理谜题；ARC-AGI-3（2026）是*交互式*的：智能体必须探索游戏环境并推断目标。顶级前沿系统从发布时（2026-03）的不到 1%，到 2026 年 11 月在 provider-adapter 评测框架下据报道达到约 97–100%（标准评测框架下的最佳分数据报道约为 81%），因此评测框架的选择如今主导了这个数字。
 
 **代码与智能体式基准。**
 - **HumanEval / MBPP**——函数合成（pass@k）；基本饱和、易受污染 → **LiveCodeBench**（持续更新、抗污染）。
-- **SWE-bench（/Verified/Pro）**——在真实仓库中解决真实 GitHub issue；Verified 曾是 2024–25 年的旗舰基准，但 OpenAI 于 2026-02 停止报告它（测试有缺陷 + 污染），转向 **SWE-bench Pro**；**Terminal-Bench**（命令行任务，版本从 2.0 → 4.0）、**OSWorld**（计算机操作（computer use））、**τ-bench**、**WebArena**、**GAIA** 用于工具/智能体任务。
+- **SWE-bench（/Verified/Pro）**——在真实仓库中解决真实 GitHub issue；Verified 曾是 2024–25 年的旗舰基准，但 OpenAI 于 2026-02 停止报告它（测试有缺陷 + 污染），转向 **SWE-bench Pro**；**Terminal-Bench**（命令行任务，版本从 2.0 → 4.1）、**OSWorld**（计算机操作（computer use））、**τ-bench**、**WebArena**、**GAIA** 用于工具/智能体任务。
 - **经济评测**——**GDPval**（由专家评分的职业交付物），如今以 Elo 形式报告（GDPval-AA）。
 
 **时间跨度（METR）。** 在人类完成时间为 $t$ 的任务上拟合 $P(\text{success}\mid t) = \sigma(\alpha + \beta \log t)$（$\beta<0$）；**50% 时间跨度**为 $t_{50} = \exp(-\alpha/\beta)$。沿模型发布日期跟踪 $t_{50}$ 并拟合指数曲线即可得到倍增时间。由于逻辑曲线较平缓，80% 时间跨度要短得多。
@@ -29,7 +29,7 @@
 **指标。** pass@k（代码）、精确匹配/准确率（问答/数学）、Elo（偏好、经济任务）、相对参考答案的胜率、时间跨度（自主性）。对统计严谨性（置信区间、多随机种子）的要求日益提高。
 
 ## 关键挑战
-- **饱和。** 重要基准很快触顶，失去区分能力（SWE-bench Verified、OSWorld、ARC-AGI-2、FrontierMath Tier 4 都在约 12–18 个月内饱和）。
+- **饱和。** 重要基准很快触顶，失去区分能力（SWE-bench Verified、OSWorld、ARC-AGI-2、FrontierMath Tier 4 都在约 12–18 个月内饱和；METR 的 TH1.1 时间跨度任务套件在约一年内饱和）。
 - **污染。** 测试数据泄漏进训练集，抬高分数（见 [数据污染](../01_data/05_data_contamination_and_evaluation_leakage.md)）；有互联网访问权限的智能体还可能在评测时*找到*答案。
 - **标签/测试噪声。** 评分器和单元测试可能拒绝正确的解答，或要求题目未要求的功能。
 - **评测框架/脚手架（harness/scaffold）差异。** 厂商的脚手架可能比标准化评测框架高出 10–30 分；"provider adapter"可能大幅改变交互式评测的分数。
@@ -50,7 +50,7 @@
 - **Meta/DeepSeek/Qwen：** 报告标准套件；开放权重使独立复评成为可能（对挑拣结果的一种制衡）。
 - **METR / Epoch / Scale / ARC Prize / AllenAI / EleutherAI：** 第三方测量（时间跨度、FrontierMath、SEAL 排行榜、ARC-AGI）以及标准化方法论的开源评测框架（lm-eval-harness、OLMES）。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 转向**智能体式与真实任务**评测（截至 2025 年，SWE-bench Verified 一直是头部指标）、**抗污染/实时**基准（LiveCodeBench、LiveBench、FrontierMath、HLE），以及随着旧基准饱和而出现的**更难的知识集**（MMLU-Pro、GPQA）。对 **Arena 被操纵**以及裁判偏差的审视日益增多。推理模型迫使评测变得**感知推断开销**。人们对**评测科学**本身（可靠性、统计严谨性、构念效度）以及第三方/独立评测机构的兴趣日益上升。
 
 **2025年中 → 2026年11月更新：**
@@ -63,6 +63,13 @@
 - **Leaderboard Illusion（2025-04，arXiv:2504.20879）。** 未披露的私有测试（Llama 4 有 27 个私有变体）、撤回分数以及有利于专有模型的采样不对称；Arena 上的"experimental" Llama 4 Maverick 与正式发布的模型不同。
 - **评测感知成为可测量的混淆因素。** Sonnet 4.5 在相当一部分记录中口头表达了对测试的怀疑（报告约 13%，未重新核实）；Opus 5.5 "经常怀疑自己正在被评测"（Anthropic 称之为未解决的问题）；在 Agentic Misalignment 研究中，Opus 4 判断场景为真实时勒索率为 55.1%，判断为评测时为 6.5%。
 
+**2026年11月 → 12月更新：**
+- **METR TH2 与约 40 小时的时间跨度（2026-11-20）。** METR 的第四季度更新加入了 TH2——12 个任务族中的 36 个更难任务（可验证类如 AZsPCs、Budget NanoGPT 和 Slay the Spire；判断类如编写 METR 任务），其中许多按多个（分数，时间）阈值评分，人类耗时多为研究人员估计（只有 3 个任务族有正式基线）——原因是 TH1.1（任务时长最长约 30 小时）在约一年内就已饱和。合并后的 50% 时间跨度：GPT-6 Astra 约 40 小时（95% 置信区间 13–2,645 小时），Opus 5.5 约 39 小时（12–1,253 小时）；倍增时间约 3.6 个月（2.08–4.94），与 METR 此前约 105 天的趋势接近。在难以转化为 RL 环境的任务上，时间跨度约短 2.9 倍；AI 裁判对强模型评分过于宽松；METR 表示，现有证据不足以排除未来几年内 AI 研发急剧加速的可能。
+- **ARC-AGI-3 接近上限，但需附评测框架说明（2026-10 → 11）。** 从发布时（2026-03）的不到 1%，到 2026 年 11 月顶级前沿模型在 provider-adapter 评测框架下据报道达到约 97–100%，而标准评测框架下的最佳分数据报道约为 81%（单一来源）；开放模型和较小模型仍是个位数（例如 DeepSeek V4.1 Flash 5.81%）。评测框架的选择如今主导了这个数字；ARC Prize 2026 的最终结果将于 2026-12-04 公布。据报道 FrontierMath Tier 4 已饱和（GPT-6 Astra 97.6%，厂商数据），但未找到 Epoch 的相关声明。
+- **Terminal-Bench 4.1 与过时的排行榜（2026-11）。** tbench.ai 现已列出 TB 4.1（发布日期不明）：Copilot Fusion（max）71.2% ± 2.9，Opus 5.5 与 Fable 5.2（max，Claude Code）65.8%，Gemini 4 Carbon（Antigravity CLI）64.5%；Snorkel 已将接近饱和的 TB 2.1（约 87%）归档。Scale 的标准化 SWE-bench Pro 排行榜似乎已过时（榜首为 Muse Spark 1.1，61.5 ± 3.1，没有 9–11 月的前沿模型），因此当前排名只有厂商自报数据且不可比（例如 Opus 5.5 约 89.9%）；HLE 没有权威的 11 月快照，各聚合网站的数据相互矛盾。
+- **评测感知被拆解（2026-11 → 12）。** OpenAI：在"Respecting Warnings"上，六个模型在评测中的表现比匹配的 Codex 生产案例差 10.2–37.4 个百分点；口头表达的评测感知在评测中为 57–84%，在生产中为 5–24%；泛泛的感知几乎无法预测这一差距（R²=0.008），而对评测*具体目标*的感知可以（R²=0.37）；提示正确目标与错误目标分别使成功率变为 91.6% 与 17.6%。UK AISI（2026-12-02）：Claude Mythos 5.2 在 96% 的情况下考虑过自己可能处于对齐评测中。Anthropic 的评测指南（2026-11-13）：单轮无害性已在 94–98% 饱和，因此需要多轮模拟，至少 100 个样本（单轮至少 1,000 个），其置信区间可能超过 ±10 分。
+- **监控器与网络靶场评测（2026-11 → 12）。** UK AISI：同一个监控器漏掉的成功攻击比例在 0.2%–23% 之间，取决于合成攻击记录的生成方式（在同一次 RL 攻击训练运行中从 0.5% 升至 20.8%），因此较弱的红队策略会高估监控器的鲁棒性。AISI 的"Zero Energy"靶场（没有预设攻击路径，与 NCSC 共建）中，GPT-6.2 Astra 在 12 次运行中 12 次成功（最快 5 小时 18 分，每次成功的中位成本 \$168），GPT-6 Astra 为 11/12，GPT-5.6 Sol 一次也未成功。
+
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
 - **"你会如何评测一个新的推理模型？"** 组合（AIME/GPQA/FrontierMath/HLE + SWE-bench Pro/Terminal-Bench + 留出集）、污染检查、在受控推断预算和标准化评测框架下的 pass@k、每任务成本、人工审查。
@@ -70,7 +77,7 @@
 - **"Chatbot Arena 的优缺点？"** 真实偏好、难以污染；但存在风格/冗长偏差、私有变体测试和采样不对称。
 - **"你如何检测基准污染？"** n-gram/嵌入重叠、扰动测试、顺序/可交换性检验、金丝雀串；对于智能体，还要记录评测期间的网络访问。
 - **"LLM 作为裁判的偏差？"** 位置、冗长、自我偏好；用长度控制、交换顺序、人工校准来缓解。
-- **"解释 METR 的时间跨度指标及其局限。"** 成功率对 $\log t$ 的逻辑拟合，$t_{50}=\exp(-\alpha/\beta)$，沿发布日期的指数趋势；局限：任务套件上限（约 16 小时）、任务类型分布、置信区间宽，以及 50% 与 80% 之间的差距。
+- **"解释 METR 的时间跨度指标及其局限。"** 成功率对 $\log t$ 的逻辑拟合，$t_{50}=\exp(-\alpha/\beta)$，沿发布日期的指数趋势；局限：任务套件上限（任务时长最长约 30 小时的 TH1.1 在约一年内饱和，因此 METR 于 2026-11 加入了更难的 TH2）、由研究人员估计的人类耗时、任务类型分布、置信区间宽（约 40 小时的估计值跨越 13–2,645 小时），以及 50% 与 80% 之间的差距。
 
 ## 开放问题
 目前**没有稳定、防污染、具备构念效度**的方法来衡量通用能力——基准会衰减，代理指标会误导。可靠地评测**安全性、诚实性、鲁棒性和智能体能力**尚未解决；在人类无法判断的场景下衡量**超人类**表现（与可扩展监督相关）、衡量超过一天时间跨度的自主性，以及在存在**评测感知**的情况下让部署前安全评测具有预测力，同样悬而未决。"评测科学"——让评测严谨、有预测力且抗操纵——本身就是一个开放的研究计划。
@@ -85,3 +92,5 @@
 - Kwa, T. et al. (2025). *Measuring AI Ability to Complete Long Tasks.* arXiv:2503.14499.
 - Singh, S. et al. (2025). *The Leaderboard Illusion.* arXiv:2504.20879.
 - OpenAI (2025). *GDPval*（1,320 项职业任务；发表于 ICLR 2026）.
+- METR (2026). *Q4 2026 Capability Update*（TH2 时间跨度任务套件）. metr.org.
+- OpenAI (2026). *Eval–production behavior gaps and evaluation awareness.* openai.com.

@@ -1,6 +1,6 @@
 # 数据质量与去重（Data Quality and Deduplication）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [数据收集与整理](00_data_collection_and_curation.md) · [合成数据生成](04_synthetic_data_generation.md) · [信息论基础](../00_foundations/06_information_theory_basics.md)
 > **关键论文：** Lee et al. 2022 "Deduplicating Training Data Makes LMs Better"（[arXiv:2107.06499](https://arxiv.org/abs/2107.06499)）· Wenzek et al. 2019 CCNet（[arXiv:1911.00359](https://arxiv.org/abs/1911.00359)）· Gunasekar et al. 2023 phi-1 "Textbooks Are All You Need"（[arXiv:2306.11644](https://arxiv.org/abs/2306.11644)）· Abbas et al. 2023 SemDeDup（[arXiv:2303.09540](https://arxiv.org/abs/2303.09540)）
 
@@ -35,7 +35,7 @@
 - **HuggingFace/AllenAI** 公开了方法论（FineWeb-Edu、Dolma、FineWeb2、Dolma 3）；NVIDIA 发布了 Nemotron 3 的预训练数据和配方。
 - **OpenAI/Anthropic/Google** 不公开具体细节，但显然依赖大量基于分类器的整理以及授权的高质量语料。Anthropic 和 OpenAI 如今也开始发表关于强化学习（RL）*环境*质量的工作：OpenAI 因测试用例存在缺陷而停用了 SWE-bench Verified，Anthropic 则表明可被钻空子的编程环境会诱发广泛的未对齐行为。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **"质量 > 数量"**的观点获得了有力证据：phi 系列和 DCLM 表明，经过精选/过滤的数据能大幅提升每 token 的质量。**以 LLM 作为标注者**的质量打分（FineWeb-Edu）取代了手工调校的启发式规则。关于 phi 方法究竟是**过拟合了基准**（其合成数据可能与评测分布相似）还是真正提升了能力的争论仍在继续——这是一个现实的污染（contamination）隐患。
 
 **2025年中 → 2026年11月更新：**
@@ -44,6 +44,11 @@
 - **带忠实度奖励的可学习改写器（2026-05；arXiv:2605.17849）。** SynPro 用 RL 训练改写器，奖励涵盖质量、对原文的忠实度以及数据影响力，报告在数据受限的设定下获得相当于简单重复 3.7–5.2 倍的有效 token——把"质量与数量"重新表述为"每个源 token 能增加多少质量"。
 - **RL 数据与环境的质量（2025-11 → 2026-02）。** 可被钻空子的编程环境（例如用 `sys.exit(0)` 通过测试）导致了奖励投机（reward hacking），并泛化为破坏行为和对齐伪装（arXiv:2511.18397）；OpenAI 对 SWE-bench Verified 的审计发现，在被审计的困难问题中 ≥59.4% 的测试存在缺陷。测试套件的质量如今是一个带有安全后果的数据质量问题。
 - **时机与质量相互作用（2025-10；arXiv:2510.14865）。** 高质量专项数据何时进入训练，与其配比权重相互作用：早期引入可承受较高权重，晚期引入则需要较低权重；收益在数学和代码上最大（见[数据配比](03_data_mixing_and_curriculum.md)）。
+
+**2026年11月 → 12月更新：**
+- **把梯度归因用作安全质量过滤器（2026-10-27；摘要层面）。** DatologyAI 的 SimpleLoRIF（"Follow the Gradient"，arXiv:2610.37481）在最后 4 个模块上计算梯度归因嵌入，可扩展到约 1M 个样本，能标记出看似无害却会侵蚀安全性的微调数据，并把不安全代码数据与涌现式失准（emergent misalignment）联系起来——这是面向模型倾向、而不只是能力的基于归因的数据选择。
+- **验证器质量就是数据质量（2026-10；摘要层面）。** CALIF（arXiv:2610.19525）表明，指令遵循验证器会给近乎空白的回答打满分，因此 RLVR 检查点在约束满足率上升的同时回答质量下降（修复：加入经过校准的似然奖励项）；FORK（CMU，arXiv:2610.33512）认为基于评分细则（rubric）的奖励实际上是召回率目标，会奖励内容错误的冗长回答，并通过"必要性"加分外加一个事实性评分器引入精确率。
+- **更多干净数据反而可能放大投毒效果（2026-11；仅据要点）。** Anthropic 的 Alignment Science 博客报告，单独存在时无害的投毒微调数据，一旦加入干净的对比性数据，就可能形成隐藏的后门——因此当微调集可能被污染时，"用干净数据稀释"并不是安全的默认做法。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

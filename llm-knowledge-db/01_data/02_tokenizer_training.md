@@ -1,6 +1,6 @@
 # Tokenizer Training
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Tokenization](../00_foundations/02_tokenization.md) · [Data Collection & Curation](00_data_collection_and_curation.md) · [Data Mixing & Curriculum](03_data_mixing_and_curriculum.md)
 > **Key Papers:** Sennrich et al. 2016 BPE ([arXiv:1508.07909](https://arxiv.org/abs/1508.07909)) · Kudo 2018 Unigram ([arXiv:1804.10959](https://arxiv.org/abs/1804.10959)) · Kudo & Richardson 2018 SentencePiece ([arXiv:1808.06226](https://arxiv.org/abs/1808.06226)) · Dagan et al. 2024 "Getting the most out of your tokenizer" ([arXiv:2402.01035](https://arxiv.org/abs/2402.01035))
 
@@ -34,7 +34,7 @@ Train **byte-level BPE (tiktoken)** or **Unigram (SentencePiece)** on a **mixtur
 - **Google** uses SentencePiece (Gemma/Gemini) with large multilingual vocabularies and byte fallback.
 - **DeepSeek/Qwen/Mistral** train code-heavy, multilingual byte-level BPE tokenizers; Qwen notably emphasizes large multilingual vocab.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 Vocabulary expansion is now standard for new model generations. **Per-language fertility audits** and **compression-ratio benchmarks** are part of pre-training hygiene. The frontier explores **tokenizer-free / byte-level** models (Meta BLT, MambaByte) to escape the frozen-artifact problem, and **vocabulary scaling laws** (relating optimal vocab to model size, Tao et al. 2024) emerged to formalize the size choice.
 
 **Mid-2025 → Nov 2026 update:**
@@ -44,6 +44,10 @@ Vocabulary expansion is now standard for new model generations. **Per-language f
 - **Mode-control and agent tokens.** Hybrid think/non-think models (DeepSeek-V3.1, V4; Qwen3.8 with thinking always on) and tool-calling formats rely on reserved control tokens in the chat template; reserving generous unused slots at tokenizer-training time remains the cheap insurance.
 - **Non-text vocabularies.** Natively multimodal open models (Qwen3-Omni arXiv:2509.17765 with a multi-codebook speech codec; DeepSeek-V4.1-Flash and Kimi K3 with native vision) extend "tokenizer training" to discrete audio/visual codes that share the sequence with text subwords.
 - **Embedding memory on-device.** Gemma 4's E2B/E4B models use per-layer embeddings, highlighting that vocabulary size is a memory decision as much as a compute one for edge deployment.
+
+**Nov → Dec 2026 update:**
+- **Tokenizer choices in Nov open releases (2026-11).** ERNIE-5.5-Flash-Base ships a ~200K BPE tokenizer that groups numbers right-to-left in threes — a pre-tokenization rule fixed before merges are learned, so digit chunks align with place value; Kimi K3.1 Pro uses a 160K vocabulary; LongCat-2.5 discretizes visual features into tokens that share the sequence with text (HF model cards).
+- **Embedding capacity scaled apart from the vocabulary (2026-08 → 11; aggregator-sourced).** Qwen3.8-Flash-Next reportedly adds a 51B n-gram embedding to a 125B-total / 6B-active MoE, and Qwen4-Max coverage reports 328B n-gram-embedding parameters on a 2.4T backbone. If confirmed, embedding parameters are being scaled as their own axis rather than only through subword-vocabulary size.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

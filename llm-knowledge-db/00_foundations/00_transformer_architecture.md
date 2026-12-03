@@ -1,6 +1,6 @@
 # Transformer Architecture
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Attention Mechanisms](01_attention_mechanisms.md) · [Positional Encoding](03_positional_encoding.md) · [Model Architecture Variants](05_model_architecture_variants.md)
 > **Key Papers:** Vaswani et al. 2017 "Attention Is All You Need" ([arXiv:1706.03762](https://arxiv.org/abs/1706.03762)) · Radford et al. 2018/2019 (GPT-1/2) · Devlin et al. 2018 BERT ([arXiv:1810.04805](https://arxiv.org/abs/1810.04805)) · Touvron et al. 2023 LLaMA ([arXiv:2302.13971](https://arxiv.org/abs/2302.13971)) · Shoeybi et al. 2019 Megatron-LM ([arXiv:1909.08053](https://arxiv.org/abs/1909.08053))
 
@@ -38,10 +38,10 @@ By late 2026 the *open frontier* block has moved further: the FFN is a fine-grai
 - **Google DeepMind** retained encoder-decoder longest (T5/UL2) and uses it in some Gemini components; PaLM popularized parallel attention+FFN layers and multi-query attention.
 - **Meta** standardized the open decoder-only recipe (RMSNorm+RoPE+SwiGLU) with LLaMA, making it the community default; after Llama 4 (MoE) its frontier line moved to the closed Muse models (Apr 2026), so Meta no longer sets the open baseline.
 - **DeepSeek** innovates on the attention block itself with Multi-head Latent Attention (MLA), learned sparse attention (DSA in V3.2, compressed sparse attention in V4), fine-grained MoE FFNs, and residual-stream research (mHC) (see [DeepSeek roadmap](../08_lab_roadmaps/04_deepseek_roadmap.md)).
-- **Qwen / Moonshot** push hybrid blocks: Gated DeltaNet + gated softmax attention at 3:1 (Qwen3-Next, Qwen3.5), and Kimi Delta Attention + MLA at 3:1 (Kimi Linear, Kimi K3).
+- **Qwen / Moonshot** push hybrid blocks: Gated DeltaNet + gated softmax attention at 3:1 (Qwen3-Next, Qwen3.5), and Kimi Delta Attention + MLA at 3:1 (Kimi Linear, Kimi K3), with K3.1 Pro (2026-11) swapping the MLA layers for Gated DSA.
 - **Mistral** emphasizes sliding-window attention and MoE (Mixtral) for efficiency.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 The dense decoder-only block is increasingly hybridized: MoE FFNs (Mixtral, DeepSeek-V3, Llama 4) decouple parameters from active compute; attention variants (MLA, GQA) cut KV memory; and non-attention token mixers (Mamba/SSM hybrids, see [Non-Transformer](../09_emerging_frontiers/04_neuromorphic_and_non_transformer.md)) interleave with attention layers (e.g., Jamba, Zamba). normalization research continues (QK-norm, sandwich norm) to stabilize very large runs.
 
 **Mid-2025 → Nov 2026 update:**
@@ -51,6 +51,11 @@ The dense decoder-only block is increasingly hybridized: MoE FFNs (Mixtral, Deep
 - **Stability via the optimizer (2025-07; arXiv:2507.20534).** MuonClip/QK-Clip rescales $W_Q,W_K$ per head whenever the max attention logit exceeds a threshold, giving a 1T-parameter MoE (Kimi K2) 15.5T tokens with zero loss spikes — an alternative to QK-norm for logit growth.
 - **MTP heads are standard.** DeepSeek-V3-style multi-token-prediction modules (training signal + speculative draft) now ship in Qwen3-Next and GLM-4.5/5.
 - **The autoregressive assumption is being tested.** LLaDA2.0 (2025-12; arXiv:2512.15745) converts pretrained AR MoE Transformers into block-diffusion LMs up to 100B parameters — the same Transformer stack, but with the causal mask replaced by blockwise bidirectional denoising.
+
+**Nov → Dec 2026 update:**
+- **Widened residual streams ship in open checkpoints (2026-11).** Tencent Hy4 (770B/49B) uses iHC (identity Hyper-Connections) with 4 residual streams and ERNIE-5.5-Flash-Base (280B/14B) uses manifold-constrained Hyper-Connections with expansion 4, following the mHC reportedly used in DeepSeek-V4 (HF model cards). cmHC (arXiv:2611.27193; abstract-level) analyzes the mixing trade-off of mHC's Birkhoff-polytope stream-mixing matrices — under-mixing leaves the streams nearly independent, over-mixing makes them indistinguishable — and proposes contraction-based balancing.
+- **Depth reuse inside the stack (2026-11-23).** GLM-5.4 runs 28 of its 78 layers (27–54) twice, giving 106 layer applications per token, with a separate gate per pass controlling how much of the update enters the residual stream; the second pass reuses the first pass's sparse KV cache and indexer selections. It was converted from the GLM-5 base by continued training, not trained from scratch, and no benchmark scores were published at launch. LoopTitan (arXiv:2611.34821) cautions that matched-shape controls explain most looped-MoE gains (see [Model Architecture Variants](05_model_architecture_variants.md)).
+- **The block keeps being re-composed (2026-11).** ERNIE-5.5-Flash-Base's "ECHO" makes the final layer predict future tokens instead of a separate MTP module and reuses it as the speculative drafter, and puts QK-norm in every layer; Kimi K3.1 Pro keeps K3's 69 KDA layers but replaces its 24 Gated MLA layers with Gated DSA, so the "full-attention" slot of the hybrid is itself sparse. Meanwhile an audit of 40 open-weight tech reports (arXiv:2611.20003; abstract-level) finds 39 of the 48 architectures added to HF transformers in 2025 reuse at least two of three core blocks from another model, usually Llama.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

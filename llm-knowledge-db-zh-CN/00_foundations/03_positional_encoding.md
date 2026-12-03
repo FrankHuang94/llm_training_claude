@@ -1,6 +1,6 @@
 # 位置编码（Positional Encoding）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [Transformer 架构](00_transformer_architecture.md) · [注意力机制](01_attention_mechanisms.md) · [上下文窗口扩展](../06_efficiency/06_context_window_extension.md)
 > **关键论文：** Vaswani et al. 2017（正弦编码）· Su et al. 2021 RoFormer/RoPE（[arXiv:2104.09864](https://arxiv.org/abs/2104.09864)）· Press et al. 2021 ALiBi（[arXiv:2108.12409](https://arxiv.org/abs/2108.12409)）· Peng et al. 2023 YaRN（[arXiv:2309.00071](https://arxiv.org/abs/2309.00071)）· Ding et al. 2024 LongRoPE（[arXiv:2402.13753](https://arxiv.org/abs/2402.13753)）
 
@@ -33,12 +33,12 @@ $$\langle R_m q,\; R_n k\rangle = g(q,k,\,m-n)$$
 
 ## 各实验室观点
 - **Meta**（LLaMA）和 **Mistral** 把 RoPE 确立为标准；Llama 3.1 通过 RoPE 基数/theta 缩放达到 128K。
-- **Google DeepMind** 率先在生产中提供 1–2M 窗口（Gemini 1.5），采用专有的位置/架构方法外加检索；到 2026 年，约 1M 已是基本配置而非差异化卖点（Claude Opus 4.6 的 1M beta、GPT-5.4/GPT-6 Astra 约 1.05M、DeepSeek-V4、Kimi K3、MiniMax M3、Nemotron 3，据报道 Meta Muse Wonder 也是 1M）。
+- **Google DeepMind** 率先在生产中提供 1–2M 窗口（Gemini 1.5），采用专有的位置/架构方法外加检索；到 2026 年，约 1M 已是基本配置而非差异化卖点（Claude Opus 4.6 的 1M beta 以及如今所有在售 Claude 模型、GPT-5.4/GPT-6 Astra/GPT-6.2 Astra 约 1.05M、DeepSeek-V4、Kimi K3、MiniMax M3、Nemotron 3，据报道 Meta Muse Wonder 也是 1M）。
 - **Microsoft** 提出了用于极端扩展的 LongRoPE。
 - **DeepSeek** 通过一个解耦的"携带 RoPE"的键分量把 RoPE 与 MLA 结合起来。
-- **Moonshot** 据报道在 Kimi K3 的 24 个 MLA 层中使用 NoPE，依靠交错其间的 69 个 KDA（delta 规则）层来提供顺序信息。
+- **Moonshot** 据报道在 Kimi K3 的 24 个 MLA 层中使用 NoPE，依靠交错其间的 69 个 KDA（delta 规则）层来提供顺序信息；K3.1 Pro（2026-11）则把这 24 层换成了门控 DSA。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 RoPE 基数/theta 缩放如今已是长上下文的常规操作。**LongRoPE2** 和逐维搜索进一步打磨 1M+ 的上下文。**NoPE**（不使用位置编码）在仅解码器模型中重新受到关注——仅靠因果掩码就能编码位置，而 NoPE 在某些设定下表现出出人意料的强长度泛化。SSM/注意力混合模型的位置处理沿用其注意力层的做法。
 
 **2025年中 → 2026年11月更新：**
@@ -48,6 +48,10 @@ RoPE 基数/theta 缩放如今已是长上下文的常规操作。**LongRoPE2** 
 - **有效长度与名义长度。** Opus 4.6（2026-02）报告在 1M 长度的 MRCR v2 8-needle 上达到 76%，而 Sonnet 4.5 为 18.5%：窗口大小已经商品化，真正有区分度的指标是满长度下的多针检索。
 - **以测试时训练替代外推（2025-12；arXiv:2512.23675）。** TTT-E2E 使用一个滑动窗口 Transformer，在测试时对上下文执行下一个 token 的梯度步（初始化经过元学习，只更新部分 MLP）；在 3B 规模下，它随上下文的扩展表现与全注意力相当，每 token 延迟恒定，在 128K 时快 2.7 倍。ATLAS（arXiv:2505.23735）报告在 10M token 的 BABILong 上提升 80%。窗口之外的位置信息存在于权重中，而非编码中。
 
+**2026年11月 → 12月更新：**
+- **为被选中的 token 分配位置（2026-11-27；摘要层面）。** 腾讯混元的 Native Position Reindexing（arXiv:2611.37952）在稀疏注意力的训练和推断中为每个查询选中的键分配连续的位置，使相对距离受注意力预算而非序列长度约束——这是一种在 top-$k$ 层中避免 RoPE 外推、又不必完全去掉位置（NoPE）的办法。作为量级参考，Hy4 的 DSA 索引器为每个查询选出 top 2,048 个 token，而模型提供 1M 上下文（HF 模型卡）。
+- **仍是"短训练、后扩展"（2026-11）。** ERNIE-5.5-Flash-Base 以 128K 长度训练，标注微调和推断支持 1M；Reflection 的 Beam（501B-A23.4B，arXiv:2611.26358）通过两阶段中期训练达到 1M；NVIDIA 的 Dory1.0-4B（arXiv:2611.03998）在 NVFP4 预训练之后扩展到 256K。Kimi K3.1 Pro、Hy4、GLM-5.4 和 Amazon Ergo 都标注 1M 窗口。Kimi K3.1 Pro 还把 K3 的 24 个门控 MLA 层换成了门控 DSA；据报道 K3 在全注意力层中采用的 NoPE 是否沿用，并未说明。
+
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
 - **"为什么 RoPE 取代了正弦/可学习编码？"** 通过旋转获得相对位置、保持范数、无参数、更好的外推、干净的长上下文扩展。
@@ -55,6 +59,7 @@ RoPE 基数/theta 缩放如今已是长上下文的常规操作。**LongRoPE2** 
 - **"如何把一个 4K 模型扩展到 128K？"** 位置插值 / NTK / YaRN + theta 缩放 + 长上下文微调。
 - **"ALiBi 是什么，什么时候用？"** 线性距离偏置、强外推、无位置编码。
 - **"为什么 3:1 线性/全注意力混合模型可以在全注意力层中去掉 RoPE？"** 循环层的衰减已经编码了顺序和新近性；不带位置的全局层则负责基于内容的检索，并避免在 1M 长度下出现分布外的旋转角度。
+- **"在 top-$k$ 稀疏注意力中，被选中的键应该使用什么位置？"** 保留原始位置能保持真实距离，但会让该层面对长达整个序列的距离（RoPE 外推）；把被选中的键连续重新编号（Native Position Reindexing）则把距离限制在预算 $k$ 以内，代价是不再编码被选中 token 之间的真实间隔。
 
 ## 开放问题
 长度泛化的机制尚未被完全理解；为什么有些模型能外推而另一些不能，缺乏完整的理论。对于仅解码器语言模型，显式位置编码是否必要（NoPE）仍有争论。在不做任何微调的情况下真正实现"短训练、长测试"并泛化到数百万 token 仍未解决；混合 NoPE 设计或测试时训练（TTT）的记忆是否比 RoPE 缩放泛化得更好，也尚未在前沿规模上做过正面对比。
@@ -69,3 +74,4 @@ RoPE 基数/theta 缩放如今已是长上下文的常规操作。**LongRoPE2** 
 - Xiao, G. et al. (2023). *Efficient Streaming Language Models with Attention Sinks.* arXiv:2309.17453.
 - Qiu, Z. et al. (2025). *Gated Attention for Large Language Models.* arXiv:2505.06708.
 - Behrouz, A. et al. (2025). *ATLAS: Learning to Optimally Memorize the Context at Test Time.* arXiv:2505.23735.
+- Tencent Hunyuan (2026). *Native Position Reindexing for Sparse Attention.* arXiv:2611.37952.

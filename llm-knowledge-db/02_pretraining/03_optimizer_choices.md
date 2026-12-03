@@ -1,6 +1,6 @@
 # Optimizer Choices
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Training Stability](02_training_stability.md) · [Scaling Laws](../00_foundations/04_scaling_laws.md) · [Data Mixing & Curriculum](../01_data/03_data_mixing_and_curriculum.md)
 > **Key Papers:** Kingma & Ba 2014 Adam ([arXiv:1412.6980](https://arxiv.org/abs/1412.6980)) · Loshchilov & Hutter 2017 AdamW ([arXiv:1711.05101](https://arxiv.org/abs/1711.05101)) · Chen et al. 2023 Lion ([arXiv:2302.06675](https://arxiv.org/abs/2302.06675)) · Liu et al. 2023 Sophia ([arXiv:2305.14342](https://arxiv.org/abs/2305.14342)) · Jordan et al. 2024 Muon · Liu et al. 2025 Muon is Scalable ([arXiv:2502.16982](https://arxiv.org/abs/2502.16982)) · Wen et al. 2025 Fantastic Pretraining Optimizers ([arXiv:2509.02046](https://arxiv.org/abs/2509.02046))
 
@@ -40,10 +40,10 @@ with bias correction $\hat m_t=m_t/(1-\beta_1^t)$, $\hat v_t=v_t/(1-\beta_2^t)$,
 - **OpenAI/Anthropic/Meta** have historically used AdamW variants as the production default (current recipes undisclosed).
 - **Google** has long used **Adafactor** on TPUs for memory efficiency (T5, PaLM-era), alongside Adam.
 - **DeepSeek/MiniCPM/OLMo** popularized **WSD** schedules and published μP/hyperparameter scaling; DeepSeek-V4 reportedly uses **Muon** as its main optimizer, with AdamW for embeddings, output heads and RMSNorm weights.
-- **Moonshot** made Muon scalable (Moonlight) and trained Kimi K2 (1T) with **MuonClip**; **Zhipu** (GLM-5) is also reported to train with Muon.
+- **Moonshot** made Muon scalable (Moonlight) and trained Kimi K2 (1T) with **MuonClip**; **Zhipu** (GLM-5) is also reported to train with Muon, and **Baidu**'s ERNIE-5.5-Flash-Base card (2026-11) states Muon with FP8 mixed precision.
 - **Microsoft** proposed **Dion** for sharding-native orthonormalized updates; **Stanford/Marin** published the most rigorous optimizer benchmark to date.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **Muon** is the most discussed new optimizer (orthogonalized updates; strong wall-clock gains, adopted in some large 2025 models). **WSD** schedules and "**mini-batch warmup → constant → anneal**" recipes are mainstream. Research on **hyperparameter scaling laws** (optimal LR/batch-size vs compute, DeepSeek/Cerebras) reduces tuning cost. fp8 training raises new questions about optimizer-state precision.
 
 **Mid-2025 → Nov 2026 update:**
@@ -53,6 +53,11 @@ with bias correction $\hat m_t=m_t/(1-\beta_1^t)$, $\hat v_t=v_t/(1-\beta_2^t)$,
 - **Reality check: Fantastic Pretraining Optimizers (2025-09, ICLR 2026).** Benchmarking 11 optimizers with rigorous per-optimizer tuning, no speedup over a well-tuned AdamW exceeds **1.4×**, and the speedup **shrinks with model size**; matrix-preconditioned methods (Muon, SOAP) win at small scale ([arXiv:2509.02046](https://arxiv.org/abs/2509.02046)).
 - **Hyperparameter transfer decides whether gains survive (2025-12).** With μP and $1/\text{width}$ weight decay, Muon keeps ~1.4× over AdamW from 190M to 1.4B; with the wrong scaling the gain disappears ([arXiv:2512.05620](https://arxiv.org/abs/2512.05620)).
 - **Production adoption (2026).** Frontier open models reportedly trained with Muon include Kimi K2, GLM-5 and DeepSeek-V4 (per "Spectral Scaling Laws of Muon", [arXiv:2606.04058](https://arxiv.org/abs/2606.04058)); μP-style LR transfer for MLA + Muon MoE has been proposed (2026-08, single source, [arXiv:2608.20061](https://arxiv.org/abs/2608.20061)).
+
+**Nov → Dec 2026 update:**
+- **Another open MoE pretrained from scratch with Muon (2026-11).** Baidu's ERNIE-5.5-Flash-Base (280B total / 14B active, 43 layers) states it was pretrained from scratch on 33.5T tokens with the Muon optimizer in FP8 mixed precision, with QK-norm in every layer and aux-loss-free balancing across several sigmoid routers (HF model card). This adds a fourth Chinese lab to the reported large-scale Muon runs (Kimi K2, GLM-5, DeepSeek-V4).
+- **Muon for long-horizon RL (2026-10-14; abstract-level).** "Long-Horizon RL Needs Muon" ([arXiv:2610.20256](https://arxiv.org/abs/2610.20256)) proposes a single-rollout asynchronous recipe for repository-level issue resolution — the Muon optimizer, token-averaged loss, truncated importance sampling, and length and tool-error penalties; single rollouts remove the need to wait for a GRPO group.
+- **It is the effective LR that matters (2026-10-29; abstract-level).** ByteDance Seed ([arXiv:2610.40362](https://arxiv.org/abs/2610.40362)) finds that the pretraining gains of weight normalization over weight decay come mainly from the effective-LR trajectory it induces — matching that trajectory collapses the two sets of loss curves — and proposes AIR, an affine inverse-square-root schedule.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

@@ -1,6 +1,6 @@
 # 分词器训练（Tokenizer Training）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [分词](../00_foundations/02_tokenization.md) · [数据收集与整理](00_data_collection_and_curation.md) · [数据配比与课程学习](03_data_mixing_and_curriculum.md)
 > **关键论文：** Sennrich et al. 2016 BPE（[arXiv:1508.07909](https://arxiv.org/abs/1508.07909)）· Kudo 2018 Unigram（[arXiv:1804.10959](https://arxiv.org/abs/1804.10959)）· Kudo & Richardson 2018 SentencePiece（[arXiv:1808.06226](https://arxiv.org/abs/1808.06226)）· Dagan et al. 2024 "Getting the most out of your tokenizer"（[arXiv:2402.01035](https://arxiv.org/abs/2402.01035)）
 
@@ -34,7 +34,7 @@
 - **Google** 使用 SentencePiece（Gemma/Gemini），配合大型多语言词表和字节回退。
 - **DeepSeek/Qwen/Mistral** 训练以代码为主、多语言的字节级 BPE 分词器；Qwen 尤其强调大型多语言词表。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 词表扩展如今已是新一代模型的标准做法。**逐语言繁殖率审计**和**压缩率基准**已成为预训练卫生流程的一部分。前沿正在探索**无分词器/字节级**模型（Meta BLT、MambaByte）以摆脱冻结产物问题，而**词表缩放定律**（scaling law）（将最优词表与模型规模联系起来，Tao et al. 2024）的出现则使词表大小的选择得以形式化。
 
 **2025年中 → 2026年11月更新：**
@@ -44,6 +44,10 @@
 - **模式控制与智能体 token。** 混合思考/非思考模型（DeepSeek-V3.1、V4；思考模式始终开启的 Qwen3.8）以及工具调用格式依赖对话模板中的保留控制 token；在分词器训练时预留充足的未使用槽位，仍是廉价的保险。
 - **非文本词表。** 原生多模态（multimodal）的开放模型（采用多码本语音编解码器的 Qwen3-Omni arXiv:2509.17765；具备原生视觉能力的 DeepSeek-V4.1-Flash 和 Kimi K3）把"分词器训练"扩展到与文本子词共享序列的离散音频/视觉码。
 - **端侧的嵌入内存。** Gemma 4 的 E2B/E4B 模型使用逐层嵌入，凸显出在端侧部署中，词表大小既是计算决策，也同样是内存决策。
+
+**2026年11月 → 12月更新：**
+- **11 月开放模型中的分词器选择（2026-11）。** ERNIE-5.5-Flash-Base 附带一个约 200K 的 BPE 分词器，把数字从右向左每三位一组切分——这是在学习合并规则之前就固定下来的预分词规则，使数字块与位值对齐；Kimi K3.1 Pro 使用 160K 词表；LongCat-2.5 把视觉特征离散化为与文本共享同一序列的 token（HF 模型卡）。
+- **脱离词表单独扩展嵌入容量（2026-08 → 11；来自聚合媒体）。** 据报道，Qwen3.8-Flash-Next 在总参数 125B / 激活 6B 的 MoE 之外加入了 51B 的 n-gram 嵌入，而关于 Qwen4-Max 的报道称其在 2.4T 主干之上有 328B 的 n-gram 嵌入参数。若属实，嵌入参数正被当作一个独立的维度来扩展，而不只是通过子词词表的大小来扩展。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

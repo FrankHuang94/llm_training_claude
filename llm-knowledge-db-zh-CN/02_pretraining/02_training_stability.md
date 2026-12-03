@@ -1,6 +1,6 @@
 # 训练稳定性（Training Stability）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [优化器选择](03_optimizer_choices.md) · [分布式训练](01_distributed_training.md) · [混合精度与量化](04_mixed_precision_and_quantization.md)
 > **关键论文：** Yang et al. 2022 muP/μTransfer（[arXiv:2203.03466](https://arxiv.org/abs/2203.03466)）· Chowdhery et al. 2022 PaLM（损失尖峰）（[arXiv:2204.02311](https://arxiv.org/abs/2204.02311)）· Zhang et al. 2022 OPT logbook（[arXiv:2205.01068](https://arxiv.org/abs/2205.01068)）· Wortsman et al. 2023 Small-scale proxies for stability（[arXiv:2309.14322](https://arxiv.org/abs/2309.14322)）· Kimi Team 2025 Kimi K2（MuonClip/QK-Clip）（[arXiv:2507.20534](https://arxiv.org/abs/2507.20534)）
 
@@ -43,7 +43,7 @@
 - **Qwen** 落地了输出门控注意力（Qwen3-Next）；**DeepSeek** 提出流形约束超连接（mHC）来稳定加宽的残差流。
 - **OpenAI/Anthropic** 不公开配方，但显然在稳定性工具和监控上投入巨大；Anthropic 曾撰文强调可复现、确定性基础设施的重要性。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **μTransfer** 越来越成为降低超参选择风险的标准做法。**QK-norm 和 logit 软截断**（Gemma 2、OLMo 2）成为常见的稳定手段。**fp8 训练**（H100）重新引出了动态范围方面的稳定性问题，通过逐张量缩放（Transformer Engine）加以解决。更好的**静默数据损坏检测**和弹性恢复在 10 万 GPU 级别的训练中趋于成熟。"无尖峰"配方和基于小代理的稳定性预测是活跃的工程方向。
 
 **2025年中 → 2026年11月更新：**
@@ -54,6 +54,11 @@
 - **RL 数值问题即稳定性问题（2025-09/10）。** BF16 的 7 位尾数使训练器与 rollout 引擎的对数概率产生偏离；把 RL 切换到 FP16 基本消除了这种不匹配（[arXiv:2510.26788](https://arxiv.org/abs/2510.26788)）。ScaleRL 的配方把 LM-head logit 保持为 FP32（[arXiv:2510.13786](https://arxiv.org/abs/2510.13786)）；GSPO 的序列级重要性比率修复了曾导致大型 MoE RL 崩溃的 token 级重要性采样噪声（[arXiv:2507.18071](https://arxiv.org/abs/2507.18071)）。
 - **熵坍缩是可预测的（2025-05）。** 在不加干预时，RL 以 $R=-a\,e^{H}+b$ 的形式用熵换取奖励，其驱动因素是对数概率与优势之间的协方差；Clip-Cov / KL-Cov 针对的就是高协方差 token（[arXiv:2505.22617](https://arxiv.org/abs/2505.22617)）。
 - **混合架构中的巨量激活（2026-08，单一来源）。** 一项最大 1.3B、受控的 Gated-DeltaNet 混合架构预训练研究报告，激活尖峰聚集在全注意力层之前（[arXiv:2608.12149](https://arxiv.org/abs/2608.12149)）。
+
+**2026年11月 → 12月更新：**
+- **线性注意力状态爆炸的成因（2026-11-25；摘要层面）。** Stable Gated DeltaNet-2（[arXiv:2611.34051](https://arxiv.org/abs/2611.34051)）把 GDN-2 在长上下文训练中的失败归因于擦除操作中读方向与改写方向的不对称：由此产生的非正规擦除算子即使没有写入，其增益也会复合成状态的指数增长。对称擦除加上受衰减调节的残差写入，可把状态范数限制在 $O(T)$ 以内，同时保留分块并行——这是在递推本身而非优化器中解决稳定性问题。
+- **为拓宽和循环的残差流加上门控与收缩（2026-11）。** GLM-5.4 为其 28 个循环层的每一遍都配备了独立的门控，控制写入残差流的更新量，Z.ai 称这保证了训练稳定；cmHC（[arXiv:2611.27193](https://arxiv.org/abs/2611.27193)；摘要层面）表明，mHC 的双随机流混合需要在混合不足（各条流近乎独立）与混合过度（各条流难以区分）之间权衡，并提出基于收缩的平衡方法。拓宽的残差流如今已在腾讯 Hy4（iHC，4 条流）和 ERNIE-5.5-Flash-Base（扩展率为 4 的 mHC，并在每一层使用 QK-norm）中落地。
+- **4 比特下的 RL 数值问题（2026-10；摘要层面）。** miniTE（[arXiv:2610.23928](https://arxiv.org/abs/2610.23928)）发现，仅让训练器与采样器的权重和数值格式一致还不够：跨引擎的数值执行不一致会破坏原生 NVFP4 RL 的稳定性，而跨引擎对齐的 W4A4 GEMM 能让 Qwen3-30B-A3B 稳定训练，接近 BF16。KV4-RL（[arXiv:2610.14448](https://arxiv.org/abs/2610.14448)）发现，在异步 RLVR 的 rollout 中使用朴素的 INT4 KV 缓存，即使配合截断重要性采样也会损害学习；把注意力汇和最近上下文保持在 INT8 即可解决。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

@@ -1,6 +1,6 @@
 # Pretraining Objectives
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Transformer Architecture](../00_foundations/00_transformer_architecture.md) · [Information Theory Basics](../00_foundations/06_information_theory_basics.md) · [Model Architecture Variants](../00_foundations/05_model_architecture_variants.md)
 > **Key Papers:** Radford et al. 2018 GPT (CLM) · Devlin et al. 2018 BERT (MLM) ([arXiv:1810.04805](https://arxiv.org/abs/1810.04805)) · Raffel et al. 2020 T5 (span corruption) ([arXiv:1910.10683](https://arxiv.org/abs/1910.10683)) · Tay et al. 2022 UL2 ([arXiv:2205.05131](https://arxiv.org/abs/2205.05131)) · Bavarian et al. 2022 FIM ([arXiv:2207.14255](https://arxiv.org/abs/2207.14255))
 
@@ -43,7 +43,7 @@ This is exactly cross-entropy / minimizing KL to the data (see [Information Theo
 - **DeepSeek** adopted MTP as a core training objective in V3 (efficiency + speculative decoding synergy); **Qwen** and **Zhipu** followed in Qwen3-Next and GLM-4.5/5.
 - **Inception Labs** and **inclusionAI (Ant)** are the most visible bets on diffusion LMs at commercial / 100B scale.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **MTP** moved from research to production (DeepSeek-V3). Renewed interest in **objective mixtures** for data efficiency under the data wall. Reasoning-era post-training has shifted the *capability frontier* to RL on top of CLM pretraining, but the **pretraining objective itself remains CLM** — debates continue on whether richer pretraining objectives (infilling, denoising, MTP) materially help at frontier scale.
 
 **Mid-2025 → Nov 2026 update:**
@@ -54,6 +54,12 @@ This is exactly cross-entropy / minimizing KL to the data (see [Information Theo
 - **AR→diffusion conversion at 100B (2025-12).** LLaDA2.0 converts pretrained AR MoE models (16B mini, 100B flash) with a block-diffusion schedule: growing block size (warm-up) → full-sequence diffusion (stable) → small blocks (decay), plus an auxiliary confidence loss for aggressive parallel decoding ([arXiv:2512.15745](https://arxiv.org/abs/2512.15745)).
 - **Diffusion scaling laws (2026-02).** Comparing masked, uniform-state and interpolating diffusion against AR: masked diffusion scales best in likelihood among diffusion variants, but uniform-state diffusion does better on GSM8K despite worse perplexity — likelihood is an imperfect proxy across objective families ([arXiv:2602.15014](https://arxiv.org/abs/2602.15014)).
 - **Midtraining as an objective-level lever (2025-10 / 2026-03).** The timing of specialized data interacts with its mixture weight ([arXiv:2510.14865](https://arxiv.org/abs/2510.14865)), and PRISM finds science data at midtraining unlocks +17–28 GPQA-Diamond points after RL while RL data-mix changes move results <2 points ([arXiv:2603.17074](https://arxiv.org/abs/2603.17074)) — the CLM phase, not RL, largely sets the ceiling.
+
+**Nov → Dec 2026 update:**
+- **Tool use and control channels move into pretraining (2026-11; abstract-level).** EPFL's Search-Native Pretraining ([arXiv:2611.26809](https://arxiv.org/abs/2611.26809)) augments the corpus with search queries and locally retrieved results so that LMs (360M–3.3B) learn to issue and use search calls during next-token pretraining, with the advantage persisting after SFT. MIT's "Steerable by Design" ([arXiv:2611.32199](https://arxiv.org/abs/2611.32199)) pretrains Mancelle-3B with the control channel separated from the data channel from the start — an encoder of upcoming-text features feeds the model through cross-attention, and the token stream cannot write back into it — aimed at prompt-injection and in-context drift.
+- **MTP folded into the last layer (2026-11).** ERNIE-5.5-Flash-Base's "ECHO" has the final layer predict future tokens instead of a separate MTP module, and the same layer doubles as the speculative-decoding drafter; Tencent Hy4 instead ships a separate built-in 3.3B "DFly2" drafter — two different ways of sharing a multi-token objective with inference (HF model cards).
+- **Diffusion vs AR, re-measured (2026-10/11).** Across ~1,700 models the diffusion–AR "16× compute gap" shrinks under modern practice: 12.8× with exact likelihood, and 7.8× / 4.6× / 3.0× for encoder–decoder block diffusion at block sizes 32 / 8 / 4 ([arXiv:2610.17590](https://arxiv.org/abs/2610.17590), v2 2026-11-03). Clover-35B-A3B-Preview pairs Gated DeltaNet memory of earlier blocks with bidirectional softmax attention inside the current block and self-reports 73.6 on SWE-bench Verified at ~680 tok/s on one GB300 ([arXiv:2611.24636](https://arxiv.org/abs/2611.24636)); K2-Horizon's "Uno" lossless diffusion adapters report up to 2.2× faster decoding ([arXiv:2611.21003](https://arxiv.org/abs/2611.21003)).
+- **Latent recurrence under a plain CLM objective (2026-11-02; abstract-level).** NVIDIA's Dory1.0-4B is a looped (latent-recurrent) nGPT with elastic depth, pretrained on 6T tokens (the first 4.5T in NVFP4), then extended to 256K context and post-trained with SFT and RLVR ([arXiv:2611.03998](https://arxiv.org/abs/2611.03998)) — the objective is unchanged, but depth is spent recurrently.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

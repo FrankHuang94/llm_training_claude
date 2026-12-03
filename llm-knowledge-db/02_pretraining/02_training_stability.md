@@ -1,6 +1,6 @@
 # Training Stability
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Optimizer Choices](03_optimizer_choices.md) · [Distributed Training](01_distributed_training.md) · [Mixed Precision & Quantization](04_mixed_precision_and_quantization.md)
 > **Key Papers:** Yang et al. 2022 muP/μTransfer ([arXiv:2203.03466](https://arxiv.org/abs/2203.03466)) · Chowdhery et al. 2022 PaLM (loss spikes) ([arXiv:2204.02311](https://arxiv.org/abs/2204.02311)) · Zhang et al. 2022 OPT logbook ([arXiv:2205.01068](https://arxiv.org/abs/2205.01068)) · Wortsman et al. 2023 Small-scale proxies for stability ([arXiv:2309.14322](https://arxiv.org/abs/2309.14322)) · Kimi Team 2025 Kimi K2 (MuonClip/QK-Clip) ([arXiv:2507.20534](https://arxiv.org/abs/2507.20534))
 
@@ -43,7 +43,7 @@ At frontier scale a single training run can cost tens of millions of dollars and
 - **Qwen** shipped output-gated attention (Qwen3-Next); **DeepSeek** proposed manifold-constrained hyper-connections (mHC) to stabilize widened residual streams.
 - **OpenAI/Anthropic** keep recipes closed but clearly invest heavily in stability tooling and monitoring; Anthropic has written on the importance of reproducible, deterministic infrastructure.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **μTransfer** is increasingly standard for de-risking HP choices. **QK-norm and logit soft-capping** (Gemma 2, OLMo 2) became common stabilizers. **fp8 training** (H100) reintroduced dynamic-range stability concerns, addressed via per-tensor scaling (Transformer Engine). Better **silent-data-corruption detection** and elastic recovery matured for 100k-GPU-class runs. "Spike-free" recipes and small-proxy stability prediction are active engineering areas.
 
 **Mid-2025 → Nov 2026 update:**
@@ -54,6 +54,11 @@ At frontier scale a single training run can cost tens of millions of dollars and
 - **RL numerics as a stability problem (2025-09/10).** BF16's 7-bit mantissa makes trainer and rollout-engine log-probs diverge; switching RL to FP16 largely removes the mismatch ([arXiv:2510.26788](https://arxiv.org/abs/2510.26788)). ScaleRL's recipe keeps LM-head logits in FP32 ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786)); GSPO's sequence-level importance ratio fixes token-level IS noise that collapsed large-MoE RL ([arXiv:2507.18071](https://arxiv.org/abs/2507.18071)).
 - **Entropy collapse is predictable (2025-05).** Without intervention RL trades entropy for reward as $R=-a\,e^{H}+b$, driven by the covariance between log-probability and advantage; Clip-Cov / KL-Cov target the high-covariance tokens ([arXiv:2505.22617](https://arxiv.org/abs/2505.22617)).
 - **Massive activations in hybrids (2026-08, single source).** Controlled Gated-DeltaNet hybrid pretraining up to 1.3B reports activation spikes clustering just before the full-attention layers ([arXiv:2608.12149](https://arxiv.org/abs/2608.12149)).
+
+**Nov → Dec 2026 update:**
+- **Linear-attention state blow-up explained (2026-11-25; abstract-level).** Stable Gated DeltaNet-2 ([arXiv:2611.34051](https://arxiv.org/abs/2611.34051)) attributes GDN-2's long-context training failures to asymmetric read and modify directions in erasure: the resulting non-normal erase operators compound their gains into exponential state growth even without writes. Symmetric erasure plus decay-regulated residual writes bounds the state norm by $O(T)$ while keeping chunkwise parallelism — a stability fix in the recurrence itself rather than in the optimizer.
+- **Gates and contraction for widened and looped residual streams (2026-11).** GLM-5.4 gives each pass of its 28 looped layers its own gate on how much of the update enters the residual stream, which Z.ai says keeps training stable; cmHC ([arXiv:2611.27193](https://arxiv.org/abs/2611.27193); abstract-level) shows that mHC's doubly-stochastic stream mixing trades under-mixing (streams nearly independent) against over-mixing (streams indistinguishable) and proposes contraction-based balancing. Widened residuals now ship in Tencent Hy4 (iHC, 4 streams) and ERNIE-5.5-Flash-Base (mHC with expansion 4, plus QK-norm in every layer).
+- **RL numerics at 4 bits (2026-10; abstract-level).** miniTE ([arXiv:2610.23928](https://arxiv.org/abs/2610.23928)) finds that matching weights and number formats between trainer and sampler is not enough: cross-engine numerical execution mismatch destabilizes native NVFP4 RL, and cross-engine-aligned W4A4 GEMMs train Qwen3-30B-A3B stably, close to BF16. KV4-RL ([arXiv:2610.14448](https://arxiv.org/abs/2610.14448)) finds naive INT4 KV caches in asynchronous RLVR rollouts hurt learning even with truncated importance sampling; keeping attention sinks and recent context in INT8 fixes it.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

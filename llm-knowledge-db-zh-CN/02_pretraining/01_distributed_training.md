@@ -1,6 +1,6 @@
 # 分布式训练（Distributed Training）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [计算与内存效率](05_compute_and_memory_efficiency.md) · [混合精度与量化](04_mixed_precision_and_quantization.md) · [混合专家](../06_efficiency/05_mixture_of_experts.md)
 > **关键论文：** Shoeybi et al. 2019 Megatron-LM（[arXiv:1909.08053](https://arxiv.org/abs/1909.08053)）· Rajbhandari et al. 2019 ZeRO（[arXiv:1910.02054](https://arxiv.org/abs/1910.02054)）· Narayanan et al. 2021 Efficient Large-Scale Training（3D）（[arXiv:2104.04473](https://arxiv.org/abs/2104.04473)）· Zhao et al. 2023 PyTorch FSDP（[arXiv:2304.11277](https://arxiv.org/abs/2304.11277)）
 
@@ -41,7 +41,7 @@
 - **DeepSeek** 在 H800（互联受限）上通过定制流水线调度（DualPipe）和感知通信的 MoE（V3）实现了极致效率，现已扩展到 1.6T 参数的 MoE（V4-Pro）。
 - **月之暗面（Moonshot）**用分布式 Muon（MuonClip）在 15.5T token 上训练了 1T 参数的 MoE（Kimi K2）；**智谱（Zhipu）**构建了异步智能体式（agentic）RL 基础设施（slime），据报道 GLM-5 完全在华为昇腾 + MindSpore 上训练（Z.ai 未证实）。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **FSDP2**、**DualPipe**（DeepSeek-V3 近乎零气泡的调度）、Hopper 上的 **fp8 训练**（Transformer Engine），以及面向超大 MoE 模型的**专家并行 + 通信重叠**。面向 1 万–10 万 GPU 规模训练的容错/弹性训练（异步检查点、热备）日趋成熟。随着前沿集群逼近电力/网络极限，跨数据中心和低带宽训练（DiLoCo、分布式低通信方法）开始出现。
 
 **2025年中 → 2026年11月更新：**
@@ -52,6 +52,13 @@
 - **RL 系统也是分布式训练（2025-05 → 2026-02）。** 完全异步的 RL 将 rollout 与训练工作节点解耦，并采用有界陈旧度的 PPO（AReaL，最高快 2.77 倍，[arXiv:2505.24298](https://arxiv.org/abs/2505.24298)）；PipelineRL 在生成过程中把**飞行中权重更新（in-flight weight update）**推送给生成器（长 CoT 上约快 2 倍，[arXiv:2509.19128](https://arxiv.org/abs/2509.19128)）；slime（Megatron + SGLang）支撑了 GLM-5 的智能体式 RL。
 - **跨越训练器/推断边界的数值问题（2025-09/10）。** 非批次不变（batch-invariant）的内核和 BF16 舍入使 rollout 引擎的对数概率与训练器的对数概率产生偏离；批次不变内核（Thinking Machines）以及把 RL 切换到 FP16（[arXiv:2510.26788](https://arxiv.org/abs/2510.26788)）可恢复同策略（on-policy）性——这是解耦式 RL 栈的一项新的正确性要求。
 - **面向非 NVIDIA 芯片的硬件感知格式（2025-08 起）。** DeepSeek 的 UE8M0（2 的幂）FP8 缩放因子被定位为面向国产芯片；DeepSeek-V4 的训练硬件仍有争议。
+
+**2026年11月 → 12月更新：**
+- **新的纵向扩展系统开始出货（2026-11）。** NVIDIA 2027 财年第三季度（截至 2026-10-25）报告 Vera Rubin NVL72 已投产并出货——机架已在 CoreWeave、Google Cloud、Azure、OCI 和 Nebius 运行，并在 OCI 和 Google Cloud A5X 上全面可用（GA）。Google 的 TPU 8t "Sunfish" 训练 pod 容纳 9,600 颗芯片（约 121 EF FP4，3D 环面拓扑，每颗芯片 216 GB HBM3E）；新的 8tx 系统（以推断为主，但可在空闲时训练）在一种 dragonfly 变体网络 "Boardfly" 上构建 1,152 颗芯片的 pod，延迟约为环面拓扑的一半，将于 2027 年登陆 Google Cloud。AMD 于 2026 年第三季度开始批量出货 MI450 系列（MI455X），早期 Helios 机架已在为 Anthropic、Meta、Microsoft、OpenAI 和 OCI 运行工作负载。据 Next Platform 报道（单一来源），一个超过 100 万颗芯片的 8t 集群训练了 Gemini 4 Carbon。
+- **最大集群的实测排名（Epoch AI，2026-12-02）。** 按当前 IT 功率：Colossus 2 为 1,246 MW（Epoch 11 月 6 日的更新中为 946 MW；由 SpaceXAI、Anthropic 和 Cursor 等共用），Anthropic–Amazon New Carlisle 为 1,037 MW，OpenAI Stargate Abilene 为 824 MW（Epoch 的估计值；在已承诺的约 1.2 GW 之外原计划的 600 MW 扩建已于 2026 年 3 月取消），Meta Prometheus 为 676 MW，Microsoft Fairwater Atlanta 为 636 MW。规划中最大的是 Fairwater Wisconsin 2,263 MW（2028）和 Meta Hyperion 2,064 MW（2029）。Amazon 表示 Anthropic 在超过 100 万颗 Trainium2 芯片上运行 Claude，OpenAI 则承诺自 2027 年起使用 2 GW 的 Trainium 算力。
+- **一条非 NVIDIA 的纵向扩展路线（2026-09 → 11）。** 在 Huawei Connect 2026 上，华为表示 Atlas 950 SuperPoD 已"投入商用"，一个 25.6 万卡的 Atlas 950 SuperCluster 正在部署（厂商说法），并发布了 Atlas 960E SuperPoD（最多 4,096 颗 NPU，8 EF FP8，最多 1 PB HBM，采用近封装光学器件），把 Ascend 960DT 提前到 2027 年第一季度；UnifiedBus 的设计可扩展到 100 万颗 NPU。中国的开放模型如今在发布首日就支持昇腾（Kimi K3.1 Pro 通过 vLLM-Ascend/SGLang 运行于 Atlas A3 和 Ascend 950），美团则报告，LongCat-2.5 在长序列 SFT 中采用的"超节点感知并行"比 DDP 的单卡吞吐量高 86%。
+- **出口管制从芯片转向算力（2026-11-16）。** BIS 的一项临时最终规则规定：向任何为总部位于中国、澳门或 D:5 国家的公司提供超过 12M 总 TPP 的全球数据中心出口先进芯片，均需许可证（堵住了离岸云的路径）；对印度尼西亚、马来西亚、新加坡、泰国和巴西新增许可要求；并正式撤销 2025 年 1 月的 AI Diffusion Rule，包括其中的模型权重管制。此前，2026 年 1 月已将 H200/MI325X 级芯片对华出口改为逐案审查（对华出货量 ≤ 美国出货量的 50%，每批货需经美国实验室测试）。对集群规划而言，受监管的量如今是远程访问，而不仅仅是芯片所在地。
+- **开放实验室集群规模的 RL（2026-11-19；摘要层面）。** Reflection 的 Beam（总参数 501B / 激活 23.4B，预训练 23.8T token）在 10.5K 张 GB300 GPU 上用全异步 RL 做后训练，4 周内产生了超过 1 亿条 rollout（[arXiv:2611.26358](https://arxiv.org/abs/2611.26358)）——rollout/训练器解耦如今在前沿实验室之外也已成为上万 GPU 级别的工作负载。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

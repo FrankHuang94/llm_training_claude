@@ -1,6 +1,6 @@
 # 优化器选择（Optimizer Choices）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [训练稳定性](02_training_stability.md) · [缩放定律](../00_foundations/04_scaling_laws.md) · [数据配比与课程学习](../01_data/03_data_mixing_and_curriculum.md)
 > **关键论文：** Kingma & Ba 2014 Adam（[arXiv:1412.6980](https://arxiv.org/abs/1412.6980)）· Loshchilov & Hutter 2017 AdamW（[arXiv:1711.05101](https://arxiv.org/abs/1711.05101)）· Chen et al. 2023 Lion（[arXiv:2302.06675](https://arxiv.org/abs/2302.06675)）· Liu et al. 2023 Sophia（[arXiv:2305.14342](https://arxiv.org/abs/2305.14342)）· Jordan et al. 2024 Muon · Liu et al. 2025 Muon is Scalable（[arXiv:2502.16982](https://arxiv.org/abs/2502.16982)）· Wen et al. 2025 Fantastic Pretraining Optimizers（[arXiv:2509.02046](https://arxiv.org/abs/2509.02046)）
 
@@ -40,10 +40,10 @@ $$m_t=\beta_1 m_{t-1}+(1-\beta_1)g_t,\quad v_t=\beta_2 v_{t-1}+(1-\beta_2)g_t^2$
 - **OpenAI/Anthropic/Meta** 历史上以 AdamW 变体作为生产默认（当前配方未公开）。
 - **Google** 长期在 TPU 上使用 **Adafactor** 以节省内存（T5、PaLM 时代），同时也用 Adam。
 - **DeepSeek/MiniCPM/OLMo** 推广了 **WSD** 日程，并公开了 μP/超参数缩放研究；据报道 DeepSeek-V4 以 **Muon** 作为主优化器，嵌入、输出头和 RMSNorm 权重则使用 AdamW。
-- **月之暗面（Moonshot）**让 Muon 变得可扩展（Moonlight），并用 **MuonClip** 训练了 Kimi K2（1T）；据报道**智谱（Zhipu）**（GLM-5）也使用 Muon 训练。
+- **月之暗面（Moonshot）**让 Muon 变得可扩展（Moonlight），并用 **MuonClip** 训练了 Kimi K2（1T）；据报道**智谱（Zhipu）**（GLM-5）也使用 Muon 训练，**百度（Baidu）**的 ERNIE-5.5-Flash-Base 模型卡（2026-11）则写明采用 Muon 与 FP8 混合精度。
 - **Microsoft** 提出了原生支持分片的正交化更新方法 **Dion**；**Stanford/Marin** 发布了迄今最严谨的优化器基准测试。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **Muon** 是讨论最多的新优化器（正交化更新；墙钟时间收益显著，已被一些 2025 年的大模型采用）。**WSD** 日程和"**小批量预热 → 恒定 → 退火**"的配方已成主流。关于**超参数缩放定律（scaling law）**（最优学习率/批大小与计算量的关系，DeepSeek/Cerebras）的研究降低了调参成本。fp8 训练对优化器状态的精度提出了新问题。
 
 **2025年中 → 2026年11月更新：**
@@ -53,6 +53,11 @@ $$m_t=\beta_1 m_{t-1}+(1-\beta_1)g_t,\quad v_t=\beta_2 v_{t-1}+(1-\beta_2)g_t^2$
 - **现实检验：Fantastic Pretraining Optimizers（2025-09，ICLR 2026）。** 对 11 种优化器分别进行严格调优后做基准测试，相对调优充分的 AdamW，没有任何加速比超过 **1.4 倍**，且加速比**随模型规模增大而缩小**；矩阵预条件方法（Muon、SOAP）在小规模上胜出（[arXiv:2509.02046](https://arxiv.org/abs/2509.02046)）。
 - **超参数迁移决定收益能否保留（2025-12）。** 在 μP 和 $1/\text{width}$ 权重衰减下，Muon 从 190M 到 1.4B 都保持了相对 AdamW 约 1.4 倍的加速；缩放方式错了，收益就会消失（[arXiv:2512.05620](https://arxiv.org/abs/2512.05620)）。
 - **生产采用（2026）。** 据报道使用 Muon 训练的前沿开放模型包括 Kimi K2、GLM-5 和 DeepSeek-V4（依据 "Spectral Scaling Laws of Muon"，[arXiv:2606.04058](https://arxiv.org/abs/2606.04058)）；也有人提出针对 MLA + Muon MoE 的 μP 式学习率迁移（2026-08，单一来源，[arXiv:2608.20061](https://arxiv.org/abs/2608.20061)）。
+
+**2026年11月 → 12月更新：**
+- **又一个用 Muon 从头预训练的开放 MoE（2026-11）。** 百度的 ERNIE-5.5-Flash-Base（总参数 280B / 激活 14B，43 层）说明其使用 Muon 优化器、以 FP8 混合精度在 33.5T token 上从头预训练，并在每一层使用 QK-norm，在多个 sigmoid 路由器上采用无辅助损失均衡（HF 模型卡）。这让据报道开展过大规模 Muon 训练的中国实验室增加到第四家（此前为 Kimi K2、GLM-5、DeepSeek-V4）。
+- **用于长时程 RL 的 Muon（2026-10-14；摘要层面）。** "Long-Horizon RL Needs Muon"（[arXiv:2610.20256](https://arxiv.org/abs/2610.20256)）提出了一套面向仓库级问题修复的单 rollout 异步配方——Muon 优化器、按 token 平均的损失、截断重要性采样，以及长度与工具错误惩罚；单 rollout 免去了等待一整组 GRPO 样本的开销。
+- **真正起作用的是有效学习率（2026-10-29；摘要层面）。** 字节跳动 Seed（[arXiv:2610.40362](https://arxiv.org/abs/2610.40362)）发现，权重归一化相对于权重衰减在预训练中的收益，主要来自它所诱导的有效学习率轨迹——匹配这条轨迹后，两组损失曲线就会重合——并提出了 AIR，一种仿射逆平方根学习率调度。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

@@ -1,6 +1,6 @@
 # 数据配比与课程学习（Data Mixing and Curriculum）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [数据收集与整理](00_data_collection_and_curation.md) · [缩放定律](../00_foundations/04_scaling_laws.md) · [预训练目标](../02_pretraining/00_pretraining_objectives.md)
 > **关键论文：** Xie et al. 2023 DoReMi（[arXiv:2305.10429](https://arxiv.org/abs/2305.10429)）· Albalak et al. 2023 Online Data Mixing（[arXiv:2312.02406](https://arxiv.org/abs/2312.02406)）· Gao et al. 2020 The Pile（[arXiv:2101.00027](https://arxiv.org/abs/2101.00027)）· Blakeney et al. 2024 "Does your data spark joy?" 课程学习（[arXiv:2406.03476](https://arxiv.org/abs/2406.03476)）
 
@@ -34,7 +34,7 @@
 - **Anthropic** 把配比视为塑造能力的工具：Opus 4.7 的网络安全能力在训练中被有意降低，而 Opus 5 没有在网络安全任务上训练。
 - **Microsoft phi** 是数据整理的极端：其"配比"以合成的教科书级数据为主。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **中期训练/退火**已成为一个标准且独立的阶段。**多阶段课程**（通用 → 领域密集 → 长上下文 → 高质量）十分常见。关于**预测性配比定律**的研究（RegMix、数据配比定律）拟合函数形式，从配比权重预测下游损失，使得通过小实验就能得到接近最优的配比。数据墙推动更多**合成数据（synthetic data）**进入配比，带来了新的加权问题。
 
 **2025年中 → 2026年11月更新：**
@@ -44,6 +44,11 @@
 - **跨语言的基于去重信息的上采样（2025-06；arXiv:2506.20920）。** FineWeb2 的"rehydration（再水化）"把重复计数转化为 1,000 多种语言上的逐文档上采样权重——这是手工设定各语言权重之外的一种数据驱动替代方案。
 - **面向 1M 上下文的长度课程（2026-04）。** 据报道 DeepSeek-V4 在 4K→16K 上训练稠密注意力，在 64K 时开启稀疏注意力，最终达到默认 1M 的上下文；Kimi K3、MiniMax M3 和 Nemotron 3 同样提供 1M 窗口。长上下文数据如今是一个独立的后期配比，拥有自己的权重。
 - **RL 环境配比与数据量（2026）。** 智能体式（agentic）RL 取决于环境的规模化——合成的代码仓库任务（KAT-Coder-V2.5，arXiv:2607.05471）以及从现有代码中挖掘出的环境（CodeMidas，arXiv:2609.22068）。据报道，在数据受限的 RL 后训练中，总数据量比唯一性更重要（Tan et al.，ACL 2026；二手来源），这与预训练中关于重复的结论相呼应。
+
+**2026年11月 → 12月更新：**
+- **RL 中的回放顺序很重要（2026-11-26；摘要层面）。** Microsoft Research 的"Endogenous Forgetting in RL Post-Training"（arXiv:2611.35529）认为，同策略（on-policy）RL 之所以会遗忘，是因为不断演化的策略决定了它自己的数据分布：按时间顺序回放一次 RL 运行中的成功轨迹，比打乱顺序回放造成更多遗忘、更低的解覆盖率——这是 RL 内部的一种课程学习效应——并研究了以成功轨迹回放作为缓解手段。
+- **面向智能体的预算课程（2026-11-04；摘要层面）。** "What Does Multi-Turn RL Really Improve in LLM Agents?"（arXiv:2611.06483）用 Pass@(K,T) 在采样宽度 K 和轮次预算 T 上为智能体打分；在轮次预算较紧时，轨迹级智能体式 RL 的收益急剧缩小，且主要体现为错误恢复，由此提出 BudgetMix RL——在训练过程中改变交互预算。
+- **11 月发布模型中的后期阶段（2026-11）。** Reflection 的 Beam（501B-A23.4B，23.8T token；arXiv:2611.26358）通过两阶段中期训练达到 1M 上下文；ERNIE-5.5-Flash-Base 在 33.5T token 上以 128K 长度训练，把 1M 留给微调和推断；腾讯 Hy4 报告在中期训练中大量使用合成指令数据；NVIDIA 的 Dory1.0-4B 在 6T token 上预训练（前 4.5T 采用 NVFP4），随后把上下文扩展到 256K，再进行 SFT 和 RLVR（arXiv:2611.03998）。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
