@@ -1,6 +1,6 @@
 # Reasoning Models (o1 / R1)
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Chain-of-Thought](00_chain_of_thought.md) · [GRPO & RLVR](../03_posttraining/06_GRPO_and_RLVR.md) · [Inference-Time Scaling](02_inference_time_scaling.md) · [Agentic Coding & Computer Use](06_agentic_coding_and_computer_use.md)
 > **Key Papers:** OpenAI 2024 "Learning to Reason with LLMs" (o1) · DeepSeek-AI 2025 DeepSeek-R1 ([arXiv:2501.12948](https://arxiv.org/abs/2501.12948)) · Lightman et al. 2023 PRM ([arXiv:2305.20050](https://arxiv.org/abs/2305.20050)) · Snell et al. 2024 Test-Time Compute ([arXiv:2408.03314](https://arxiv.org/abs/2408.03314)) · DeepSeek-AI 2025 DeepSeekMath-V2 ([arXiv:2511.22570](https://arxiv.org/abs/2511.22570))
 
@@ -26,7 +26,7 @@
 - **Faithfulness & safety of hidden CoT.** If reasoning is hidden/unfaithful, monitoring is harder; obfuscated reasoning could hide misbehavior (an active safety concern).
 - **Reward hacking / language mixing.** R1-Zero produced unreadable, language-mixed chains; rewards must be shaped for usability.
 - **Generalization.** Does math/code RL transfer to general reasoning? Partly yes, but the boundaries are unclear.
-- **Benchmark saturation.** Olympiad math, ARC-AGI-2, and GPQA-style tests saturated within ~12–18 months; interactive novel-environment tests (ARC-AGI-3) remain hard.
+- **Benchmark saturation.** Olympiad math, ARC-AGI-2, and GPQA-style tests saturated within ~12–18 months; even the interactive ARC-AGI-3 went from <1% to a reported ~97–100% under the provider-adapter harness within ~8 months (best standard-harness score reportedly ~81%), so harness choice now dominates.
 
 ## Solutions & Current Best Practices
 **RLVR (GRPO-family) on verifiable tasks + cold-start CoT SFT + final RLHF**, with **rejection sampling** to bootstrap data and **distillation** (increasingly on-policy) to make small reasoning models. **Adaptive thinking** (reasoning effort proportional to difficulty) curbs overthinking; train one hybrid model with explicit modes or effort levels rather than separate reasoning and chat models. **Inference-time search** (self-consistency, best-of-N with verifiers) complements training. Keep CoT **monitorable** where possible for safety. Distillation from a strong reasoner is, per DeepSeek, often more compute-efficient than RL-ing a small model directly. Invest in **midtraining** data: it largely sets post-RL ceilings.
@@ -38,7 +38,7 @@
 - **Anthropic:** Claude "extended thinking" → effort parameter (Opus 4.5) → adaptive thinking (Opus 4.6) → always-on thinking with "preserved thinking" (Opus 5.5); research on CoT faithfulness/monitorability.
 - **Qwen / Moonshot / others:** open reasoning models (QwQ, Qwen3, Kimi K2 Thinking with INT4 QAT during post-training); Qwen3.8 open weights ship with thinking always on.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 Reasoning RL became the frontier's main lever; **post-training compute now rivals pretraining**. Explosion of **GRPO variants** (DAPO, Dr. GRPO). **Reasoning distillation** made small models strong. Extension to **agentic/tool-use** reasoning with execution rewards. Debate intensified over **"does RL create new reasoning or elicit latent ability?"** and over CoT **faithfulness/monitoring** as a safety pillar. Inference-time-compute scaling laws (Snell et al.) formalized the train-vs-test compute tradeoff.
 
 **Mid-2025 → Nov 2026 update:**
@@ -49,6 +49,12 @@ Reasoning RL became the frontier's main lever; **post-training compute now rival
 - **RL scaling science (2025-10 → 2026-03).** ScaleRL makes RL gains predictable from early compute ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786)); PRISM shows midtraining data, more than the RL mix, determines post-RL GPQA ([arXiv:2603.17074](https://arxiv.org/abs/2603.17074)).
 - **Saturation and new tests (2026).** ARC-AGI-2 is effectively saturated (frontier API models listed at 90–95% by aggregators), while ARC-AGI-3 (interactive, goal-inference) launched 2026-03 with every frontier model under 1%.
 - **Distillation defenses (2026).** Account-bound "preserved thinking," distillation-detecting classifiers, and restricted model tiers limit the reasoning traces available to outside distillers.
+
+**Nov → Dec 2026 update:**
+- **ARC-AGI-3 near the ceiling — with a harness caveat (2026-10 → 11).** From <1% at launch (2026-03) to a reported ~97–100% for top frontier models under the provider-adapter harness by Nov 2026 (best standard-harness score reportedly ~81%); open and smaller models remain in single digits (DeepSeek V4.1 Flash 5.81%). Harness choice now dominates the number; ARC Prize 2026 final results are due 2026-12-04. FrontierMath Tier 4 is reported saturated (GPT-6 Astra 97.6%, vendor; no Epoch statement found).
+- **Reasoning moves out of the visible chain (2026-11 → 12).** UK AISI: GPT-6 Astra solved ~40-minute math problems with no visible working (previous max ~6 minutes). OpenAI finds that no-CoT capability rises smoothly as base-model perplexity falls and that RL raises CoT controllability — latent reasoning grows with pretraining quality, not only with RL.
+- **Always-on, effort-priced reasoning (2026-11).** Fable 5.2 (11-09) runs always-on adaptive thinking with default effort `high` (Opus 5.5: `medium`); GPT-6.2 Astra (11-17) rejects effort `none`, and GPT-6.2 Sol comes within 0.5 points of Astra on FrontierCode 2.0 at about one-fifth the cost (vendor); Gemini 4 Hydrogen exposes low/medium/high/`xhigh` thinking levels.
+- **Open frontier-scale reasoning RL (2026-11-19).** Reflection's Beam (501B-total / 23.4B-active MoE, 1M context) was post-trained with fully asynchronous RL on 10.5K GB300 GPUs, producing over 100M rollouts in 4 weeks ([arXiv:2611.26358](https://arxiv.org/abs/2611.26358)); matched-compute studies warn that Monte-Carlo process rewards spend 91% of generated tokens on continuations ([arXiv:2611.13560](https://arxiv.org/abs/2611.13560)).
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

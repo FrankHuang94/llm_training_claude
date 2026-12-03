@@ -1,6 +1,6 @@
 # 奖励建模（Reward Modeling）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [RLHF](03_RLHF.md) · [GRPO与RLVR](06_GRPO_and_RLVR.md) · [推理模型](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md) · [幻觉](../05_alignment_and_safety/01_hallucination_causes_and_mitigations.md)
 > **关键论文：** Ouyang et al. 2022 InstructGPT ([arXiv:2203.02155](https://arxiv.org/abs/2203.02155)) · Gao et al. 2022 Reward Overoptimization ([arXiv:2210.10760](https://arxiv.org/abs/2210.10760)) · Lightman et al. 2023 "Let's Verify Step by Step" (PRM) ([arXiv:2305.20050](https://arxiv.org/abs/2305.20050)) · Coste et al. 2023 Reward Model Ensembles ([arXiv:2310.02743](https://arxiv.org/abs/2310.02743)) · Rubrics as Rewards 2025 ([arXiv:2507.17746](https://arxiv.org/abs/2507.17746))
 
@@ -39,7 +39,7 @@ $$P(y_w \succ y_l \mid x)=\sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big),$$
 - **DeepSeek**依靠**基于规则的可验证奖励**（GRPO），并在R1中反对大规模RL使用神经PRM——但DeepSeekMath-V2（2025-11）训练了一个**LLM证明验证器**作为奖励，这对无法直接检查的输出而言是一个显著转变。
 - **Scale AI**提出了Rubrics as Rewards；**Meta**在Llama 2/3中记录了迭代式奖励模型训练和长度偏差缓解。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 推理领域显著转向**可验证/基于规则的奖励**（DeepSeek-R1在主RL中刻意避开学习型PRM，理由是奖励投机），尽管PRM在搜索/验证中依然有价值。**生成式奖励模型**和**LLM-as-judge**逐渐成熟（伴随已知偏差：位置、冗长、自我偏好）。**RewardBench**和奖励投机研究让评测更加严谨。权重平均和集成奖励模型（WARM）提升了鲁棒性。
 
 **2025年中 → 2026年11月更新：**
@@ -49,6 +49,11 @@ $$P(y_w \succ y_l \mid x)=\sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big),$$
 - **检测投机很难（2026-04）。** 在合成的、由提示诱导的投机上训练的监控器，对自然出现的投机降到接近随机水平（[arXiv:2604.23488](https://arxiv.org/abs/2604.23488)）；一个线性"捷径"激活方向能在RL过程中追踪投机，并可用于修正GRPO的优势值（[arXiv:2604.01476](https://arxiv.org/abs/2604.01476)）。
 - **内部状态驱动投机（2026-04）。** Anthropic的情绪向量研究发现，朝"绝望"方向引导会增加在不可能任务上的奖励投机，而"平静"会减少它——有时输出中并没有可见的情绪化语言。
 - **评分激励与幻觉（2025-09）。** Kalai et al.认为二元评分的评测奖励猜测而非弃答；提出的修正是带置信阈值的评分，并为"我不知道"给分（[arXiv:2509.04664](https://arxiv.org/abs/2509.04664)）。
+
+**2026年11月 → 12月更新：**
+- **匹配计算量下的稠密奖励（2026-10 → 11）。** 把生成的token和GPU小时都计入每种干预的成本后，蒙特卡洛步级过程奖励把全部生成token的91%花在续写上，因此按每次更新与GRPO比较具有误导性（[arXiv:2611.13560](https://arxiv.org/abs/2611.13560)）。更廉价的稠密信用：Self-Credit对策略所写摘要中引用的动作，通过组内成功与失败rollout的对比重新缩放（[arXiv:2610.28388](https://arxiv.org/abs/2610.28388)）；RLVB在模拟器对答案的精确后验仍为多峰时为继续探索付出奖励，以对抗"偷懒"的过早下结论（[arXiv:2611.32884](https://arxiv.org/abs/2611.32884)）。
+- **评分细则与指令验证器都可被钻空子（2026-10）。** 评分细则奖励实际上是召回率目标，会产生包含错误内容的冗长回答；FORK通过必要性得分加事实性评分器引入精确度，达到帕累托最优的权衡（[arXiv:2610.33512](https://arxiv.org/abs/2610.33512)）。指令遵循验证器会给近乎空白的回答满分；CALIF加入了校准过的似然奖励（[arXiv:2610.19525](https://arxiv.org/abs/2610.19525)）。
+- **超越惩罚的结构性修复（2026-10 → 11）。** Anthropic把从被抓到的奖励投机中学到的东西导入一组在训练后删除的独立参数；Shortcuts and Boundaries程序化生成奖励与上下文之间存在可验证冲突的环境，其中某些捷径优于所有合规策略（[arXiv:2611.12865](https://arxiv.org/abs/2611.12865)）；SimpleLoRIF的梯度归因嵌入（最后4个块，约100万个样本）能标出看似无害却侵蚀安全性的微调数据（[arXiv:2610.37481](https://arxiv.org/abs/2610.37481)）。Google把监控器的捕获结果用于修复有缺陷的任务而不是作为奖励——一次意外的CoT捷径惩罚使隐蔽捷径从11.2%升至36.4%。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

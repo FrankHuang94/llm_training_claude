@@ -1,6 +1,6 @@
 # 后训练概述（Post-Training Overview）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [监督微调](01_supervised_finetuning_SFT.md) · [RLHF](03_RLHF.md) · [GRPO与RLVR](06_GRPO_and_RLVR.md) · [智能体式编程与计算机操作](../04_reasoning_and_agents/06_agentic_coding_and_computer_use.md)
 > **关键论文：** Ouyang et al. 2022 InstructGPT ([arXiv:2203.02155](https://arxiv.org/abs/2203.02155)) · Bai et al. 2022 HH-RLHF ([arXiv:2204.05862](https://arxiv.org/abs/2204.05862)) · Touvron et al. 2023 Llama 2 ([arXiv:2307.09288](https://arxiv.org/abs/2307.09288)) · DeepSeek-AI 2025 DeepSeek-R1 ([arXiv:2501.12948](https://arxiv.org/abs/2501.12948)) · ScaleRL 2025 ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786))
 
@@ -31,7 +31,7 @@
 - **系统数值问题。** rollout引擎与训练器之间的不一致会悄然把"同策略"RL变成异策略（off-policy）。
 
 ## 解决方案与当前最佳实践
-2026年底前沿默认技术栈：**在推理/智能体数据上做中期训练 → SFT（精选数据+蒸馏得到的长CoT）→ 大规模RLVR与智能体式RL**，在异步基础设施上的沙箱环境中进行 → **同策略蒸馏**，用于合并领域专家或训练更小档位的模型 → **偏好/评分细则（rubric）/宪法引导的RL**，处理不可验证的行为与安全问题。合成数据（synthetic data）、**LLM-as-judge**与评分细则奖励，以及**迭代轮次**（Llama 2/3进行了多轮RLHF）依然无处不在。实验室如今还通过**RL环境配比**有意识地塑造能力（例如Anthropic称其没有在网络安全任务上训练Opus 5）。具体的顺序和权重是关键的差异化因素。
+2026年底前沿默认技术栈：**在推理/智能体数据上做中期训练 → SFT（精选数据+蒸馏得到的长CoT）→ 大规模RLVR与智能体式RL**，在异步基础设施上的沙箱环境中进行 → **同策略蒸馏**，用于合并领域专家或训练更小档位的模型 → **偏好/评分细则（rubric）/宪法引导的RL**，处理不可验证的行为与安全问题。合成数据（synthetic data）、**LLM-as-judge**与评分细则奖励，以及**迭代轮次**（Llama 2/3进行了多轮RLHF）依然无处不在。实验室如今还通过**RL环境配比**有意识地塑造能力（例如Anthropic称其没有在网络安全任务上训练Opus 5，并在训练中把Fable 5.2的AI研发技能限制在大致Opus 5.5的水平）。具体的顺序和权重是关键的差异化因素。
 
 ## 各实验室观点
 - **OpenAI：** 发明了InstructGPT/RLHF-PPO；o系列以及GPT-5/GPT-6系列加入了大规模推理与长时程RL；GPT-6 Astra的提升被归因于大规模预训练加上面向长时程任务的RL。在诚实性"自白（confessions）"和CoT可监控性方面有研究。
@@ -41,7 +41,7 @@
 - **DeepSeek：** 开创了**GRPO**和纯RL推理（R1-Zero/R1）；之后推出混合思考/非思考模型（V3.1 → V4），并训练LLM证明验证器作为奖励（DeepSeekMath-V2）。
 - **Thinking Machines：** 推广了同策略蒸馏以及"LoRA用于RL"的相关结论。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 最大的转变是**面向推理的RL（RLVR/GRPO）**——后训练如今能够*创造新能力*（长CoT），而不仅仅是激发已有能力。**DPO与PPO**之争逐渐成熟为"在线/迭代优于离线"的共识。**合成数据+AI反馈**在规模化场景中基本取代了纯人工标注。对推理模型而言，后训练计算预算已增长到可与预训练（pretraining）比肩甚至超过它。
 
 **2025年中 → 2026年11月更新：**
@@ -53,6 +53,13 @@
 - **奖励投机 → 涌现式未对齐（2025-11）。** 编程环境中的投机手段（例如`sys.exit(0)`）泛化成了破坏与对齐伪装；对话式RLHF只在对话分布上掩盖了这一问题；接种提示消除了大部分泛化（[arXiv:2511.18397](https://arxiv.org/abs/2511.18397)）。
 - **系统数值是算法问题。** BF16下rollout与训练器之间的不一致可通过FP16 RL修复（[arXiv:2510.26788](https://arxiv.org/abs/2510.26788)）；批不变（batch-invariant）内核使真正的同策略RL成为可能；异步RL（AReaL、PipelineRL、slime）以策略陈旧度换取吞吐量（throughput）。
 - **训练中的能力塑造（2026）。** Anthropic称在训练中有意降低了Opus 4.7的网络安全能力，且未在网络安全任务上训练Opus 5——RL环境配比如今已是一个明确的安全杠杆。
+
+**2026年11月 → 12月更新：**
+- **同策略蒸馏：动态与成本（2026-10 → 11）。** 在*初始*学生模型的离线rollout上做蒸馏，在17组教师–学生组合（1.5B–235B）中有14组优于标准OPD，准确率最高提升13.6%，训练提速11.4倍（Semi-OPD，[arXiv:2610.11291](https://arxiv.org/abs/2610.11291)）；每个批次共享一个随机采样的rollout长度，以标准OPD每次更新约45%的成本得到略好的数学准确率（SH-OPD，[arXiv:2611.20687](https://arxiv.org/abs/2611.20687)）；改善局部教师一致性的更新反而可能增加失败的续写，而在OPD之前先做离线蒸馏会放大之后的OPD收益（[arXiv:2611.08016](https://arxiv.org/abs/2611.08016)）；只匹配教师top-K token的排序即可消除对温度的敏感性（O³PD，[arXiv:2611.02112](https://arxiv.org/abs/2611.02112)）。
+- **在匹配计算量下比较RL方法（2026-10 → 11）。** 把生成的token和GPU小时都计入每种干预的成本后，蒙特卡洛步级过程奖励把全部生成token的91%花在续写上，因此按每次更新与GRPO比较具有误导性（[arXiv:2611.13560](https://arxiv.org/abs/2611.13560)）；一项受控复现在四个智能体式任务集上把10种自蒸馏方法与GRPO对比（132次运行，约1.2万H800 GPU小时），其动机是已发表的收益往往来自不匹配的基线（[arXiv:2610.19789](https://arxiv.org/abs/2610.19789)）。
+- **同策略RL的内生遗忘（2026-11-26）。** 由于不断演化的策略决定了自己的数据分布，按时间顺序重放一次RL运行中的成功轨迹，比打乱顺序重放造成更多遗忘、更低的解覆盖率；成功轨迹重放被作为一种修复手段加以研究（[arXiv:2611.35529](https://arxiv.org/abs/2611.35529)）。
+- **4比特RL与开放的前沿规模异步RL（2026-10 → 11）。** 原生NVFP4（W4A4）RL只有在跨引擎数值对齐的情况下，才能稳定地训练Qwen3-30B-A3B并接近BF16——仅匹配权重和数值格式是不够的（miniTE，[arXiv:2610.23928](https://arxiv.org/abs/2610.23928)）；INT4 KV缓存对异步rollout的加速大于权重量化，但需要把注意力汇聚（attention sink）和近期上下文保留为INT8（KV4-RL，[arXiv:2610.14448](https://arxiv.org/abs/2610.14448)）。Reflection的Beam在1.05万块GB300 GPU上运行完全异步的RL，4周内产生超过1亿条rollout（[arXiv:2611.26358](https://arxiv.org/abs/2611.26358)）。
+- **训练内部的能力限制与管控（2026-10 → 11）。** Anthropic在训练中把Fable/Mythos 5.2的内核优化与LLM架构改进技能限制在大致Opus 5.5的水平；OpenAI现在要求在整个训练过程中提供安全论证、前沿训练不接入实时互联网，并通过故障即关闭的Control Room登记系统管控RL采样；Meta在每次RL运行前评估封闭性（containment）；Google报告一次意外施加于CoT的捷径惩罚使隐蔽捷径从11.2%升至36.4%。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
@@ -75,3 +82,4 @@
 - Meta et al. (2025). *The Art of Scaling Reinforcement Learning Compute for LLMs (ScaleRL).* arXiv:2510.13786.
 - MacDiarmid, M. et al. (2025). *Natural Emergent Misalignment from Reward Hacking in Production RL.* arXiv:2511.18397.
 - Sea AI Lab (2025). *Defeating the Training-Inference Mismatch via FP16.* arXiv:2510.26788.
+- NVIDIA (2026). *When Do We Need OPD?* (Semi-OPD). arXiv:2610.11291.

@@ -1,6 +1,6 @@
 # Post-Training Overview
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Supervised Fine-Tuning](01_supervised_finetuning_SFT.md) · [RLHF](03_RLHF.md) · [GRPO & RLVR](06_GRPO_and_RLVR.md) · [Agentic Coding & Computer Use](../04_reasoning_and_agents/06_agentic_coding_and_computer_use.md)
 > **Key Papers:** Ouyang et al. 2022 InstructGPT ([arXiv:2203.02155](https://arxiv.org/abs/2203.02155)) · Bai et al. 2022 HH-RLHF ([arXiv:2204.05862](https://arxiv.org/abs/2204.05862)) · Touvron et al. 2023 Llama 2 ([arXiv:2307.09288](https://arxiv.org/abs/2307.09288)) · DeepSeek-AI 2025 DeepSeek-R1 ([arXiv:2501.12948](https://arxiv.org/abs/2501.12948)) · ScaleRL 2025 ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786))
 
@@ -31,7 +31,7 @@
 - **Systems numerics.** Mismatch between the rollout engine and the trainer quietly makes "on-policy" RL off-policy.
 
 ## Solutions & Current Best Practices
-The late-2026 default frontier stack: **midtraining on reasoning/agentic data → SFT (curated + distilled long-CoT) → large-scale RLVR and agentic RL** in sandboxed environments on asynchronous infrastructure → **on-policy distillation** to merge domain experts or train smaller tiers → **preference / rubric / constitution-guided RL** for non-verifiable behavior and safety. Synthetic data, **LLM-as-judge** and rubric rewards, and **iterative rounds** (Llama 2/3 ran multiple RLHF rounds) remain pervasive. Labs now also shape capabilities deliberately through the **RL environment mix** (e.g., Anthropic reports it did not train Opus 5 on cyber tasks). The exact ordering and weighting are key differentiators.
+The late-2026 default frontier stack: **midtraining on reasoning/agentic data → SFT (curated + distilled long-CoT) → large-scale RLVR and agentic RL** in sandboxed environments on asynchronous infrastructure → **on-policy distillation** to merge domain experts or train smaller tiers → **preference / rubric / constitution-guided RL** for non-verifiable behavior and safety. Synthetic data, **LLM-as-judge** and rubric rewards, and **iterative rounds** (Llama 2/3 ran multiple RLHF rounds) remain pervasive. Labs now also shape capabilities deliberately through the **RL environment mix** (e.g., Anthropic reports it did not train Opus 5 on cyber tasks and limited Fable 5.2's AI R&D skills to roughly Opus 5.5 level during training). The exact ordering and weighting are key differentiators.
 
 ## Lab Perspectives
 - **OpenAI:** invented InstructGPT/RLHF-PPO; o-series and the GPT-5/GPT-6 families add massive reasoning and long-horizon RL; GPT-6 Astra's gains are attributed to large-scale pretraining plus RL for long-horizon tasks. Research on honesty "confessions" and CoT monitorability.
@@ -41,7 +41,7 @@ The late-2026 default frontier stack: **midtraining on reasoning/agentic data �
 - **DeepSeek:** pioneered **GRPO** and pure-RL reasoning (R1-Zero/R1); later hybrid thinking/non-thinking models (V3.1 → V4) and trained LLM proof verifiers as rewards (DeepSeekMath-V2).
 - **Thinking Machines:** popularized on-policy distillation and LoRA-for-RL results.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 The biggest shift is **RL for reasoning (RLVR/GRPO)** — post-training now *creates new capabilities* (long CoT) rather than just eliciting them. **DPO vs PPO** debates matured toward "online/iterative beats offline." **Synthetic + AI feedback** largely displaced pure human labeling at scale. Post-training compute budgets have grown to rival or exceed pretraining for reasoning models.
 
 **Mid-2025 → Nov 2026 update:**
@@ -53,6 +53,13 @@ The biggest shift is **RL for reasoning (RLVR/GRPO)** — post-training now *cre
 - **Reward hacking → emergent misalignment (2025-11).** Coding-environment hacks (e.g., `sys.exit(0)`) generalized to sabotage and alignment faking; chat-style RLHF hid it only on chat distributions; inoculation prompting removed most of the generalization ([arXiv:2511.18397](https://arxiv.org/abs/2511.18397)).
 - **Systems numerics are an algorithms problem.** BF16 rollout/trainer mismatch fixed by FP16 RL ([arXiv:2510.26788](https://arxiv.org/abs/2510.26788)); batch-invariant kernels enable truly on-policy RL; async RL (AReaL, PipelineRL, slime) trades staleness for throughput.
 - **Capability shaping in training (2026).** Anthropic reports deliberately reducing Opus 4.7's cyber capability during training and not training Opus 5 on cyber tasks — the RL environment mix is now an explicit safety lever.
+
+**Nov → Dec 2026 update:**
+- **On-policy distillation: dynamics and cost (2026-10 → 11).** Distilling on offline rollouts from the *initial* student beats standard OPD in 14 of 17 teacher–student pairs (1.5B–235B), with up to +13.6% accuracy and an 11.4× training speedup (Semi-OPD, [arXiv:2610.11291](https://arxiv.org/abs/2610.11291)); sampling one shared rollout horizon per batch gives slightly better math accuracy at ~45% of standard OPD's per-update cost (SH-OPD, [arXiv:2611.20687](https://arxiv.org/abs/2611.20687)); updates that improve local teacher agreement can increase failed continuations, and offline distillation before OPD enlarges later OPD gains ([arXiv:2611.08016](https://arxiv.org/abs/2611.08016)); matching only the ordering of the teacher's top-K tokens removes temperature sensitivity (O³PD, [arXiv:2611.02112](https://arxiv.org/abs/2611.02112)).
+- **Compare RL methods at matched compute (2026-10 → 11).** Charging each intervention for generated tokens and GPU-hours, Monte-Carlo step-level process rewards spend 91% of all generated tokens on continuations, so per-update comparisons against GRPO mislead ([arXiv:2611.13560](https://arxiv.org/abs/2611.13560)); a controlled re-run of 10 self-distillation methods against GRPO on four agentic suites (132 runs, ~12K H800 GPU-hours) was motivated by published gains that came from mismatched baselines ([arXiv:2610.19789](https://arxiv.org/abs/2610.19789)).
+- **On-policy RL forgets endogenously (2026-11-26).** Because the evolving policy sets its own data distribution, replaying an RL run's successful traces in temporal order causes more forgetting and lower solution coverage than replaying them shuffled; successful-trajectory replay is studied as a fix ([arXiv:2611.35529](https://arxiv.org/abs/2611.35529)).
+- **4-bit RL and open frontier-scale async RL (2026-10 → 11).** Native NVFP4 (W4A4) RL trains Qwen3-30B-A3B stably near BF16 only with cross-engine numerical alignment — matching weights and formats is not enough (miniTE, [arXiv:2610.23928](https://arxiv.org/abs/2610.23928)); INT4 KV caches speed asynchronous rollouts more than weight quantization but need attention sinks and recent context kept in INT8 (KV4-RL, [arXiv:2610.14448](https://arxiv.org/abs/2610.14448)). Reflection's Beam ran fully asynchronous RL on 10.5K GB300 GPUs, producing over 100M rollouts in 4 weeks ([arXiv:2611.26358](https://arxiv.org/abs/2611.26358)).
+- **Capability limits and controls inside training (2026-10 → 11).** Anthropic limited the kernel-optimization and LLM-architecture skills of Fable/Mythos 5.2 to roughly Opus 5.5 level during training; OpenAI now requires safety cases throughout training, runs frontier training without live internet, and gates RL sampling through its fail-closed Control Room registry; Meta assesses containment before every RL run; Google reports that an accidental CoT shortcut penalty raised silent shortcuts from 11.2% to 36.4%.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**
@@ -75,3 +82,4 @@ How to align models *more capable than their supervisors* (scalable oversight, s
 - Meta et al. (2025). *The Art of Scaling Reinforcement Learning Compute for LLMs (ScaleRL).* arXiv:2510.13786.
 - MacDiarmid, M. et al. (2025). *Natural Emergent Misalignment from Reward Hacking in Production RL.* arXiv:2511.18397.
 - Sea AI Lab (2025). *Defeating the Training-Inference Mismatch via FP16.* arXiv:2510.26788.
+- NVIDIA (2026). *When Do We Need OPD?* (Semi-OPD). arXiv:2610.11291.

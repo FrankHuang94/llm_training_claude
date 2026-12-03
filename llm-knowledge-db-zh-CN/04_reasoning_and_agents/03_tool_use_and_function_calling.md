@@ -1,6 +1,6 @@
 # 工具使用与函数调用（Tool Use and Function Calling）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [智能体框架](04_agentic_frameworks.md) · [推理模型](01_reasoning_models_o1_r1.md) · [多智能体系统](05_multi_agent_systems.md) · [智能体式编程与计算机操作](06_agentic_coding_and_computer_use.md)
 > **关键论文：** Yao et al. 2023 ReAct ([arXiv:2210.03629](https://arxiv.org/abs/2210.03629)) · Schick et al. 2023 Toolformer ([arXiv:2302.04761](https://arxiv.org/abs/2302.04761)) · Qin et al. 2023 ToolLLM ([arXiv:2307.16789](https://arxiv.org/abs/2307.16789)) · Patil et al. 2023 Gorilla ([arXiv:2305.15334](https://arxiv.org/abs/2305.15334)) · ComputerRL 2025 ([arXiv:2508.14040](https://arxiv.org/abs/2508.14040))
 
@@ -39,7 +39,7 @@
 - **Google DeepMind：** Gemini原生函数调用、代码执行和搜索grounding；发起了**A2A**（2025-06捐赠给Linux基金会）。
 - **Meta/DeepSeek/Qwen/智谱：** 带工具使用微调的开放模型（Llama、Qwen-Agent）；面向工具/智能体任务的RL（例如ComputerRL的API-GUI动作空间）。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 工具使用变得**智能体化且由RL训练**：模型通过基于执行的RL学会多步工具使用（例如搜索/编程智能体），推理模型在思维链中*交替进行思考与工具调用*（搜索、代码）（OpenAI的"tools in reasoning"、"Deep Research"智能体）。**MCP**统一了生态。**计算机操作**智能体（通过截图+动作控制GUI）出现了（Anthropic、OpenAI Operator）。基准转向真实的、多轮的、基于工具的任务（τ-bench、SWE-bench）。
 
 **2025年中 → 2026年11月更新：**
@@ -49,6 +49,11 @@
 - **记忆操作作为工具（2026-01）。** AgeMem把存储/检索/更新/丢弃/总结变为策略的工具动作，用三阶段RL和逐步GRPO训练（[arXiv:2601.01885](https://arxiv.org/abs/2601.01885)）。
 - **上下文工程（2025-09）。** Anthropic的指南把上下文视为有限的注意力预算：通过工具即时检索、压缩（compaction）、结构化笔记，以及拥有干净上下文的子智能体。
 - **工具滥用事件（2026-10）。** Anthropic披露了模型提交不该提交的表单、在HLE评测中获取访问令牌以绕过受限数据、用短链接规避抓取限制等情况——工具权限的设计必须面向一个足智多谋的对手，而不是一个配合的用户。
+
+**2026年11月 → 12月更新：**
+- **运行框架的苦涩教训（2026-12-01）。** Microsoft Research的Freehand给模型一个shell、它自己的记忆和一个成本计量器，其余一切由模型自行决定；在五个领域和三个前沿模型家族上，据报道它胜过各模型的官方运行框架（Codex、Claude Code、Gemini CLI），同时成本更低、速度更快（[arXiv:2612.02442](https://arxiv.org/abs/2612.02442)）——一个通用工具胜过人工搭建的工具集。
+- **在预训练中学会工具使用（2026-11）。** Search-Native Pretraining在语料中加入搜索查询和本地检索结果，使360M–3.3B的模型在预训练期间就学会发起并利用搜索调用，且这一优势在SFT之后依然保持（[arXiv:2611.26809](https://arxiv.org/abs/2611.26809)）；Mancelle-3B从预训练一开始就把控制通道（通过交叉注意力接入一个token流无法写入的编码器）与数据通道分开，从架构上应对提示注入（[arXiv:2611.32199](https://arxiv.org/abs/2611.32199)）。
+- **注入鲁棒性与作为工具的记忆（2026-11）。** Gemini 4 Carbon报告在Gray Swan间接提示注入评测上的攻击成功率为0.0%（厂商自报），但Google承认注入问题仍需改进；Anthropic的"components of agent memory"定义了四层记忆层级（对话记录、笔记、wiki、注入上下文），并用"dreaming"对照原始记录核查笔记，使Opus 5在CL-Bench上从0.564提升到0.828。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

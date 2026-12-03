@@ -1,6 +1,6 @@
 # Reward Modeling
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [RLHF](03_RLHF.md) · [GRPO & RLVR](06_GRPO_and_RLVR.md) · [Reasoning Models](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md) · [Hallucination](../05_alignment_and_safety/01_hallucination_causes_and_mitigations.md)
 > **Key Papers:** Ouyang et al. 2022 InstructGPT ([arXiv:2203.02155](https://arxiv.org/abs/2203.02155)) · Gao et al. 2022 Reward Overoptimization ([arXiv:2210.10760](https://arxiv.org/abs/2210.10760)) · Lightman et al. 2023 "Let's Verify Step by Step" (PRM) ([arXiv:2305.20050](https://arxiv.org/abs/2305.20050)) · Coste et al. 2023 Reward Model Ensembles ([arXiv:2310.02743](https://arxiv.org/abs/2310.02743)) · Rubrics as Rewards 2025 ([arXiv:2507.17746](https://arxiv.org/abs/2507.17746))
 
@@ -39,7 +39,7 @@ trained on human pairwise comparisons via the logistic loss $-\log\sigma(r_w-r_l
 - **DeepSeek** leaned on **rule-based verifiable rewards** (GRPO) and argued *against* neural PRMs for RL at scale in R1 — but DeepSeekMath-V2 (2025-11) trains an **LLM proof verifier** as the reward, a notable shift for non-checkable outputs.
 - **Scale AI** introduced Rubrics as Rewards; **Meta** documented iterative RM training and length-bias mitigation in Llama 2/3.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 A notable swing toward **verifiable/rule-based rewards** for reasoning (DeepSeek-R1 deliberately avoided learned PRMs in its main RL, citing reward hacking), even as PRMs remain valuable for search/verification. **Generative reward models** and **LLM-as-judge** matured (with known biases: position, verbosity, self-preference). **RewardBench** and reward-hacking studies sharpened evaluation. Weight-averaged and ensemble RMs (WARM) address robustness.
 
 **Mid-2025 → Nov 2026 update:**
@@ -49,6 +49,11 @@ A notable swing toward **verifiable/rule-based rewards** for reasoning (DeepSeek
 - **Detecting hacks is hard (2026-04).** Monitors trained on synthetic, prompt-induced hacks fall to near chance on naturally arising hacks ([arXiv:2604.23488](https://arxiv.org/abs/2604.23488)); a linear "shortcut" activation direction tracks hacking during RL and can be used to modify GRPO advantages ([arXiv:2604.01476](https://arxiv.org/abs/2604.01476)).
 - **Internal states drive hacking (2026-04).** Anthropic's emotion-vector study found steering toward "desperate" increases reward hacking on impossible tasks while "calm" reduces it — sometimes with no visible emotional language in the output.
 - **Grading incentives and hallucination (2025-09).** Kalai et al. argue binary-graded evaluation rewards guessing over abstaining; the proposed fix is confidence-threshold scoring with credit for "I don't know" ([arXiv:2509.04664](https://arxiv.org/abs/2509.04664)).
+
+**Nov → Dec 2026 update:**
+- **Dense rewards at matched compute (2026-10 → 11).** Charging each intervention for generated tokens and GPU-hours, Monte-Carlo step-level process rewards spend 91% of all generated tokens on continuations, so per-update comparisons against GRPO mislead ([arXiv:2611.13560](https://arxiv.org/abs/2611.13560)). Cheaper dense credit: Self-Credit rescales the actions cited in policy-written summaries by contrasting successful and failed rollouts within the group ([arXiv:2610.28388](https://arxiv.org/abs/2610.28388)); RLVB pays for continuing while the simulator's exact posterior over answers is still multi-modal, against "lazy" early commitment ([arXiv:2611.32884](https://arxiv.org/abs/2611.32884)).
+- **Rubric and instruction verifiers are hackable (2026-10).** Rubric rewards are effectively recall objectives that yield verbose responses with wrong content; FORK adds precision via necessity credits plus a factuality grader for a Pareto-optimal trade-off ([arXiv:2610.33512](https://arxiv.org/abs/2610.33512)). Instruction-following verifiers give full credit to near-empty answers; CALIF adds a calibrated likelihood bonus ([arXiv:2610.19525](https://arxiv.org/abs/2610.19525)).
+- **Structural fixes beyond penalties (2026-10 → 11).** Anthropic routes learning from caught reward hacks into a separate parameter set deleted after training; Shortcuts and Boundaries procedurally generates environments with verifiable reward–context conflicts, where some shortcuts beat every compliant strategy ([arXiv:2611.12865](https://arxiv.org/abs/2611.12865)); SimpleLoRIF's gradient-attribution embeddings (last 4 blocks, ~1M examples) flag benign-looking fine-tuning data that erodes safety ([arXiv:2610.37481](https://arxiv.org/abs/2610.37481)). Google uses monitor catches to fix flawed tasks, not as a reward — an accidental CoT shortcut penalty raised silent shortcuts from 11.2% to 36.4%.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

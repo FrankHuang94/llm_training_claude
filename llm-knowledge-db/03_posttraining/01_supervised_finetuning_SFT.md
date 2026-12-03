@@ -1,6 +1,6 @@
 # Supervised Fine-Tuning (SFT)
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Post-Training Overview](00_posttraining_overview.md) · [Instruction Tuning](02_instruction_tuning.md) · [Synthetic Data Generation](../01_data/04_synthetic_data_generation.md) · [LoRA & Variants](../06_efficiency/01_LoRA_and_variants.md)
 > **Key Papers:** Ouyang et al. 2022 InstructGPT ([arXiv:2203.02155](https://arxiv.org/abs/2203.02155)) · Zhou et al. 2023 LIMA ("Less Is More for Alignment") ([arXiv:2305.11206](https://arxiv.org/abs/2305.11206)) · Taori et al. 2023 Alpaca · Chung et al. 2022 Scaling Instruction-Finetuning (FLAN) ([arXiv:2210.11416](https://arxiv.org/abs/2210.11416)) · Midtraining Bridges Pretraining and Posttraining 2025 ([arXiv:2510.14865](https://arxiv.org/abs/2510.14865))
 
@@ -43,7 +43,7 @@ The template must be **identical at train and inference**; mismatches cause seve
 - **Anthropic:** SFT as the supervised stage feeding Constitutional AI / RLAIF; the 2026 constitution is used to generate Claude-written synthetic training data.
 - **Thinking Machines:** LoRA-vs-full-FT and on-policy-distillation studies reframed what SFT should and shouldn't do.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 The field moved toward **synthetic, verified, reasoning-dense SFT** data and **long-CoT SFT** (distilling reasoning traces from R1/o1-style teachers as a cold-start before RL — DeepSeek-R1 used a small high-quality long-CoT SFT to bootstrap RL). "**SFT then RL**" remains standard, with debate over how much SFT is needed if strong RL follows (R1-Zero skipped SFT entirely). Quality-over-quantity (LIMA) is now conventional wisdom.
 
 **Mid-2025 → Nov 2026 update:**
@@ -53,6 +53,11 @@ The field moved toward **synthetic, verified, reasoning-dense SFT** data and **l
 - **SFT interleaved inside RL.** ComputerRL's "Entropulse" alternates RL and SFT phases to recover entropy in long agentic RL runs ([arXiv:2508.14040](https://arxiv.org/abs/2508.14040)); Nebius's SWE agents use rejection fine-tuning on real-repo trajectories before multi-turn DAPO ([arXiv:2508.03501](https://arxiv.org/abs/2508.03501)).
 - **Hybrid-mode SFT.** One set of weights now serves thinking and non-thinking modes (DeepSeek-V3.1, 2025-08; V4 Thinking/Non-Thinking, 2026-04), shifting template design toward explicit mode tokens.
 - **Distillation defenses (2026).** Anthropic's Opus 5.5 "preserved thinking" blocks API users from editing prior context to extract reasoning, and Fable 5's classifiers route distillation-like requests away — reducing the supply of frontier long-CoT traces for SFT.
+
+**Nov → Dec 2026 update:**
+- **When does distillation need to be on-policy? (2026-10 → 11).** Distilling on offline rollouts from the initial student beat standard OPD in 14 of 17 teacher–student pairs (1.5B–235B; up to +13.6% accuracy, 11.4× faster; Semi-OPD, [arXiv:2610.11291](https://arxiv.org/abs/2610.11291)), and offline distillation before OPD may not raise accuracy at first but enlarges later OPD gains ([arXiv:2611.08016](https://arxiv.org/abs/2611.08016)) — SFT-style distillation and OPD act as complements.
+- **Self- and multi-teacher distillation (2026-10 → 11).** Google's On-Policy Self-Training is data-free: starting only from topic descriptions, the model generates its own queries and privileged reasoning traces, improves across domains and keeps capability elsewhere ([arXiv:2610.32770](https://arxiv.org/abs/2610.32770)); StepFun's P²-MOPD jointly optimizes student/expert mixing coefficients and student weights, exceeding MOPD's final average recovery in half the steps at 1.7B and 4B ([arXiv:2611.03953](https://arxiv.org/abs/2611.03953)); Meituan's open LongCat-2.5 used multi-teacher distillation (agent, reasoning and interaction teachers) with full-vocabulary KL.
+- **Distillation defenses tighten (2026-11).** Fable 5.2's anti-distillation measures cut the data distillers can harvest by 90–99% and preserved thinking now covers all API accounts; fewer than 1% of attempts to extract GPT-6.2's private reasoning succeeded, and OpenAI published "Combatting adversarial distillation" (11-20) — while Meta openly trains specialized product models using Muse Wonder.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

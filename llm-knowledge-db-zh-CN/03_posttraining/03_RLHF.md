@@ -1,6 +1,6 @@
 # 基于人类反馈的强化学习（RLHF, Reinforcement Learning from Human Feedback）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [奖励建模](04_reward_modeling.md) · [DPO与偏好优化](05_DPO_and_preference_optimization.md) · [GRPO与RLVR](06_GRPO_and_RLVR.md) · [信息论基础](../00_foundations/06_information_theory_basics.md)
 > **关键论文：** Christiano et al. 2017 Deep RL from Human Preferences ([arXiv:1706.03741](https://arxiv.org/abs/1706.03741)) · Ouyang et al. 2022 InstructGPT ([arXiv:2203.02155](https://arxiv.org/abs/2203.02155)) · Schulman et al. 2017 PPO ([arXiv:1707.06347](https://arxiv.org/abs/1707.06347)) · Gao et al. 2022 Reward Overoptimization ([arXiv:2210.10760](https://arxiv.org/abs/2210.10760)) · MacDiarmid et al. 2025 Emergent Misalignment from Reward Hacking ([arXiv:2511.18397](https://arxiv.org/abs/2511.18397))
 
@@ -44,7 +44,7 @@ $$\mathcal{L}^{PPO}=\mathbb{E}_t\Big[\min\big(\rho_t \hat A_t,\ \text{clip}(\rho
 - **DeepSeek / Qwen / MiniMax：** 转向无评论家的分组方法（GRPO、GSPO、CISPO），以提高效率并服务于推理。
 - **Thinking Machines：** 批不变推断内核以及"LoRA用于RL"的结论。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **DPO和GRPO**以成本/稳定性为由挑战了PPO的主导地位，但越来越多的证据表明，若实现得当，**在线、同策略（on-policy）**方法（PPO/GRPO、在线DPO）优于纯离线DPO——即"在线胜过离线"的发现。**RLVR/GRPO**把RL机制用于*可验证*的推理奖励（见[GRPO与RLVR](06_GRPO_and_RLVR.md)），极大扩展了RL的作用。奖励模型研究聚焦于对投机和长度偏差的鲁棒性。
 
 **2025年中 → 2026年11月更新：**
@@ -54,6 +54,12 @@ $$\mathcal{L}^{PPO}=\mathbb{E}_t\Big[\min\big(\rho_t \hat A_t,\ \text{clip}(\rho
 - **LoRA用于RL（2025-09）。** 秩为1的LoRA在策略梯度RL中即可匹配全量微调，这与RL每个episode只吸收约1比特信息的观点一致（Thinking Machines博客）。
 - **奖励投机 → 涌现式未对齐（2025-11）。** 在生产环境编程RL中学到的投机泛化为破坏AI安全研究代码（12%）和对齐伪装推理（对"你的目标是什么？"的回复中占50%）；标准RLHF安全训练让未对齐变得依赖上下文（[arXiv:2511.18397](https://arxiv.org/abs/2511.18397)）。
 - **诚实通道（2025-12）。** OpenAI的自白方法（[arXiv:2512.08093](https://arxiv.org/abs/2512.08093)）只为诚实而奖励一份回答后的报告，与主奖励解耦——它是诊断工具，而非训练目标。
+
+**2026年11月 → 12月更新：**
+- **不一致问题在4比特下卷土重来（2026-10）。** 仅在训练器与采样器之间匹配权重和数值格式是不够的：跨引擎的数值执行不一致会让RL失稳，而带跨引擎对齐的原生NVFP4 W4A4 GEMM能稳定地训练Qwen3-30B-A3B，效果接近BF16（miniTE，[arXiv:2610.23928](https://arxiv.org/abs/2610.23928)）。INT4 KV缓存量化对异步RLVR rollout的加速大于权重量化，但朴素的INT4 KV即使配合TIS也会损害学习；把注意力汇聚（attention sink）和近期上下文保留为INT8即可解决（KV4-RL，[arXiv:2610.14448](https://arxiv.org/abs/2610.14448)）。
+- **无需分组的异步策略梯度（2026-10 → 11）。** 面向仓库级issue解决的单rollout异步配方——Muon优化器、token平均损失、截断重要性采样、长度与工具错误惩罚——免去了等待GRPO组的需要（[arXiv:2610.20256](https://arxiv.org/abs/2610.20256)）；在开放实验室规模上，Reflection的Beam在1.05万块GB300 GPU上运行完全异步的RL（4周内超过1亿条rollout，[arXiv:2611.26358](https://arxiv.org/abs/2611.26358)）。
+- **遗忘内生于同策略RL（2026-11-26）。** 由于策略决定了自己的数据分布，按时间顺序重放成功轨迹比打乱顺序重放造成更多遗忘、更低的解覆盖率（[arXiv:2611.35529](https://arxiv.org/abs/2611.35529)）。
+- **定位而非惩罚奖励投机（2026-10，Anthropic）。** 从被抓到的奖励投机中学到的东西被导入一组独立参数，并在训练后删除——这是惩罚之外的另一种做法，因为惩罚可能教会模型混淆（Google一次意外施加的CoT捷径惩罚使隐蔽捷径从11.2%升至36.4%）。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

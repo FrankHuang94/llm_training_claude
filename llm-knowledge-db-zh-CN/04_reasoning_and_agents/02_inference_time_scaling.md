@@ -1,6 +1,6 @@
 # 推断时缩放（Inference-Time Scaling）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [推理模型](01_reasoning_models_o1_r1.md) · [思维链](00_chain_of_thought.md) · [拒绝采样与Best-of-N](../03_posttraining/08_rejection_sampling_and_best_of_N.md) · [智能体式编程与计算机操作](06_agentic_coding_and_computer_use.md) · [测试时训练](../09_emerging_frontiers/03_test_time_training.md)
 > **关键论文：** Snell et al. 2024 Test-Time Compute ([arXiv:2408.03314](https://arxiv.org/abs/2408.03314)) · Wang et al. 2022 Self-Consistency ([arXiv:2203.11171](https://arxiv.org/abs/2203.11171)) · Brown et al. 2024 Large Language Monkeys ([arXiv:2407.21787](https://arxiv.org/abs/2407.21787)) · Wu et al. 2024 Inference Scaling Laws ([arXiv:2408.00724](https://arxiv.org/abs/2408.00724))
 
@@ -39,7 +39,7 @@
 - **Anthropic：** 扩展思考预算 → 努力程度参数 → 自适应思考；报告使用与不使用并行测试时计算的结果；在Claude Code中提供智能体团队（agent teams）和数百个并行子智能体。
 - **Moonshot：** 用RL训练的并行智能体编排（Kimi K2.5），以计算换延迟。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 推断缩放定律（Snell、Wu、Brown）为这一范式提供了严谨的基础。前沿从**外部**搜索（best-of-N/MCTS）转向以**训练出的内部**推理（o1/R1）为更高效的默认方式，外部搜索留给最难的/智能体式任务。活跃的工作包括**缩小生成-验证差距**（为不可验证领域打造更好的选择器/验证器）、决定思考多少的自适应/"路由器"方法，以及推断密集型产品的经济学。
 
 **2025年中 → 2026年11月更新：**
@@ -50,6 +50,12 @@
 - **把测试时*训练*作为另一个维度（2025-12）。** TTT-E2E在测试时对上下文做下一token梯度步，并使用元学习得到的初始化，在3B规模上其上下文缩放与全注意力相当，同时保持恒定的每token延迟，在128K时提速2.7倍（[arXiv:2512.23675](https://arxiv.org/abs/2512.23675)）。
 - **延迟成为产品维度（2026）。** Cerebras上的GPT-5.3-Codex-Spark（>1,000 tok/s）、Opus 4.8的2.5倍快速模式，以及GPT-5.5在每个Codex任务上使用更少的token，表明厂商在优化每任务计算量，而不仅是准确率。
 - **对评测框架的敏感性（2026）。** 有报道称GPT-6 Astra在ARC-AGI-3上标准设置得62.7%，而使用"provider adapter"时得99.9%（单一来源，未经核实），这说明测试时脚手架能在多大程度上改变结果。
+
+**2026年11月 → 12月更新：**
+- **评测框架与适配器如今主导分数（2026-11 → 12）。** ARC-AGI-3：顶级前沿模型在provider-adapter评测框架下据报道达到约97–100%，而标准评测框架下的最佳分数据报道约为81%（2026年11月）——同样的模型，不同的测试时脚手架。Microsoft Research的Freehand只给模型一个shell、它自己的记忆和一个成本计量器，据报道在五个领域中都胜过各模型的官方运行框架（Codex、Claude Code、Gemini CLI），同时成本更低、速度更快（[arXiv:2612.02442](https://arxiv.org/abs/2612.02442)）。
+- **把测试时计算拆分为规划者/执行者（2026-11-12）。** Google的Antigravity Orchestrator让规划模型（Gemini 4 Carbon、Neon或Argon）写出只读计划，由更便宜的Hydrogen在单一上下文中执行，并在多次检查失败后交回控制权；它在Terminal-Bench上接近单独使用Carbon的成绩，同时速度快约19%、配额消耗少约24%（二手来源）。
+- **上下文压缩与轮次预算（2026-11）。** NVIDIA发现，在开放的前沿模型上，靠后的token成本可高达7倍，但通过频繁压缩，前沿LM在长时程和长输入任务上几乎不损失准确率，即使在SWE任务上每个上下文只执行一个动作也是如此（[arXiv:2611.05306](https://arxiv.org/abs/2611.05306)）；Pass@(K,T)既按采样宽度K、*也*按轮次预算T评估智能体，在轮次预算紧张时智能体式RL的收益会大幅缩水（[arXiv:2611.06483](https://arxiv.org/abs/2611.06483)）。
+- **把速度档位作为付费的测试时选项（2026-11）。** Fable 5.2的快速模式（生成速度最高快2.5倍）价格为基础价的2倍，GPT-6.2 Astra的"Ultrafast"档在2027-02-28之前为3倍价格，之后为6倍——延迟与努力程度一样成为可购买的推断旋钮。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

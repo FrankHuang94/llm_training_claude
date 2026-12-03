@@ -1,6 +1,6 @@
 # Inference-Time Scaling
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Reasoning Models](01_reasoning_models_o1_r1.md) · [Chain-of-Thought](00_chain_of_thought.md) · [Rejection Sampling & Best-of-N](../03_posttraining/08_rejection_sampling_and_best_of_N.md) · [Agentic Coding & Computer Use](06_agentic_coding_and_computer_use.md) · [Test-Time Training](../09_emerging_frontiers/03_test_time_training.md)
 > **Key Papers:** Snell et al. 2024 Test-Time Compute ([arXiv:2408.03314](https://arxiv.org/abs/2408.03314)) · Wang et al. 2022 Self-Consistency ([arXiv:2203.11171](https://arxiv.org/abs/2203.11171)) · Brown et al. 2024 Large Language Monkeys ([arXiv:2407.21787](https://arxiv.org/abs/2407.21787)) · Wu et al. 2024 Inference Scaling Laws ([arXiv:2408.00724](https://arxiv.org/abs/2408.00724))
 
@@ -39,7 +39,7 @@ For most of the LLM era, the only knob for better performance was training: more
 - **Anthropic:** extended-thinking budget → effort parameter → adaptive thinking; reports results with and without parallel test-time compute; agent teams and hundreds of parallel subagents in Claude Code.
 - **Moonshot:** RL-trained parallel-agent orchestration (Kimi K2.5) to trade compute for latency.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 Inference-scaling laws (Snell, Wu, Brown) gave the paradigm rigorous footing. The frontier moved from **external** search (best-of-N/MCTS) to **trained internal** reasoning (o1/R1) as the more efficient default, with external search reserved for the hardest/agentic tasks. Active work on **closing the generation-verification gap** (better selectors/verifiers for non-verifiable domains), adaptive/"router" approaches that decide how much to think, and the economics of inference-heavy products.
 
 **Mid-2025 → Nov 2026 update:**
@@ -50,6 +50,12 @@ Inference-scaling laws (Snell, Wu, Brown) gave the paradigm rigorous footing. Th
 - **Test-time *training* as another axis (2025-12).** TTT-E2E takes next-token gradient steps on the context at test time with a meta-learned initialization, matching full attention's context scaling at 3B with constant per-token latency and 2.7× speedup at 128K ([arXiv:2512.23675](https://arxiv.org/abs/2512.23675)).
 - **Latency as a product axis (2026).** GPT-5.3-Codex-Spark on Cerebras (>1,000 tok/s), Opus 4.8's 2.5× fast mode, and GPT-5.5 using fewer tokens per Codex task show vendors optimizing compute-per-task, not just accuracy.
 - **Harness sensitivity (2026).** A reported GPT-6 Astra ARC-AGI-3 score of 62.7% standard vs 99.9% with a "provider adapter" (single source, unverified) illustrates how much test-time scaffolding can move results.
+
+**Nov → Dec 2026 update:**
+- **Harness and adapter now dominate scores (2026-11 → 12).** ARC-AGI-3: a reported ~97–100% for top frontier models under the provider-adapter harness vs a best standard-harness score reportedly ~81% (Nov 2026) — the same models with different test-time scaffolding. Microsoft Research's Freehand gives the model only a shell, its own memory and a cost meter, and reportedly beats each model's first-party harness (Codex, Claude Code, Gemini CLI) across five domains while costing less and running faster ([arXiv:2612.02442](https://arxiv.org/abs/2612.02442)).
+- **Planner/executor splits of test-time compute (2026-11-12).** Google's Antigravity Orchestrator has a planner (Gemini 4 Carbon, Neon or Argon) write a read-only plan that the cheaper Hydrogen executes in a single context, handing control back after repeated check failures; it came close to Carbon alone on Terminal-Bench while running ~19% faster on ~24% less quota (secondary).
+- **Compaction and turn budgets (2026-11).** NVIDIA finds later tokens can cost up to 7× more on open frontier models, yet with frequent compaction frontier LMs lose little accuracy on long-horizon and long-input tasks, even at one action per context on SWE tasks ([arXiv:2611.05306](https://arxiv.org/abs/2611.05306)); Pass@(K,T) scores agents over sampling breadth K *and* turn budget T, and gains from agentic RL shrink sharply under tight turn budgets ([arXiv:2611.06483](https://arxiv.org/abs/2611.06483)).
+- **Speed tiers as priced test-time options (2026-11).** Fable 5.2's fast mode (up to 2.5× faster generation) costs 2× the base price, and GPT-6.2 Astra's "Ultrafast" tier costs 3× until 2027-02-28, then 6× — latency joins effort as a purchasable inference knob.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

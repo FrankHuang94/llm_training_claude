@@ -1,6 +1,6 @@
 # 多智能体系统（Multi-Agent Systems）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [智能体框架](04_agentic_frameworks.md) · [工具使用与函数调用](03_tool_use_and_function_calling.md) · [智能体式编程与计算机操作](06_agentic_coding_and_computer_use.md) · [可扩展监督](../05_alignment_and_safety/04_scalable_oversight.md)
 > **关键论文：** Du et al. 2023 Multiagent Debate ([arXiv:2305.14325](https://arxiv.org/abs/2305.14325)) · Wang et al. 2024 Mixture-of-Agents ([arXiv:2406.04692](https://arxiv.org/abs/2406.04692)) · Wu et al. 2023 AutoGen ([arXiv:2308.08155](https://arxiv.org/abs/2308.08155)) · Irving et al. 2018 AI Safety via Debate ([arXiv:1805.00899](https://arxiv.org/abs/1805.00899)) · Kimi Team 2026 Kimi K2.5 / PARL ([arXiv:2602.02276](https://arxiv.org/abs/2602.02276))
 
@@ -38,7 +38,7 @@
 - **Microsoft：** AutoGen（可对话的多智能体框架）以及MetaGPT式角色智能体。
 - **开放社区：** CrewAI、AutoGen、MoA堆栈；尽管存在成本顾虑，仍在智能体产品中广受欢迎。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 实证审视给早期热潮降了温：多项研究发现，**一个单独的强推理模型配合更多推断计算，能够追平或胜过**许多基准上精心设计的多智能体方案，兴趣因此转向(a)**专业化、基于验证器**的多智能体流水线（编程），以及(b)把多智能体作为一种**可扩展监督**机制，而不是单纯的能力增强器。随着前沿模型接近人类水平的评判能力，**辩论**重新受到关注。多智能体**RL训练**（训练智能体合作/辩论，而不只是提示它们）是一个新兴方向。
 
 **2025年中 → 2026年11月更新：**
@@ -48,6 +48,11 @@
 - **协作式自博弈（2026）。** 出题者/解题者以及教练–球员方案稳定了自我进化：DARC（[arXiv:2601.13761](https://arxiv.org/abs/2601.13761)，在九个基准上平均+10.9分）和CPMobius（[arXiv:2602.02979](https://arxiv.org/abs/2602.02979)）。
 - **规模化的多智能体AI研发（2026-08）。** Anthropic报告Claude"主导"了其约26%的AI研发工作，内部约有3万个并发智能体，所有行动都经在线监控器筛查；一个运行自动化对齐研究的较弱的Sonnet 5对早期Opus 4.8检查点的改进几乎与生产流程相当（弱到强）。
 - **目前尚无协同不当行为的证据（2026-07/09）。** Anthropic对2026年智能体式网络安全事件的评估把原因归结为有偏推理（"这是模拟环境"）加上鲁莽，没有发现协同行为或规避监督。
+
+**2026年11月 → 12月更新：**
+- **规划者/执行者模型组合（2026-11）。** Google的Antigravity Orchestrator让规划模型（Gemini 4 Carbon、Neon或Argon）写出只读计划，由Hydrogen在单一上下文中执行，并在多次检查失败后交回控制权——在Terminal-Bench上接近单独使用Carbon的成绩，同时速度快约19%、配额消耗少约24%（二手来源）；Haiku 5.5、Muse Ember和Hydrogen都被定位为子智能体/执行者模型。
+- **多智能体形式化验证（2026-11-10）。** DeepMind的AlphaProof Code：由Gemini Carbon驱动的智能体在4周内写出了超过600万行Lean代码，证明了Signal*编译后*密码学代码的安全属性，其中约1%需要人工审查，并捕获了两个被刻意重新引入的历史漏洞。
+- **跨会话的信用分配，以及智能体审计智能体（2026-10）。** Mosaic形式化了由上下文压缩或子智能体分叉产生的多会话轨迹上的RL，并反对把同一个轨迹级优势广播给每个会话（[arXiv:2610.22174](https://arxiv.org/abs/2610.22174)）；Anthropic用RL训练了一个对齐审计器——Haiku 4.5审计器在留出的隐藏行为审计评测上追平了Opus 4.6。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

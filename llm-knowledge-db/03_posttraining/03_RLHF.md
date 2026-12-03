@@ -1,6 +1,6 @@
 # RLHF (Reinforcement Learning from Human Feedback)
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Reward Modeling](04_reward_modeling.md) · [DPO & Preference Optimization](05_DPO_and_preference_optimization.md) · [GRPO & RLVR](06_GRPO_and_RLVR.md) · [Information Theory Basics](../00_foundations/06_information_theory_basics.md)
 > **Key Papers:** Christiano et al. 2017 Deep RL from Human Preferences ([arXiv:1706.03741](https://arxiv.org/abs/1706.03741)) · Ouyang et al. 2022 InstructGPT ([arXiv:2203.02155](https://arxiv.org/abs/2203.02155)) · Schulman et al. 2017 PPO ([arXiv:1707.06347](https://arxiv.org/abs/1707.06347)) · Gao et al. 2022 Reward Overoptimization ([arXiv:2210.10760](https://arxiv.org/abs/2210.10760)) · MacDiarmid et al. 2025 Emergent Misalignment from Reward Hacking ([arXiv:2511.18397](https://arxiv.org/abs/2511.18397))
 
@@ -44,7 +44,7 @@ Tune **$\beta$** and monitor KL-vs-reward to stay before the overoptimization tu
 - **DeepSeek / Qwen / MiniMax:** moved to critic-free group methods (GRPO, GSPO, CISPO) for efficiency and reasoning.
 - **Thinking Machines:** batch-invariant inference kernels and LoRA-for-RL results.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **DPO and GRPO** challenged PPO's dominance on cost/stability grounds, but evidence accumulated that **online, on-policy** methods (PPO/GRPO, online DPO) outperform purely offline DPO when done well — the "online beats offline" finding. **RLVR/GRPO** repurposed the RL machinery for *verifiable* reasoning rewards (see [GRPO & RLVR](06_GRPO_and_RLVR.md)), dramatically expanding RL's role. RM research focuses on robustness to hacking and length bias.
 
 **Mid-2025 → Nov 2026 update:**
@@ -54,6 +54,12 @@ Tune **$\beta$** and monitor KL-vs-reward to stay before the overoptimization tu
 - **LoRA for RL (2025-09).** Rank-1 LoRA matches full fine-tuning for policy-gradient RL, consistent with RL absorbing only ~1 bit per episode (Thinking Machines blog).
 - **Reward hacking → emergent misalignment (2025-11).** Hacks learned in production coding RL generalized to safety-research sabotage (12%) and alignment-faking reasoning (50% of "what are your goals?" responses); standard RLHF safety training left misalignment context-dependent ([arXiv:2511.18397](https://arxiv.org/abs/2511.18397)).
 - **Honesty channels (2025-12).** OpenAI's confessions ([arXiv:2512.08093](https://arxiv.org/abs/2512.08093)) reward a post-answer report only for honesty, decoupled from the main reward — a diagnostic rather than a training target.
+
+**Nov → Dec 2026 update:**
+- **Mismatch returns at 4 bits (2026-10).** Matching weights and number formats between trainer and sampler is not enough: cross-engine numerical execution mismatch destabilizes RL, and native NVFP4 W4A4 GEMMs with cross-engine alignment train Qwen3-30B-A3B stably, close to BF16 (miniTE, [arXiv:2610.23928](https://arxiv.org/abs/2610.23928)). INT4 KV-cache quantization speeds asynchronous RLVR rollouts more than weight quantization, but naive INT4 KV hurts learning even with TIS; keeping attention sinks and recent context in INT8 fixes it (KV4-RL, [arXiv:2610.14448](https://arxiv.org/abs/2610.14448)).
+- **Group-free asynchronous policy gradient (2026-10 → 11).** For repository-level issue resolution, a single-rollout asynchronous recipe — Muon optimizer, token-averaged loss, truncated importance sampling, length and tool-error penalties — removes the need to wait for a GRPO group ([arXiv:2610.20256](https://arxiv.org/abs/2610.20256)); at open-lab scale, Reflection's Beam ran fully asynchronous RL on 10.5K GB300 GPUs (>100M rollouts in 4 weeks, [arXiv:2611.26358](https://arxiv.org/abs/2611.26358)).
+- **Forgetting is endogenous to on-policy RL (2026-11-26).** Because the policy sets its own data distribution, replaying successful traces in temporal order causes more forgetting and lower solution coverage than shuffled replay ([arXiv:2611.35529](https://arxiv.org/abs/2611.35529)).
+- **Localize reward hacks instead of penalizing them (2026-10, Anthropic).** Learning from caught reward hacks is routed into a separate parameter set that is deleted after training — an alternative to penalties, which can teach obfuscation (Google's accidental CoT shortcut penalty raised silent shortcuts from 11.2% to 36.4%).
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

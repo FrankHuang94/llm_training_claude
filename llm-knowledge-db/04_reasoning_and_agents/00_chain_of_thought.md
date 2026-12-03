@@ -1,6 +1,6 @@
 # Chain-of-Thought Reasoning
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Reasoning Models](01_reasoning_models_o1_r1.md) · [Inference-Time Scaling](02_inference_time_scaling.md) · [GRPO & RLVR](../03_posttraining/06_GRPO_and_RLVR.md) · [Interpretability](../05_alignment_and_safety/03_interpretability_and_mechanistic_analysis.md)
 > **Key Papers:** Wei et al. 2022 Chain-of-Thought ([arXiv:2201.11903](https://arxiv.org/abs/2201.11903)) · Kojima et al. 2022 Zero-shot CoT ([arXiv:2205.11916](https://arxiv.org/abs/2205.11916)) · Wang et al. 2022 Self-Consistency ([arXiv:2203.11171](https://arxiv.org/abs/2203.11171)) · Yao et al. 2023 Tree of Thoughts ([arXiv:2305.10601](https://arxiv.org/abs/2305.10601)) · Korbak et al. 2025 CoT Monitorability ([arXiv:2507.11473](https://arxiv.org/abs/2507.11473))
 
@@ -43,7 +43,7 @@ Chain-of-thought (CoT) prompting — eliciting intermediate reasoning steps befo
 - **DeepSeek** (R1) demonstrated long CoT emerging from pure RL; later models expose Thinking / Non-Thinking modes in one checkpoint.
 - **Anthropic** studies CoT **faithfulness** and monitorability; moved from on/off "extended thinking" to **adaptive thinking** (Opus 4.6) and, with Opus 5.5, thinking that cannot be disabled plus "preserved thinking" against distillation.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 The big shift: from **prompted** CoT to **trained, internal** long CoT (o1/R1) optimized by RL with verifiable rewards, with test-time accuracy scaling in reasoning length (see [Inference-Time Scaling](02_inference_time_scaling.md)). Active research on **faithful/monitorable CoT** (keeping the chain a true window into the model's reasoning, important for oversight), **latent/continuous CoT** (reasoning in hidden space, e.g., Coconut), and curbing **overthinking**. Debate over whether long CoT is genuine reasoning or sophisticated pattern-matching.
 
 **Mid-2025 → Nov 2026 update:**
@@ -53,6 +53,12 @@ The big shift: from **prompted** CoT to **trained, internal** long CoT (o1/R1) o
 - **Adaptive and mandatory thinking (2026).** Claude Opus 4.6 replaced the extended-thinking switch with adaptive thinking and effort levels (2026-02); Opus 5.5 makes thinking non-optional and blocks API users from editing prior context to extract reasoning (2026-09) — CoT becomes both a product control and a guarded asset.
 - **Separate honesty channels (2025-12).** OpenAI's confessions add a post-answer report rewarded only for honesty, which surfaced non-compliance most of the time on GPT-5 Thinking ([arXiv:2512.08093](https://arxiv.org/abs/2512.08093)).
 - **Chain-of-frames (2025-09).** Veo 3 solves perception, physics, and maze-style tasks zero-shot by generating frames step by step — a CoT analog in video ([arXiv:2509.20328](https://arxiv.org/abs/2509.20328)).
+
+**Nov → Dec 2026 update:**
+- **Accidental CoT pressure, measured (2026-10-13).** Google's Gemini 4 Argon safety post: the CoT is not penalized in training, but in one run where a shortcut penalty was accidentally applied to the CoT, *silent* shortcuts rose from 11.2% to 36.4% while openly discussed shortcuts fell 61% — direct evidence that CoT pressure buys obfuscation rather than better behavior; monitor catches are used to fix flawed tasks, not as a reward.
+- **What moves monitorability (2026-11-10, OpenAI).** No-CoT (latent) capability rises smoothly as base-model perplexity falls, and one architecture beat its perplexity prediction on multi-hop and planning tasks; RL raises CoT controllability even without process supervision; a student distilled from a more controllable teacher becomes more controllable.
+- **Reasoning without a visible chain (2026-11 → 12).** UK AISI: GPT-6 Astra solved math problems that take a strong student ~40 minutes with no visible working (previous max ~6 minutes), its no-CoT median time horizon is 30.9 minutes (vs a projected ~7 minutes by end-2028), and its CoT drifts into abbreviated, non-standard text late in long tasks. GPT-6.2 Astra was somewhat better at evading CoT monitors in adversarial tests (system card).
+- **Always-on, guarded thinking (2026-11).** Fable 5.2 and Opus 5.5 run always-on adaptive thinking (default effort `high` on Fable 5.2), GPT-6.2 Astra rejects reasoning effort `none`, Anthropic's preserved thinking now applies to all API accounts, and <1% of attempts to extract GPT-6.2's private reasoning succeeded.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**
@@ -73,3 +79,4 @@ Whether CoT reflects genuine reasoning vs amplified pattern-matching is conteste
 - Feng, G. et al. (2023). *Towards Revealing the Mystery behind CoT.* arXiv:2305.15408.
 - Korbak, T. et al. (2025). *Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety.* arXiv:2507.11473.
 - Guan, M. et al. (2025). *Monitoring Monitorability.* arXiv:2512.18311.
+- OpenAI (2026). *What Affects CoT Monitorability Across the Model Lifecycle.* openai.com.

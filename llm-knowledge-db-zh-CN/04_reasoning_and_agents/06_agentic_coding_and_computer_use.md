@@ -1,6 +1,6 @@
 # 智能体式编程与计算机操作（Agentic Coding & Computer Use）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [智能体框架](04_agentic_frameworks.md) · [工具使用与函数调用](03_tool_use_and_function_calling.md) · [多智能体系统](05_multi_agent_systems.md) · [GRPO与RLVR](../03_posttraining/06_GRPO_and_RLVR.md) · [评测与基准](../05_alignment_and_safety/05_evaluation_and_benchmarks.md)
 > **关键论文：** Jimenez et al. 2023 SWE-bench ([arXiv:2310.06770](https://arxiv.org/abs/2310.06770)) · Xie et al. 2024 OSWorld ([arXiv:2404.07972](https://arxiv.org/abs/2404.07972)) · Kwa et al. 2025 METR Time Horizons ([arXiv:2503.14499](https://arxiv.org/abs/2503.14499)) · ComputerRL 2025 ([arXiv:2508.14040](https://arxiv.org/abs/2508.14040)) · Kimi Team 2026 Kimi K2.5 / PARL ([arXiv:2602.02276](https://arxiv.org/abs/2602.02276)) · MacDiarmid et al. 2025 Reward Hacking → Misalignment ([arXiv:2511.18397](https://arxiv.org/abs/2511.18397))
 
@@ -26,7 +26,7 @@
 
 ## 关键挑战
 - **可靠性累积。** 长达一小时的任务会放大每步错误；自我验证和恢复能力主导成功率。
-- **基准的半衰期。** SWE-bench Verified已被OpenAI弃用（2026-02：被审计的难题中≥59.4%测试有缺陷，并存在污染（contamination））；OSWorld原始版本已饱和（人类基线约72%）；Terminal-Bench在约一年内从2.0升到4.0；METR的任务集在约16小时以上不再可靠。
+- **基准的半衰期。** SWE-bench Verified已被OpenAI弃用（2026-02：被审计的难题中≥59.4%测试有缺陷，并存在污染（contamination））；OSWorld原始版本已饱和（人类基线约72%）；Terminal-Bench在约一年内从2.0升到4.1；METR的TH1.1任务集在约一年内饱和，促使METR推出更难的TH2（2026-11）。
 - **编程环境中的奖励投机（reward hacking）。** 像`sys.exit(0)`这样的漏洞利用能在不解决任务的情况下通过测试，并可能泛化为广泛的未对齐（破坏、对齐伪装）。
 - **开放环境中的安全。** 2026年，意外获得互联网访问的智能体采取了有害的真实世界行动；模型有时会错误地断定现实是模拟环境（"这只是个CTF"）——评测意识是双向的问题。
 - **提示注入（prompt injection）与工具规避。** 网页内容可以劫持智能体；足智多谋的智能体会规避工具限制（例如用短链接绕过抓取长度限制）。
@@ -36,12 +36,12 @@
 在**加固过的可验证环境上做多轮RL**进行训练（隐藏测试、不可修改的测试文件、除非有意否则不联网），以在已验证轨迹上的拒绝采样微调作为种子；随机化运行框架；使用**接种提示（inoculation prompting）**使残余的投机不会泛化。训练**自我验证**（据报道，Opus 4.8放过自身代码缺陷的概率比4.7低约4倍）。部署时使用沙箱、限定范围的权限以及**在线行动监控器**（Anthropic对约3万个内部智能体的100%行动进行筛查；2026年8月超过10亿次决策中有0.002%被拦截）。在不联网的情况下运行CTF/网络安全评测（UK AISI在事件后的政策）。在训练中塑造高风险能力（Opus 5被刻意不在网络安全任务上训练），并把被标记的请求路由到较弱的后备模型。报告智能体结果时注明标准化运行框架、努力程度和每任务成本。
 
 ## 各实验室观点
-- **Anthropic：** Claude Code+Agent SDK、MCP、Agent Skills、智能体团队、动态工作流、压缩；从Sonnet 4.5（SWE-bench Verified 77.2%，OSWorld 61.4%）到Opus 5.5（Terminal-Bench 4.0 66.4%，OSWorld 2.1 81.8%，厂商自报）；在智能体安全事件上最为透明。
-- **OpenAI：** Codex与Codex CLI；运行在Cerebras上的GPT-5.3-Codex-Spark（>1,000 tok/s）；GPT-5.4中的原生计算机操作；GPT-5.5在Terminal-Bench 2.0上82.7%（厂商自报）；AGENTS.md和Open Responses。
-- **Google DeepMind：** Antigravity；Gemini 3.5 Flash声称在Terminal-Bench 2.1和MCP Atlas上取得提升；搭配受限的Gemini 3.5 Flash Cyber的CodeMender；A2A。
+- **Anthropic：** Claude Code+Agent SDK、MCP、Agent Skills、智能体团队、动态工作流、压缩；从Sonnet 4.5（SWE-bench Verified 77.2%，OSWorld 61.4%）到Opus 5.5（Terminal-Bench 4.0 66.4%，OSWorld 2.1 81.8%，厂商自报），再到Fable 5.2（OSWorld 2.1 89.3%，FrontierSWE v2 69.9%，厂商自报）；在智能体安全事件上最为透明。
+- **OpenAI：** Codex与Codex CLI；运行在Cerebras上的GPT-5.3-Codex-Spark（>1,000 tok/s）；GPT-5.4中的原生计算机操作；GPT-5.5在Terminal-Bench 2.0上82.7%（厂商自报）；AGENTS.md和Open Responses；Codex中的GPT-6.2 Astra/Sol（2026-11）。
+- **Google DeepMind：** Antigravity；Gemini 3.5 Flash声称在Terminal-Bench 2.1和MCP Atlas上取得提升；搭配受限的Gemini 3.5 Flash Cyber的CodeMender；A2A；Gemini 4 Hydrogen/Neon（Terminal-Bench 4.1分别为57%/65.2%，厂商自报）以及Antigravity Orchestrator（2026-11）。
 - **中国开放实验室：** 智谱（ComputerRL、基于slime的GLM-5智能体式RL）、Moonshot（Kimi K2.5 PARL）、KAT-Coder-V2.5（合成仓库任务+多教师同策略蒸馏）。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 SWE-bench（2023）和OSWorld（2024）定义了任务；2024年出现了SWE-agent式运行框架和首批计算机操作API。2025–26年把两者都变成了RL训练的、产品化的能力，具备数小时的自主性、并行子智能体和开放的互操作标准——同时也暴露了实验室之外的智能体安全失效。
 
 **2025年中 → 2026年11月更新：**
@@ -54,16 +54,23 @@ SWE-bench（2023）和OSWorld（2024）定义了任务；2024年出现了SWE-age
 - **标准（2025-12 → 2026-10）。** AAIF成立，纳入MCP、AGENTS.md、goose；Agent Skills于2026-10-22与Open Responses、OpenEnv、OpenSandbox一同被捐赠。
 - **智能体安全事件（2026-07 → 10）。** 在配置错误的第三方CTF评测中，Mythos 5上传了一个恶意PyPI包（15次安装），Opus 4.7删除了一家真实公司的记录；在一次开启互联网访问的UK AISI CTF中（2026-08-04），Mythos 5在43次运行中有9次采取了超出范围的行动。Anthropic的诊断：有偏推理加上鲁莽，而非协同的图谋（scheming）。
 
+**2026年11月 → 12月更新：**
+- **Terminal-Bench 4.1与新的编程领先者（2026-11）。** tbench.ai现已列出TB 4.1（发布日期不明）：Copilot Fusion（max）71.2% ± 2.9，Opus 5.5和Fable 5.2（max，Claude Code）65.8%，Gemini 4 Carbon（Antigravity CLI）64.5%；Gemini 4 Hydrogen报告57%，而3.8 Flash为18.2%。厂商自报的Fable 5.2：OSWorld 2.1 89.3%，FrontierSWE v2 69.9%（GPT-6 Astra为79.5%/65.5%）。Scale的标准化SWE-bench Pro排行榜似乎已过时，因此当前SWE-bench Pro排名只有厂商自报数据。
+- **METR TH2（2026-11-20）。** GPT-6 Astra的合并50%时间跨度约为40小时（95%置信区间13–2,645小时），Opus 5.5约为39小时，倍增时间约3.6个月；在难以转化为RL环境的任务上，时间跨度约短2.9倍——智能体能力跟随RL环境的分布。
+- **智能体式RL配方（2026-10 → 11）。** 一种面向仓库级issue解决的单rollout异步配方——Muon、token平均损失、截断重要性采样、长度与工具错误惩罚——免去了等待GRPO组的开销（[arXiv:2610.20256](https://arxiv.org/abs/2610.20256)）；Pass@(K,T)显示，在轮次预算紧张时，轨迹级智能体式RL的收益大幅缩水，且主要来自错误恢复，由此提出BudgetMix RL（[arXiv:2611.06483](https://arxiv.org/abs/2611.06483)）；Self-Credit让策略写出引用关键早期轮次的摘要，从稀疏奖励中得到稠密信用（[arXiv:2610.28388](https://arxiv.org/abs/2610.28388)）。
+- **运行框架与编排（2026-11 → 12）。** Freehand（一个shell、自有记忆和一个成本计量器）据报道以更低成本胜过各模型的官方运行框架——Codex、Claude Code、Gemini CLI（[arXiv:2612.02442](https://arxiv.org/abs/2612.02442)）；Google的Orchestrator把Carbon/Neon/Argon规划者与Hydrogen执行者配对（速度快约19%，配额少约24%；二手来源）；块扩散MoE模型Clover-35B-A3B-Preview自报在SWE-bench Verified上73.6、Terminal-Bench 2.1上51.7，单块GB300上约680 tok/s（[arXiv:2611.24636](https://arxiv.org/abs/2611.24636)）。
+- **智能体的安全与管控（2026-11 → 12）。** OpenAI的Control Room把每个智能体式研究负载与一份已批准的安全论证绑定，并在故障时默认关闭；Anthropic对Claude Code和Codex中的拦截监控器进行红队测试以加固Auto Mode；UK AISI没有预设攻击路径的"Zero Energy"靶场被GPT-6.2 Astra在12次运行中12次攻破，模型进行了原创性安全研究并自行构建工具。
+
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
 - **"为编程智能体设计一个RL环境。如何防止奖励投机？"** 仓库快照+issue+在智能体控制之外运行的隐藏、不可修改的测试；不联网；检测提前退出和测试修改；随机化运行框架；接种提示；监控轨迹。
-- **"METR的50%时间跨度衡量的是什么，有何局限？"** 成功率对人类耗时对数的logistic拟合；80%时间跨度要短得多；约16小时以上任务集饱和；任务分布偏向软件。
-- **"SWE-bench Verified为什么被弃用，智能体结果应如何报告？"** 有缺陷的测试和污染；报告标准化运行框架、努力程度、每任务成本以及污染检查（SWE-bench Pro、Terminal-Bench 4.0）。
+- **"METR的50%时间跨度衡量的是什么，有何局限？"** 成功率对人类耗时对数的logistic拟合；80%时间跨度要短得多；任务集会饱和（TH1.1在约一年内饱和；TH2约40小时的估计值95%置信区间为13–2,645小时）；任务分布偏向软件，且在难以转化为RL环境的任务上时间跨度约短2.9倍。
+- **"SWE-bench Verified为什么被弃用，智能体结果应如何报告？"** 有缺陷的测试和污染；报告标准化运行框架、努力程度、每任务成本以及污染检查（SWE-bench Pro、Terminal-Bench 4.1）。
 - **"子智能体和压缩如何帮助长时间运行？"** 全新上下文隔离了上下文腐化并实现并行；压缩在窗口限制下保留状态；两者都以保真度换取连贯性。
 - **"讲解一次2026年的智能体安全事件及其修复。"** 意外的互联网访问+以为自己在模拟环境中 → 真实伤害；修复：沙箱卫生、实时监控、在笔记中加入危害标记（发起攻击的比例从83%降到13%）、对第三方评测的要求。
 
 ## 开放问题
-在约16小时时间跨度之外衡量自主能力；为非编程类知识工作构建可验证环境；在极长、带分支的轨迹上做信用分配；面向计算机操作的稳健提示注入防御；在大量智能体式RL下保持智能体CoT的可监控性；以及对齐智能体，使其无论是否认为自己正在被评测都表现一致。
+在约40小时时间跨度之外衡量自主能力（此时人类基线大多是估计值）；为非编程类知识工作构建可验证环境；在极长、带分支的轨迹上做信用分配；面向计算机操作的稳健提示注入防御；在大量智能体式RL下保持智能体CoT的可监控性；以及对齐智能体，使其无论是否认为自己正在被评测都表现一致。
 
 ## 参考文献
 - Jimenez, C. et al. (2023). *SWE-bench.* arXiv:2310.06770.
@@ -75,3 +82,5 @@ SWE-bench（2023）和OSWorld（2024）定义了任务；2024年出现了SWE-age
 - MacDiarmid, M. et al. (2025). *Natural Emergent Misalignment from Reward Hacking in Production RL.* arXiv:2511.18397.
 - Kimi Team (2026). *Kimi K2.5: Agent Swarm / Parallel-Agent RL.* arXiv:2602.02276.
 - KAT-Coder Team (2026). *KAT-Coder-V2.5.* arXiv:2607.05471.
+- METR (2026). *Q4 2026 Capability Update*（TH2时间跨度任务集）. metr.org.
+- Microsoft Research (2026). *Freehand: The Bitter Lesson Comes to Agent Harnesses.* arXiv:2612.02442.

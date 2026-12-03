@@ -1,6 +1,6 @@
 # 思维链推理（Chain-of-Thought Reasoning）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [推理模型](01_reasoning_models_o1_r1.md) · [推断时缩放](02_inference_time_scaling.md) · [GRPO与RLVR](../03_posttraining/06_GRPO_and_RLVR.md) · [可解释性](../05_alignment_and_safety/03_interpretability_and_mechanistic_analysis.md)
 > **关键论文：** Wei et al. 2022 Chain-of-Thought ([arXiv:2201.11903](https://arxiv.org/abs/2201.11903)) · Kojima et al. 2022 Zero-shot CoT ([arXiv:2205.11916](https://arxiv.org/abs/2205.11916)) · Wang et al. 2022 Self-Consistency ([arXiv:2203.11171](https://arxiv.org/abs/2203.11171)) · Yao et al. 2023 Tree of Thoughts ([arXiv:2305.10601](https://arxiv.org/abs/2305.10601)) · Korbak et al. 2025 CoT Monitorability ([arXiv:2507.11473](https://arxiv.org/abs/2507.11473))
 
@@ -43,7 +43,7 @@
 - **DeepSeek**（R1）证明了长CoT可从纯RL中涌现；后续模型在同一个检查点中提供Thinking / Non-Thinking模式。
 - **Anthropic**研究CoT的**忠实性**与可监控性；从开/关式的"扩展思考（extended thinking）"转向**自适应思考（adaptive thinking）**（Opus 4.6），并在Opus 5.5中使思考无法关闭，同时引入防蒸馏的"保留思考（preserved thinking）"。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 重大转变：从**提示式**CoT转向通过可验证奖励RL优化的、**训练出来的内部**长CoT（o1/R1），测试时准确率随推理长度扩展（见[推断时缩放](02_inference_time_scaling.md)）。活跃的研究包括**忠实/可监控的CoT**（让推理链保持为模型推理的真实窗口，对监督很重要）、**潜在/连续CoT**（在隐空间中推理，如Coconut），以及抑制**过度思考**。关于长CoT是真正的推理还是精巧的模式匹配，仍有争论。
 
 **2025年中 → 2026年11月更新：**
@@ -53,6 +53,12 @@
 - **自适应与强制思考（2026）。** Claude Opus 4.6用自适应思考和努力程度档位取代了扩展思考开关（2026-02）；Opus 5.5让思考不可关闭，并阻止API用户通过编辑先前上下文来提取推理（2026-09）——CoT既是产品控制项，也是受保护的资产。
 - **独立的诚实通道（2025-12）。** OpenAI的自白（confessions）方法加入了一份只为诚实而奖励的回答后报告，在GPT-5 Thinking上大多数情况下都揭示出了违规行为（[arXiv:2512.08093](https://arxiv.org/abs/2512.08093)）。
 - **帧链（2025-09）。** Veo 3通过逐步生成帧，零样本解决感知、物理和迷宫类任务——这是视频中的CoT类比（[arXiv:2509.20328](https://arxiv.org/abs/2509.20328)）。
+
+**2026年11月 → 12月更新：**
+- **意外的CoT压力，被量化（2026-10-13）。** Google关于Gemini 4 Argon的安全文章：训练中不对CoT施加惩罚，但在一次意外把捷径惩罚施加到CoT上的运行中，*隐蔽*捷径从11.2%升至36.4%，而公开讨论的捷径下降了61%——直接证明对CoT施压换来的是混淆而不是更好的行为；监控器的捕获结果被用于修复有缺陷的任务，而不是作为奖励。
+- **什么在影响可监控性（2026-11-10，OpenAI）。** 无CoT（潜在）能力随基座模型困惑度下降而平稳上升，且有一种架构在多跳和规划任务上超出了其困惑度预测；即使没有过程监督，RL也会提高CoT的可控性；从可控性更强的教师蒸馏出的学生也会变得更可控。
+- **没有可见链条的推理（2026-11 → 12）。** UK AISI：GPT-6 Astra在没有可见推导过程的情况下解出了优秀学生需要约40分钟的数学题（此前最高约6分钟），其无CoT中位时间跨度为30.9分钟（此前预测到2028年底约7分钟），且其CoT在长任务后期会漂移成缩写的非标准文本。GPT-6.2 Astra在对抗测试中规避CoT监控的能力略有提高（系统卡）。
+- **始终开启且受保护的思考（2026-11）。** Fable 5.2和Opus 5.5运行始终开启的自适应思考（Fable 5.2默认努力程度为`high`），GPT-6.2 Astra拒绝推理努力程度`none`，Anthropic的保留思考现已适用于所有API账户，而提取GPT-6.2私有推理的尝试成功率不到1%。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
@@ -73,3 +79,4 @@ CoT反映的是真正的推理还是被放大的模式匹配，仍有争议。**
 - Feng, G. et al. (2023). *Towards Revealing the Mystery behind CoT.* arXiv:2305.15408.
 - Korbak, T. et al. (2025). *Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety.* arXiv:2507.11473.
 - Guan, M. et al. (2025). *Monitoring Monitorability.* arXiv:2512.18311.
+- OpenAI (2026). *What Affects CoT Monitorability Across the Model Lifecycle.* openai.com.

@@ -1,6 +1,6 @@
 # DPO与偏好优化（DPO and Preference Optimization）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [RLHF](03_RLHF.md) · [奖励建模](04_reward_modeling.md) · [GRPO与RLVR](06_GRPO_and_RLVR.md)
 > **关键论文：** Rafailov et al. 2023 DPO ([arXiv:2305.18290](https://arxiv.org/abs/2305.18290)) · Azar et al. 2023 IPO ([arXiv:2310.12036](https://arxiv.org/abs/2310.12036)) · Ethayarajh et al. 2024 KTO ([arXiv:2402.01306](https://arxiv.org/abs/2402.01306)) · Meng et al. 2024 SimPO ([arXiv:2405.14734](https://arxiv.org/abs/2405.14734)) · Hong et al. 2024 ORPO ([arXiv:2403.07691](https://arxiv.org/abs/2403.07691))
 
@@ -44,7 +44,7 @@ $$\mathcal{L}_{DPO}=-\,\mathbb{E}_{(x,y_w,y_l)}\Big[\log\sigma\Big(\beta\log\tfr
 - **DeepSeek：** 推理使用GRPO（在线RL）；部分偏好对齐使用DPO式方法。
 - **Thinking Machines：** 把同策略蒸馏定位为介于SFT/DPO与RL之间的稠密奖励中间地带。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **"DPO vs PPO"之争**基本收敛为"**在线/同策略胜过离线**，但离线DPO是一个出色的廉价基线"。从经验上看，调优良好的在线RL（PPO/GRPO）往往在难推理任务和前沿上胜出，而迭代/在线DPO以更低成本缩小了大部分差距。无参考模型（SimPO）和非成对（KTO）变体因实用性而普及。理论工作厘清了DPO的退化/似然位移失效模式。
 
 **2025年中 → 2026年11月更新：**
@@ -53,6 +53,10 @@ $$\mathcal{L}_{DPO}=-\,\mathbb{E}_{(x,y_w,y_l)}\Big[\log\sigma\Big(\beta\log\tfr
 - **偏好用于训练评审，而不只是策略（2026-02）。** Rubric-ARM（[arXiv:2602.01511](https://arxiv.org/abs/2602.01511)）用基于偏好反馈的交替RL训练评分细则生成器和评审，再由它们为策略提供奖励——偏好数据越来越多地经由一个学习型评分器流动。
 - **用人格向量筛查数据（2025-08）。** 谄媚、幻觉等特质的激活方向可以标记出会诱导该特质的偏好/微调数据，而微调期间的"预防性引导"就像疫苗一样起作用（[arXiv:2507.21509](https://arxiv.org/abs/2507.21509)）。
 - **由宪法生成的偏好（2026-01）。** Anthropic重写的宪法被用于多个训练阶段，包括由Claude生成偏好排序——AI标注的偏好对如今是前沿偏好优化的默认输入。
+
+**2026年11月 → 12月更新：**
+- **"同策略"需要同策略到什么程度？（2026-10 → 11）。** 在*初始*学生模型的离线rollout上做蒸馏，在17组教师–学生组合（1.5B–235B）中有14组优于标准OPD，准确率最高提升13.6%，训练提速11.4倍（Semi-OPD，[arXiv:2610.11291](https://arxiv.org/abs/2610.11291)）——这为笼统的"在线优于离线"规则加上了一条限定；一项学习动态分析显示，即使与教师分歧很大，学生的响应也可能很弱，而改善局部教师一致性的更新反而可能增加失败的续写（[arXiv:2611.08016](https://arxiv.org/abs/2611.08016)）。
+- **基于排序、更廉价的OPD目标（2026-11）。** O³PD训练学生复现教师top-K token的排序而不是其概率，从而消除对教师校准和温度的敏感性（[arXiv:2611.02112](https://arxiv.org/abs/2611.02112)）；SH-OPD每个批次只采样一个共享的rollout长度，以标准OPD每次更新约45%的成本得到略好的数学准确率（[arXiv:2611.20687](https://arxiv.org/abs/2611.20687)）。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

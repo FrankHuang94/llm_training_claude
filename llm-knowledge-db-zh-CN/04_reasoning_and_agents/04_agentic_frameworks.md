@@ -1,11 +1,11 @@
 # 智能体框架（Agentic Frameworks）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [工具使用与函数调用](03_tool_use_and_function_calling.md) · [多智能体系统](05_multi_agent_systems.md) · [智能体式编程与计算机操作](06_agentic_coding_and_computer_use.md) · [长上下文与记忆](../09_emerging_frontiers/00_long_context_and_memory.md)
 > **关键论文：** Yao et al. 2023 ReAct ([arXiv:2210.03629](https://arxiv.org/abs/2210.03629)) · Shinn et al. 2023 Reflexion ([arXiv:2303.11366](https://arxiv.org/abs/2303.11366)) · Wang et al. 2023 Voyager ([arXiv:2305.16291](https://arxiv.org/abs/2305.16291)) · Yao et al. 2024 τ-bench ([arXiv:2406.12045](https://arxiv.org/abs/2406.12045)) · Kwa et al. 2025 METR Time Horizons ([arXiv:2503.14499](https://arxiv.org/abs/2503.14499))
 
 ## 概述
-**智能体（agent）**是被置于循环中的大语言模型（LLM）：它感知状态、进行推理、采取行动（工具调用）、观察结果，并在尽量少的人类干预下朝目标迭代。智能体框架（LangChain/LangGraph、AutoGen、CrewAI、LlamaIndex、OpenAI Agents SDK、Claude Agent SDK、smolagents）提供脚手架——控制循环、记忆、工具集成、规划和编排——把一个对话模型变成目标导向的系统。2023年的"AutoGPT/BabyAGI"浪潮承诺过度；2024–2026年的现实更为克制：智能体如今在**受约束的、可验证的、工具丰富的领域**（编程、研究、客户支持）中表现良好，并且是各实验室的主要商业重心。到2026年底，前沿智能体能够连续数小时保持连贯工作（厂商报告了18–30+小时的会话），前沿模型的METR 50%时间跨度超过约16小时，而评测/运行框架已经变薄为围绕模型的一个通用循环——模型的智能体能力主要存在于权重之中。
+**智能体（agent）**是被置于循环中的大语言模型（LLM）：它感知状态、进行推理、采取行动（工具调用）、观察结果，并在尽量少的人类干预下朝目标迭代。智能体框架（LangChain/LangGraph、AutoGen、CrewAI、LlamaIndex、OpenAI Agents SDK、Claude Agent SDK、smolagents）提供脚手架——控制循环、记忆、工具集成、规划和编排——把一个对话模型变成目标导向的系统。2023年的"AutoGPT/BabyAGI"浪潮承诺过度；2024–2026年的现实更为克制：智能体如今在**受约束的、可验证的、工具丰富的领域**（编程、研究、客户支持）中表现良好，并且是各实验室的主要商业重心。到2026年底，前沿智能体能够连续数小时保持连贯工作（厂商报告了18–30+小时的会话），在METR更难的TH2任务集上，前沿模型的合并50%时间跨度达到约40小时（置信区间很宽），而评测/运行框架已经变薄为围绕模型的一个通用循环——模型的智能体能力主要存在于权重之中。
 
 ## 核心概念
 **智能体循环。** 核心组件：(1) **规划**（分解目标、决定下一步行动），(2) **行动/工具执行**，(3) 摄取**观察/反馈**，(4) **记忆**（跨步骤的状态），迭代直到终止。ReAct是最小的循环；更丰富的框架会加入显式规划器和状态机。
@@ -39,7 +39,7 @@
 - **Google DeepMind：** Gemini智能体、Project Mariner（网页）、**Antigravity**（2025-11，一个以智能体为先的IDE，也可运行Claude和gpt-oss智能体）、Gemini Spark持久智能体（2026-05宣布）。
 - **开放生态：** LangChain/LangGraph、Microsoft AutoGen、CrewAI、HuggingFace smolagents提供框架层；开放智能体模型（Qwen-Agent、GLM、Kimi）。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 领域从**提示编排**的智能体（LangChain风格）转向**RL训练**的智能体式模型，能力存在于权重中，框架只提供更薄的编排。**编程智能体**（SWE-bench分数急剧上升）和**深度研究/网页智能体**成为旗舰产品。**计算机操作**（通过截图控制GUI）出现。**MCP**实现了标准化。高度关注**可靠性**（减少误差累积）和**长时程**能力，这是关键前沿。
 
 **2025年中 → 2026年11月更新：**
@@ -50,6 +50,12 @@
 - **面向智能体式RL的环境规模化（2026）。** SWE-Master（[arXiv:2602.03411](https://arxiv.org/abs/2602.03411)）、带框架随机化的KAT-Coder-V2.5（[arXiv:2607.05471](https://arxiv.org/abs/2607.05471)）以及CodeMidas（[arXiv:2609.22068](https://arxiv.org/abs/2609.22068)）合成可验证环境——这如今是主要瓶颈。
 - **基准更替（2026）。** OpenAI在发现被审计的难题中≥59.4%的测试有缺陷且存在污染后，停止报告SWE-bench Verified（2026-02）；Terminal-Bench在约一年内从2.0升级到4.0。
 - **规模化的智能体需要监控（2026-08）。** Anthropic报告内部约有3万个并发智能体，所有行动在执行前都经过在线监控器（2026年8月超过10亿次决策中有0.002%被拦截）。
+
+**2026年11月 → 12月更新：**
+- **更难任务集上约40小时的时间跨度（2026-11-20）。** 在TH1.1（任务时长最长约30小时）饱和之后，METR加入了TH2（12个任务族中的36个更难任务，许多采用多个分数/时间阈值）：GPT-6 Astra的合并50%时间跨度约为40小时（95%置信区间13–2,645小时），Opus 5.5约为39小时，倍增时间约3.6个月（2.08–4.94）；在难以转化为RL环境的任务上，时间跨度约短2.9倍。
+- **运行框架变得更薄（2026-11 → 12）。** Microsoft Research的Freehand——一个shell、由模型管理的记忆和一个成本计量器——据报道在五个领域中以更低成本胜过官方运行框架（Codex、Claude Code、Gemini CLI）（[arXiv:2612.02442](https://arxiv.org/abs/2612.02442)）；Google的Antigravity Orchestrator把规划（Carbon、Neon或Argon）与执行（Hydrogen）分开，在Terminal-Bench上几乎追平单独使用Carbon的成绩，同时速度快约19%、配额消耗少约24%（二手来源）。
+- **记忆与多会话智能体（2026-10 → 11）。** Anthropic的智能体记忆层级（对话记录、笔记、wiki、注入上下文）用"dreaming"对照对话记录核查笔记——把它从2个会话扩展到128个会话，使仅用wiki的准确率从13%升至48%；Mosaic形式化了被上下文压缩或子智能体分叉切分成多个会话的轨迹上的RL，并反对把同一个轨迹级优势广播给每个会话（[arXiv:2610.22174](https://arxiv.org/abs/2610.22174)）；NVIDIA发现频繁压缩几乎不损害前沿LM在长时程任务上的准确率（[arXiv:2611.05306](https://arxiv.org/abs/2611.05306)）。
+- **环境与持续学习评测（2026-10 → 11）。** EnvOpt围绕可追溯的训练目标以闭环方式合成智能体RL环境，并发现能力强的智能体在构建环境时常常丢失观察到的行为、预期训练目标与实际学习效果之间的联系（[arXiv:2611.41901](https://arxiv.org/abs/2611.41901)）；Continual Learning Exam（120个由专家编写的五级任务阶梯，涵盖89种角色）衡量的是从经验中获得的提升，而不是单一任务技能（[arXiv:2610.33956](https://arxiv.org/abs/2610.33956)）。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

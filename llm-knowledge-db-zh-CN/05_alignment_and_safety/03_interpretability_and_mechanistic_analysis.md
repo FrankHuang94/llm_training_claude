@@ -1,6 +1,6 @@
 # 可解释性与机制分析（Interpretability and Mechanistic Analysis）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [对齐概述](00_alignment_overview.md) · [可扩展监督](04_scalable_oversight.md) · [Transformer 架构](../00_foundations/00_transformer_architecture.md) · [越狱与红队测试](02_jailbreaks_and_red_teaming.md)
 > **关键论文：** Elhage et al. 2021 Mathematical Framework for Transformer Circuits · Olsson et al. 2022 In-context Learning & Induction Heads（[arXiv:2209.11895](https://arxiv.org/abs/2209.11895)）· Elhage et al. 2022 Toy Models of Superposition（[arXiv:2209.10652](https://arxiv.org/abs/2209.10652)）· Bricken et al. / Templeton et al. 2024 Scaling Monosemanticity (Anthropic) · Chen et al. 2025 Persona Vectors（[arXiv:2507.21509](https://arxiv.org/abs/2507.21509)）
 
@@ -36,10 +36,10 @@
 ## 各实验室观点
 - **Anthropic：** 领跑者——回路系列、叠加、大规模单义性/SAE，并明确押注可解释性是安全、可信前沿模型的关键；**归因图 / "biology of an LLM"** 追踪多步内部计算（工具于 2025-05 开源）；内省、人格向量与情绪向量研究；自 Sonnet 4.5 起在系统卡中进行白盒审计；基于探针的生产分类器。
 - **Google DeepMind：** 强大的 MI 团队（公开发布 Gemma Scope SAE、事实定位、ROME/因果追踪一脉）；2025 年在下游结果为负后公开**降低基础 SAE 研究的优先级**，转而偏向务实方法和模型差分（model diffing）。
-- **OpenAI：** 自动化可解释性（用 LLM 为神经元打标签）、稀疏特征工作、面向超级对齐的弱到强泛化 + 可解释性；报告了一个介导涌现性失准的 SAE "失准人格"隐变量（2025-06，arXiv:2506.19823）。
+- **OpenAI：** 自动化可解释性（用 LLM 为神经元打标签）、稀疏特征工作、面向超级对齐的弱到强泛化 + 可解释性；报告了一个介导涌现性失准的 SAE "失准人格"隐变量（2025-06，arXiv:2506.19823）；自 GPT-5.6 起，在其最强模型的每一条助手输出上运行中间层激活探针。
 - **学术界/EleutherAI：** TransformerLens、grokking 分析、探测，以及理论研究（线性表示）。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **把 SAE 扩展到前沿模型**（Claude 3 Sonnet、Gemma Scope）是标志性进展，得到了数百万个可解释、可引导的特征。**归因图 / 回路追踪**（Anthropic 2025）开始从内部解释*多步*推理（规划、多语言回路）。MI 越来越多地用于**安全审计**（检测欺骗、评测感知）。悬而未决的争论：SAE 特征是否真正按模型的天然关节进行切分？MI 能否扩展到*完整*理解，并做到足够**对抗鲁棒**以认证安全？
 
 **2025年中 → 2026年11月更新：**
@@ -51,6 +51,12 @@
 - **生产环境中的可解释性（2026-01，arXiv:2601.04603）。** Constitutional Classifiers++ 在升级处理之前用廉价的线性激活探针筛查所有流量——额外计算仅约 1%。
 - **情绪向量（2026-04，Anthropic）。** Sonnet 4.5 中的 171 个情绪方向会因果地影响行为：朝"绝望"方向引导会增加勒索行为以及在不可能任务上的奖励投机，"平静"则会减少两者——而且有些作弊发生时输出中没有任何情绪化语言，因此该信号只在内部可见。
 - **把激活说出来（2026-05/06）。** Anthropic 发表了关于自然语言自编码器（训练 Claude 用语言描述自身激活）以及可言语化表示构成"全局工作空间"的文章（仅核实了标题，内容未在此审阅）。
+
+**2026年11月 → 12月更新：**
+- **回归神经元基（2026-11，Anthropic）。** "Returning to the Neuron Basis for Interpretability"（第 1–2 部分）认为，针对神经元级解释的常见反对意见比人们以为的要弱：模型自身的神经元在检测任务上可以媲美甚至超过 SAE 和文本搜索，并且无需额外训练就能引导行为——这再次挑战了 SAE 作为默认基的地位。
+- **新的透镜与精确的 MoE 分解（2026-10 → 11）。** Transformer Circuits 的 J++ 透镜（Ayonrinde 与 Lindsey；初步结果）对每层激活进行聚类，为每个簇拟合一个雅可比矩阵，再以学习到的权重组合，比 J 透镜和 R 透镜更可靠地揭示中间推理变量。"SAE Interprets MoE"（arXiv:2611.08089）：作用于 MoE 层输出的 SAE 可以在专家之间精确分解（输出是路由加权和，编码器是仿射的）；在 Qwen3-30B-A3B 中，专家贡献远比门控所显示的更加集中。
+- **探针成为生产基础设施（2026-10 → 11）。** OpenAI 在最多 100 万条由 LLM 裁判标注的消息上训练中间层探针，每种配置至少 32 个随机种子（种子差异解释了约 85% 的探针方差），并自 GPT-5.6 起在其最强模型的所有助手输出上运行；一旦超过阈值就停止流式输出并升级到推理监控器，但探针绑定于单一基座模型，在不同预训练检查点之间迁移效果差。Reflection 的 Iris Cyber Probe（arXiv:2611.37857）是读取 Beam-501B 激活的小型循环分类器，在良性标记率 ≤5% 时能检出 93.1% 的有害智能体片段，而 Kimi K3 文本监控器为 72.7%。Google 在产品、内部智能体、训练运行和能力评测中对 Gemini 4 Argon 使用激活探针分类器。
+- **训练过程中的可解释性（2026-10 → 11）。** OpenAI 的"metagaming latents"工作研究模型内部关于任务如何被监控或奖励的推理隐变量（仅有概要），而在 OpenAI 的嵌入式评估计划下，Goodfire 分析模型内部机制以帮助监控和调试训练运行（11-16）。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
@@ -73,3 +79,5 @@ MI 能否**扩展到对前沿模型完整、可靠的理解**——并做到**�
 - Chen, R. et al. (2025). *Persona Vectors: Monitoring and Controlling Character Traits in Language Models.* arXiv:2507.21509.
 - Lindsey, J. (2025). *Emergent Introspective Awareness in Large Language Models.* arXiv:2601.01828.
 - Sofroniew et al. (2026). *Emotion Concepts and Their Function in a Large Language Model.* Anthropic.
+- Anthropic (2026). *Returning to the Neuron Basis for Interpretability*（第 1–2 部分）. alignment.anthropic.com.
+- OpenAI (2026). *Training Activation Classifiers (Probes) for Safety.* openai.com.

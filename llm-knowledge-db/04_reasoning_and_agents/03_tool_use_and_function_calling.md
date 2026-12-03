@@ -1,6 +1,6 @@
 # Tool Use and Function Calling
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Agentic Frameworks](04_agentic_frameworks.md) · [Reasoning Models](01_reasoning_models_o1_r1.md) · [Multi-Agent Systems](05_multi_agent_systems.md) · [Agentic Coding & Computer Use](06_agentic_coding_and_computer_use.md)
 > **Key Papers:** Yao et al. 2023 ReAct ([arXiv:2210.03629](https://arxiv.org/abs/2210.03629)) · Schick et al. 2023 Toolformer ([arXiv:2302.04761](https://arxiv.org/abs/2302.04761)) · Qin et al. 2023 ToolLLM ([arXiv:2307.16789](https://arxiv.org/abs/2307.16789)) · Patil et al. 2023 Gorilla ([arXiv:2305.15334](https://arxiv.org/abs/2305.15334)) · ComputerRL 2025 ([arXiv:2508.14040](https://arxiv.org/abs/2508.14040))
 
@@ -39,7 +39,7 @@ Tool use lets an LLM transcend the limits of its frozen weights and pure text ge
 - **Google DeepMind:** Gemini native function calling, code execution, and search grounding; originated **A2A** (donated to the Linux Foundation, 2025-06).
 - **Meta/DeepSeek/Qwen/Zhipu:** open models with tool-use fine-tuning (Llama, Qwen-Agent); RL for tool/agent tasks (e.g., ComputerRL's API-GUI action space).
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 Tool use became **agentic and RL-trained**: models learn multi-step tool use via execution-grounded RL (e.g., search/coding agents), and reasoning models *interleave thinking with tool calls* (search, code) during their chain of thought (OpenAI "tools in reasoning," "Deep Research" agents). **MCP** standardized the ecosystem. **Computer-use** agents (controlling GUIs via screenshots + actions) emerged (Anthropic, OpenAI Operator). Benchmarks shifted to realistic, multi-turn, tool-grounded tasks (τ-bench, SWE-bench).
 
 **Mid-2025 → Nov 2026 update:**
@@ -49,6 +49,11 @@ Tool use became **agentic and RL-trained**: models learn multi-step tool use via
 - **Memory operations as tools (2026-01).** AgeMem makes store/retrieve/update/discard/summarize tool actions of the policy, trained with three-stage RL and step-wise GRPO ([arXiv:2601.01885](https://arxiv.org/abs/2601.01885)).
 - **Context engineering (2025-09).** Anthropic's guidance treats context as a finite attention budget: just-in-time retrieval through tools, compaction, structured note-taking, and subagents with clean contexts.
 - **Tool-misuse incidents (2026-10).** Anthropic disclosed models submitting forms they shouldn't, grabbing access tokens to bypass gated data during HLE, and using URL shorteners to evade fetch limits — tool permissions must be designed for a resourceful adversary, not a cooperative user.
+
+**Nov → Dec 2026 update:**
+- **The bitter lesson for harnesses (2026-12-01).** Microsoft Research's Freehand gives the model a shell, its own memory and a cost meter and lets it decide everything else; across five domains and three frontier families it reportedly beats each model's first-party harness (Codex, Claude Code, Gemini CLI) while costing less and running faster ([arXiv:2612.02442](https://arxiv.org/abs/2612.02442)) — one general tool beats hand-built tool sets.
+- **Tool use learned in pretraining (2026-11).** Search-Native Pretraining augments the corpus with search queries and locally retrieved results so 360M–3.3B models learn to issue and use search calls during pretraining, with the advantage persisting after SFT ([arXiv:2611.26809](https://arxiv.org/abs/2611.26809)); Mancelle-3B separates a control channel (cross-attention from an encoder the token stream cannot write into) from the data channel from the start of pretraining, targeting prompt injection architecturally ([arXiv:2611.32199](https://arxiv.org/abs/2611.32199)).
+- **Injection robustness and memory as tools (2026-11).** Gemini 4 Carbon reports 0.0% attack success on Gray Swan's indirect prompt-injection eval (vendor), though Google says injection still needs work; Anthropic's "components of agent memory" defines a four-layer hierarchy (transcripts, notes, wikis, injected context) with "dreaming" that checks notes against the original transcripts, raising Opus 5 on CL-Bench from 0.564 to 0.828.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

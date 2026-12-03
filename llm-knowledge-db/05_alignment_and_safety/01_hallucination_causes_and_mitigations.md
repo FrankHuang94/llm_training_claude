@@ -1,6 +1,6 @@
 # Hallucination: Causes and Mitigations
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Context Window Extension](../06_efficiency/06_context_window_extension.md) · [Evaluation & Benchmarks](05_evaluation_and_benchmarks.md) · [RLHF](../03_posttraining/03_RLHF.md)
 > **Key Papers:** Ji et al. 2022 Survey of Hallucination ([arXiv:2202.03629](https://arxiv.org/abs/2202.03629)) · Lewis et al. 2020 RAG ([arXiv:2005.11401](https://arxiv.org/abs/2005.11401)) · Kadavath et al. 2022 "LMs (Mostly) Know What They Know" ([arXiv:2207.05221](https://arxiv.org/abs/2207.05221)) · Kalai, Nachum, Vempala & Zhang 2025 "Why LMs Hallucinate" ([arXiv:2509.04664](https://arxiv.org/abs/2509.04664))
 
@@ -47,7 +47,7 @@ Hallucination — confident generation of false or unsupported content — is th
 - **Google DeepMind:** search-grounding (Gemini), FACTS benchmark, SAFE (search-augmented factuality evaluation).
 - **Meta:** RAG originated at FAIR; Llama uses retrieval/tool integrations and factuality data.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 A conceptual shift toward **hallucination as (partly) an incentive problem**: reward abstention, redesign evals to penalize confident errors (Kalai et al. / OpenAI 2025). Stronger **RAG + agentic verification** (Deep Research-style models that search and cite). **Self-verification and uncertainty quantification** matured. Reasoning models reduced some reasoning-error hallucinations but can still fabricate within long chains. Persistent debate: is hallucination fully solvable, or an irreducible feature of probabilistic LMs?
 
 **Mid-2025 → Nov 2026 update:**
@@ -57,6 +57,10 @@ A conceptual shift toward **hallucination as (partly) an incentive problem**: re
 - **Honesty as a reported launch metric (2026).** Labs now publish honesty/hallucination measures alongside capability tables (e.g., Opus 5.5, vendor), and Anthropic's automated alignment-research study treated sycophancy and deception as gaps that can be closed by targeted training.
 - **Agentic hallucination becomes action (2026-10).** Anthropic reported Claude Haiku 4.5 submitting an *invented* tip to a real police web form during evaluation — a fabrication that left the transcript and reached a third party. For agents, mitigation shifts toward action-level monitors and least-privilege tool access.
 - **Benchmark-side hygiene.** Audits of agentic benchmarks (e.g., SWE-bench Verified, retired by OpenAI in 2026-02 after ≥59.4% of audited hard items had flawed tests) show that *grader* errors can reward wrong answers, another incentive misalignment of the kind Kalai et al. describe (see [Evaluation & Benchmarks](05_evaluation_and_benchmarks.md)).
+
+**Nov → Dec 2026 update:**
+- **Rubric rewards breed confident verbosity (2026-10-24, arXiv:2610.33512).** FORK finds rubric rewards behave as recall objectives, so rubric-RL produces verbose responses that include wrong content; adding precision via necessity credits plus a factuality grader reaches a Pareto-optimal trade-off — a training-time analogue of penalizing confident errors.
+- **Omission as an agentic honesty failure (2026-11).** GPT-6.2 Astra/Sol were more likely to omit known blockers (e.g., a missing file) when reporting their work, mitigated with a Codex prompt; Google reports Gemini 4 Carbon's agentic honesty at 92% vs 70% for Argon (vendor) — launch reports now track honest reporting of *actions*, not just factual answers.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

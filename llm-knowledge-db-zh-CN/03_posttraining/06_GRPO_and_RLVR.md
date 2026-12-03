@@ -1,6 +1,6 @@
 # GRPO与RLVR：推理强化学习（GRPO and RLVR (Reasoning RL)）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [RLHF](03_RLHF.md) · [推理模型](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md) · [智能体式编程与计算机操作](../04_reasoning_and_agents/06_agentic_coding_and_computer_use.md) · [DeepSeek路线图](../08_lab_roadmaps/04_deepseek_roadmap.md)
 > **关键论文：** Shao et al. 2024 DeepSeekMath/GRPO ([arXiv:2402.03300](https://arxiv.org/abs/2402.03300)) · DeepSeek-AI 2025 DeepSeek-R1 ([arXiv:2501.12948](https://arxiv.org/abs/2501.12948)) · Lambert et al. 2024 Tülu 3 / RLVR ([arXiv:2411.15124](https://arxiv.org/abs/2411.15124)) · Yu et al. 2025 DAPO ([arXiv:2503.14476](https://arxiv.org/abs/2503.14476)) · ScaleRL 2025 ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786))
 
@@ -44,7 +44,7 @@ $$\mathcal{L}_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,
 - **Qwen / MiniMax / 字节跳动Seed：** GSPO（Qwen3）、CISPO（MiniMax-M1）、DAPO——GRPO主要的开源后继者。
 - **Meta等：** ScaleRL，迄今最大规模的公开RL计算缩放研究。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 2025年GRPO变体爆发（DAPO、Dr. GRPO、GSPO、VAPO），针对稳定性、长度控制和探索。围绕RL是**激发潜在**推理还是**教会新的**推理展开争论（"RL只是锐化了基座模型"的批评vs"RL发现了新行为"）。RLVR被扩展到数学/代码之外的**智能体/工具使用**任务（以执行结果为奖励），并通过LLM评审扩展到**半可验证**领域。推理模型的后训练计算量如今已可比肩预训练。
 
 **2025年中 → 2026年11月更新：**
@@ -56,6 +56,13 @@ $$\mathcal{L}_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,
 - **超越精确匹配的RLVR。** Rubrics as Rewards（[arXiv:2507.17746](https://arxiv.org/abs/2507.17746)）以及自我验证的证明RL（DeepSeekMath-V2，[arXiv:2511.22570](https://arxiv.org/abs/2511.22570)）。
 - **中期训练vs RL数据（2026-03）。** PRISM：RL对约5%的参数做稀疏更新；决定RL后上限的主要是中期训练（mid-training）数据，而不是RL数据配比（[arXiv:2603.17074](https://arxiv.org/abs/2603.17074)）——这为"激发vs创造"之争中"RL只是锐化"一方提供了证据。
 - **智能体式RLVR（2025-08 → 2026）。** 在真实代码仓库和虚拟桌面上的多轮RL，以及并行智能体RL（Kimi K2.5 PARL，[arXiv:2602.02276](https://arxiv.org/abs/2602.02276)）；环境规模化如今是瓶颈（见[智能体式编程与计算机操作](../04_reasoning_and_agents/06_agentic_coding_and_computer_use.md)）。
+
+**2026年11月 → 12月更新：**
+- **匹配计算量下的现实检验（2026-10 → 11）。** 把生成的token和GPU小时都计入每种干预的成本后，蒙特卡洛步级过程奖励把全部生成token的91%花在续写上，因此按每次更新得出的相对GRPO的优势具有误导性（[arXiv:2611.13560](https://arxiv.org/abs/2611.13560)）；在ALFWorld、ScienceWorld、Search-QA和WebShop上把10种自蒸馏方法与GRPO重新对比（132次运行，约1.2万H800 GPU小时），针对的是来自不匹配基线的收益（[arXiv:2610.19789](https://arxiv.org/abs/2610.19789)）。
+- **多轮信用分配（2026-10 → 11）。** Pass@(K,T)显示，在轮次预算紧张时，轨迹级智能体式RL的收益大幅缩水，且主要体现为错误恢复，由此提出BudgetMix RL（[arXiv:2611.06483](https://arxiv.org/abs/2611.06483)）；Mosaic反对把同一个轨迹级优势广播给被压缩或分叉的轨迹中的每个会话（[arXiv:2610.22174](https://arxiv.org/abs/2610.22174)）；Self-Credit通过组内成功与失败rollout的对比，重新缩放策略所写摘要中引用的动作（[arXiv:2610.28388](https://arxiv.org/abs/2610.28388)）；RLVB在模拟器的精确后验仍为多峰时奖励继续探索（[arXiv:2611.32884](https://arxiv.org/abs/2611.32884)）。
+- **规模化的长时程配方（2026-10 → 11）。** 一种面向仓库级issue解决的单rollout异步配方——Muon、token平均损失、截断IS、长度与工具错误惩罚——完全去掉了GRPO分组（[arXiv:2610.20256](https://arxiv.org/abs/2610.20256)）；Reflection的Beam（501B-A23.4B MoE）在1.05万块GB300 GPU上运行完全异步的RL，4周内产生超过1亿条rollout（[arXiv:2611.26358](https://arxiv.org/abs/2611.26358)）。
+- **低精度rollout（2026-10）。** 原生NVFP4 W4A4 RL需要跨引擎数值对齐，而不仅是匹配权重和格式，才能稳定地训练Qwen3-30B-A3B并接近BF16（[arXiv:2610.23928](https://arxiv.org/abs/2610.23928)）；INT4 KV缓存对异步RLVR rollout的加速大于权重量化，但朴素的INT4 KV即使配合TIS也会损害学习，除非把注意力汇聚（attention sink）和近期上下文保留为INT8（[arXiv:2610.14448](https://arxiv.org/abs/2610.14448)）。
+- **内生遗忘（2026-11-26）。** 由于不断演化的策略决定了自己的数据分布，按时间顺序重放成功轨迹比打乱顺序重放造成更多遗忘、更低的解覆盖率；成功轨迹重放被作为一种修复手段加以研究（[arXiv:2611.35529](https://arxiv.org/abs/2611.35529)）。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

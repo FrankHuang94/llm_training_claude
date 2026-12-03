@@ -1,6 +1,6 @@
 # Instruction Tuning
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Supervised Fine-Tuning](01_supervised_finetuning_SFT.md) · [Synthetic Data Generation](../01_data/04_synthetic_data_generation.md) · [Post-Training Overview](00_posttraining_overview.md)
 > **Key Papers:** Wei et al. 2021 FLAN ([arXiv:2109.01652](https://arxiv.org/abs/2109.01652)) · Sanh et al. 2021 T0 ([arXiv:2110.08207](https://arxiv.org/abs/2110.08207)) · Chung et al. 2022 Scaling Instruction-Finetuning ([arXiv:2210.11416](https://arxiv.org/abs/2210.11416)) · Wang et al. 2022 Super-NaturalInstructions ([arXiv:2204.07705](https://arxiv.org/abs/2204.07705))
 
@@ -35,7 +35,7 @@ Instruction tuning is a specific, influential form of SFT: fine-tuning on a *lar
 - **AllenAI/community** drove open instruction datasets (Tülu, SNI, Open-Instruct) and systematic mixture studies; OLMo 3 (2025-11) released fully open Instruct and Think variants with data and checkpoints.
 - **Meta/Mistral/DeepSeek/Qwen** blend instruction, conversational, and synthetic reasoning data in their SFT stages.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 The frontier shifted from human task collections to **synthetic, evolved, and reasoning-rich** instruction data (Evol-Instruct, Orca, long-CoT distillation). **Tülu** (AllenAI) provided open, rigorous studies of instruction-tuning mixtures and their interaction with DPO. The line between "instruction tuning" and "chat SFT" blurred; the durable insight — **instruction-following generalizes across tasks and benefits from CoT** — underpins all modern assistants.
 
 **Mid-2025 → Nov 2026 update:**
@@ -45,6 +45,11 @@ The frontier shifted from human task collections to **synthetic, evolved, and re
 - **Instructions become rewards (2025-07).** Rubrics as Rewards ([arXiv:2507.17746](https://arxiv.org/abs/2507.17746)) converts each instruction into an instance-specific checklist scored by an LLM judge: up to +31% relative on HealthBench over Likert-style judging.
 - **Repository-level instructions standardized (2025-12 → 2026-10).** AGENTS.md (OpenAI) and Agent Skills (SKILL.md folders with progressive disclosure) joined the Linux Foundation's Agentic AI Foundation, making "follow the project's instruction files" a trained behavior for coding agents (see [Agentic Coding & Computer Use](../04_reasoning_and_agents/06_agentic_coding_and_computer_use.md)).
 - **Recovering instruction-following after specialization.** On-policy distillation restored instruction-following lost during domain midtraining (Thinking Machines, 2025-10).
+
+**Nov → Dec 2026 update:**
+- **Instruction-following verifiers get hacked (2026-10).** IF verifiers give full credit to near-empty answers, so RLVR checkpoints trained on them gain constraint satisfaction while losing answer quality; CALIF adds a calibrated likelihood bonus ([arXiv:2610.19525](https://arxiv.org/abs/2610.19525)). FORK finds rubric rewards behave as recall objectives that favor verbose responses with wrong content, and adds precision via necessity credits plus a factuality grader ([arXiv:2610.33512](https://arxiv.org/abs/2610.33512)).
+- **Instructions on a separate channel (2026-11-24).** MIT's Mancelle-3B separates the control channel from the data channel from the start of pretraining: an encoder of upcoming-text features feeds the model through cross-attention, and the token stream cannot write back into it — instruction/data separation built into the architecture, aimed at prompt injection and in-context drift ([arXiv:2611.32199](https://arxiv.org/abs/2611.32199)).
+- **Safety-instruction benchmarks leak into training (2026-10-18).** Labeling the same ~53K prompts under two definitions of "unsafe" shows guardrail benchmark scores largely measure which definition a model was trained on, and the training pools already contained 82–88% of two over-refusal benchmarks ([arXiv:2610.25060](https://arxiv.org/abs/2610.25060)).
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

@@ -1,6 +1,6 @@
 # Rejection Sampling and Best-of-N
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [GRPO & RLVR](06_GRPO_and_RLVR.md) · [Inference-Time Scaling](../04_reasoning_and_agents/02_inference_time_scaling.md) · [Reward Modeling](04_reward_modeling.md)
 > **Key Papers:** Dong et al. 2023 RAFT ([arXiv:2304.06767](https://arxiv.org/abs/2304.06767)) · Zelikman et al. 2022 STaR ([arXiv:2203.14465](https://arxiv.org/abs/2203.14465)) · Touvron et al. 2023 Llama 2 (rejection sampling) ([arXiv:2307.09288](https://arxiv.org/abs/2307.09288)) · Nakano et al. 2021 WebGPT (best-of-N) ([arXiv:2112.09332](https://arxiv.org/abs/2112.09332))
 
@@ -34,7 +34,7 @@ Use **verifiers** (math/code/exact-match) as the selector wherever possible; oth
 - **Anthropic:** reports agentic-coding scores with and without "parallel test-time compute" (BoN-style selection over agent attempts) and trains for self-verification of the model's own code.
 - **Google DeepMind/AllenAI:** expert-iteration and STaR-style self-improvement for reasoning and formal math.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 Rejection sampling became a **standard bridge** between SFT and RL: generate with the current model, **verify/score, keep winners, SFT, repeat** — used to bootstrap reasoning data for R1/o1-style models and to create distillation corpora. Combined with **inference-time scaling** research (how BoN/self-consistency/verifier-guided search trade compute for accuracy) and with **RLVR** (the on-policy, gradient-based generalization). The simplicity and stability of rejection sampling keep it popular even as RL methods mature.
 
 **Mid-2025 → Nov 2026 update:**
@@ -44,6 +44,10 @@ Rejection sampling became a **standard bridge** between SFT and RL: generate wit
 - **Scaled self-verification as the selector (2025-11 → 2026).** DeepSeekMath-V2 rewards a generator for finding and fixing its own errors and scales verifier compute ([arXiv:2511.22570](https://arxiv.org/abs/2511.22570)); Anthropic reports Opus 4.8 is ~4× less likely than Opus 4.7 to let flaws in its own code pass.
 - **Attacking the coverage limit with self-play.** Absolute Zero ([arXiv:2505.03335](https://arxiv.org/abs/2505.03335)) has one model propose maximally learnable code-reasoning tasks and solve them with an executor as verifier; SPICE ([arXiv:2510.24684](https://arxiv.org/abs/2510.24684)) grounds proposer/solver self-play in a document corpus to avoid collapse.
 - **Synthesized verifiable tasks (2026).** KAT-Coder-V2.5 uses agent-built verifiable repository tasks plus multi-teacher on-policy distillation ([arXiv:2607.05471](https://arxiv.org/abs/2607.05471)) — rejection sampling's selector problem moves into environment construction.
+
+**Nov → Dec 2026 update:**
+- **Replaying successes: order matters (2026-11-26).** Microsoft Research argues on-policy RL forgets because the evolving policy sets its own data distribution: replaying a run's successful traces in temporal order causes more forgetting and lower solution coverage than replaying them shuffled, and successful-trajectory replay is studied as a fix ([arXiv:2611.35529](https://arxiv.org/abs/2611.35529)) — directly relevant to iterative keep-the-winners-and-retrain loops.
+- **Offline student samples and self-distillation, re-checked (2026-10).** Distilling on offline rollouts from the initial student beats standard OPD in 14 of 17 teacher–student pairs, with an 11.4× training speedup (Semi-OPD, [arXiv:2610.11291](https://arxiv.org/abs/2610.11291)); a controlled re-run of 10 self-distillation methods against GRPO on ALFWorld, ScienceWorld, Search-QA and WebShop at three model sizes (132 runs, ~12K H800 GPU-hours) targets published gains that came from mismatched baselines ([arXiv:2610.19789](https://arxiv.org/abs/2610.19789)).
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

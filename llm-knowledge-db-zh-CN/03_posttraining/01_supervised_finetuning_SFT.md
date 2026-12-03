@@ -1,6 +1,6 @@
 # 监督微调（Supervised Fine-Tuning, SFT）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [后训练概述](00_posttraining_overview.md) · [指令微调](02_instruction_tuning.md) · [合成数据生成](../01_data/04_synthetic_data_generation.md) · [LoRA及其变体](../06_efficiency/01_LoRA_and_variants.md)
 > **关键论文：** Ouyang et al. 2022 InstructGPT ([arXiv:2203.02155](https://arxiv.org/abs/2203.02155)) · Zhou et al. 2023 LIMA ("Less Is More for Alignment") ([arXiv:2305.11206](https://arxiv.org/abs/2305.11206)) · Taori et al. 2023 Alpaca · Chung et al. 2022 Scaling Instruction-Finetuning (FLAN) ([arXiv:2210.11416](https://arxiv.org/abs/2210.11416)) · Midtraining Bridges Pretraining and Posttraining 2025 ([arXiv:2510.14865](https://arxiv.org/abs/2510.14865))
 
@@ -43,7 +43,7 @@ $$\mathcal{L}_{SFT}=-\sum_{i\in \text{response}}\log p_\theta(x_i\mid x_{<i})$$
 - **Anthropic：** SFT作为为Constitutional AI / RLAIF提供输入的监督阶段；2026年的宪法被用于生成由Claude撰写的合成训练数据。
 - **Thinking Machines：** LoRA与全量微调的对比研究以及同策略蒸馏研究，重新界定了SFT应该做什么、不应该做什么。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 领域转向了**合成的、经过验证的、推理密集的SFT**数据以及**长CoT SFT**（在RL之前，从R1/o1式教师蒸馏推理轨迹作为冷启动——DeepSeek-R1使用了少量高质量长CoT SFT来引导RL）。"**先SFT后RL**"仍是标准做法，争论点在于如果后面接强RL，到底需要多少SFT（R1-Zero完全跳过了SFT）。质量优先于数量（LIMA）如今已是共识。
 
 **2025年中 → 2026年11月更新：**
@@ -53,6 +53,11 @@ $$\mathcal{L}_{SFT}=-\sum_{i\in \text{response}}\log p_\theta(x_i\mid x_{<i})$$
 - **SFT穿插在RL之中。** ComputerRL的"Entropulse"在长时程智能体式RL中交替进行RL与SFT阶段以恢复熵（[arXiv:2508.14040](https://arxiv.org/abs/2508.14040)）；Nebius的SWE智能体在多轮DAPO之前，先在真实代码仓库轨迹上做拒绝采样微调（[arXiv:2508.03501](https://arxiv.org/abs/2508.03501)）。
 - **混合模式SFT。** 同一套权重如今同时服务思考与非思考模式（DeepSeek-V3.1，2025-08；V4的Thinking/Non-Thinking，2026-04），模板设计因此转向显式的模式token。
 - **蒸馏防御（2026）。** Anthropic Opus 5.5的"保留思考"阻止API用户通过编辑先前上下文来提取推理过程，Fable 5的分类器会把疑似蒸馏的请求路由走——减少了可用于SFT的前沿长CoT轨迹供给。
+
+**2026年11月 → 12月更新：**
+- **蒸馏何时需要同策略？（2026-10 → 11）。** 在初始学生模型的离线rollout上做蒸馏，在17组教师–学生组合（1.5B–235B）中有14组优于标准OPD（准确率最高提升13.6%，提速11.4倍；Semi-OPD，[arXiv:2610.11291](https://arxiv.org/abs/2610.11291)），而在OPD之前先做离线蒸馏一开始未必提高准确率，却会放大之后的OPD收益（[arXiv:2611.08016](https://arxiv.org/abs/2611.08016)）——SFT式蒸馏与OPD是互补关系。
+- **自蒸馏与多教师蒸馏（2026-10 → 11）。** Google的On-Policy Self-Training无需数据：仅从主题描述出发，模型自己生成查询和特权推理轨迹，在多个领域上提升，同时保持其他方面的能力（[arXiv:2610.32770](https://arxiv.org/abs/2610.32770)）；StepFun的P²-MOPD联合优化学生/专家混合系数与学生权重，在1.7B和4B规模上用一半步数就超过了MOPD的最终平均恢复率（[arXiv:2611.03953](https://arxiv.org/abs/2611.03953)）；Meituan开源的LongCat-2.5采用多教师蒸馏（智能体、推理和交互三类教师），使用全词表KL。
+- **蒸馏防御收紧（2026-11）。** Fable 5.2的反蒸馏措施使蒸馏者可获取的数据减少90–99%，保留思考现已覆盖所有API账户；提取GPT-6.2私有推理的尝试成功率不到1%，OpenAI发布了"Combatting adversarial distillation"（11-20）——与此同时，Meta公开用Muse Wonder训练专门的产品模型。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

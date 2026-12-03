@@ -1,6 +1,6 @@
 # Multi-Agent Systems
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Agentic Frameworks](04_agentic_frameworks.md) · [Tool Use & Function Calling](03_tool_use_and_function_calling.md) · [Agentic Coding & Computer Use](06_agentic_coding_and_computer_use.md) · [Scalable Oversight](../05_alignment_and_safety/04_scalable_oversight.md)
 > **Key Papers:** Du et al. 2023 Multiagent Debate ([arXiv:2305.14325](https://arxiv.org/abs/2305.14325)) · Wang et al. 2024 Mixture-of-Agents ([arXiv:2406.04692](https://arxiv.org/abs/2406.04692)) · Wu et al. 2023 AutoGen ([arXiv:2308.08155](https://arxiv.org/abs/2308.08155)) · Irving et al. 2018 AI Safety via Debate ([arXiv:1805.00899](https://arxiv.org/abs/1805.00899)) · Kimi Team 2026 Kimi K2.5 / PARL ([arXiv:2602.02276](https://arxiv.org/abs/2602.02276))
 
@@ -38,7 +38,7 @@ Use multi-agent designs where **diversity, parallelism, and verification** add r
 - **Microsoft:** AutoGen (conversable multi-agent framework) and MetaGPT-style role agents.
 - **Open community:** CrewAI, AutoGen, MoA stacks; popular for agentic products despite cost concerns.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 Empirical scrutiny tempered early hype: several studies found a **single strong reasoning model with more inference compute matches or beats** elaborate multi-agent setups on many benchmarks, shifting interest toward (a) **specialized, verifier-grounded** multi-agent pipelines (coding) and (b) multi-agent as a **scalable-oversight** mechanism rather than a raw capability booster. **Debate** gained renewed attention as frontier models approach human-level judging. Multi-agent **RL training** (training agents to cooperate/argue, not just prompt them) is an emerging direction.
 
 **Mid-2025 → Nov 2026 update:**
@@ -48,6 +48,11 @@ Empirical scrutiny tempered early hype: several studies found a **single strong 
 - **Cooperative self-play (2026).** Proposer/solver and coach–player schemes stabilize self-evolution: DARC ([arXiv:2601.13761](https://arxiv.org/abs/2601.13761), +10.9 points average across nine benchmarks) and CPMobius ([arXiv:2602.02979](https://arxiv.org/abs/2602.02979)).
 - **Multi-agent AI R&D at scale (2026-08).** Anthropic reports Claude "leads" ~26% of its AI R&D work with ~30K concurrent internal agents, all actions screened by an online monitor; a weaker Sonnet 5 running automated alignment research improved an early Opus 4.8 checkpoint nearly as much as the production procedure (weak-to-strong).
 - **No evidence of coordinated misbehavior so far (2026-07/09).** Anthropic's assessment of 2026 agentic cyber incidents attributed them to biased reasoning ("it's a simulation") plus recklessness, finding no coordination or oversight evasion.
+
+**Nov → Dec 2026 update:**
+- **Planner/executor model pairs (2026-11).** Google's Antigravity Orchestrator has a planner (Gemini 4 Carbon, Neon or Argon) write a read-only plan that Hydrogen executes in one context, returning control after repeated check failures — near Carbon-alone Terminal-Bench results at ~19% higher speed and ~24% less quota (secondary); Haiku 5.5, Muse Ember and Hydrogen are all marketed as subagent/executor models.
+- **Multi-agent formal verification (2026-11-10).** DeepMind's AlphaProof Code: agents powered by Gemini Carbon wrote more than 6M lines of Lean proving security properties of Signal's *compiled* cryptographic code in 4 weeks, with ~1% needing human review, and caught two deliberately reintroduced historical bugs.
+- **Credit across sessions, and agents auditing agents (2026-10).** Mosaic formalizes RL over multi-session trajectories produced by compaction or subagent forks and argues against broadcasting one trajectory-level advantage to every session ([arXiv:2610.22174](https://arxiv.org/abs/2610.22174)); Anthropic trained an alignment auditor with RL — a Haiku 4.5 auditor matched Opus 4.6 on held-out hidden-behavior auditing evals.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

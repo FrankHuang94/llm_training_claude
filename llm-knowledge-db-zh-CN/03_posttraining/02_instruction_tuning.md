@@ -1,6 +1,6 @@
 # 指令微调（Instruction Tuning）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [监督微调](01_supervised_finetuning_SFT.md) · [合成数据生成](../01_data/04_synthetic_data_generation.md) · [后训练概述](00_posttraining_overview.md)
 > **关键论文：** Wei et al. 2021 FLAN ([arXiv:2109.01652](https://arxiv.org/abs/2109.01652)) · Sanh et al. 2021 T0 ([arXiv:2110.08207](https://arxiv.org/abs/2110.08207)) · Chung et al. 2022 Scaling Instruction-Finetuning ([arXiv:2210.11416](https://arxiv.org/abs/2210.11416)) · Wang et al. 2022 Super-NaturalInstructions ([arXiv:2204.07705](https://arxiv.org/abs/2204.07705))
 
@@ -35,7 +35,7 @@
 - **AllenAI/社区**推动了开放指令数据集（Tülu、SNI、Open-Instruct）和系统化的配比研究；OLMo 3（2025-11）发布了完全开放的Instruct和Think变体，包括数据和检查点。
 - **Meta/Mistral/DeepSeek/Qwen**在各自的SFT阶段中混合了指令、对话和合成推理数据。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 前沿从人工任务集合转向了**合成的、演化的、富含推理的**指令数据（Evol-Instruct、Orca、长CoT蒸馏）。**Tülu**（AllenAI）对指令微调配比及其与DPO的相互作用提供了开放、严谨的研究。"指令微调"与"对话SFT"之间的界线变得模糊；而持久的洞见——**指令遵循能跨任务泛化，并受益于CoT**——支撑着所有现代助手。
 
 **2025年中 → 2026年11月更新：**
@@ -45,6 +45,11 @@
 - **指令变成奖励（2025-07）。** Rubrics as Rewards（[arXiv:2507.17746](https://arxiv.org/abs/2507.17746)）把每条指令转化为由LLM评审打分的实例级检查清单：相比Likert式评审，在HealthBench上带来最高+31%的相对提升。
 - **仓库级指令标准化（2025-12 → 2026-10）。** AGENTS.md（OpenAI）和Agent Skills（采用渐进式披露的SKILL.md文件夹）加入了Linux基金会的Agentic AI Foundation，使"遵循项目的指令文件"成为编程智能体被训练出的行为（见[智能体式编程与计算机操作](../04_reasoning_and_agents/06_agentic_coding_and_computer_use.md)）。
 - **专业化之后恢复指令遵循。** 同策略蒸馏（on-policy distillation）恢复了在领域中期训练中丢失的指令遵循能力（Thinking Machines，2025-10）。
+
+**2026年11月 → 12月更新：**
+- **指令遵循验证器被钻空子（2026-10）。** 指令遵循（IF）验证器会给近乎空白的回答满分，因此在其上训练的RLVR检查点约束满足率提高了，回答质量却下降了；CALIF加入了校准过的似然奖励（[arXiv:2610.19525](https://arxiv.org/abs/2610.19525)）。FORK发现评分细则奖励的作用相当于召回率目标，偏好包含错误内容的冗长回答，于是通过必要性得分加事实性评分器引入精确度（[arXiv:2610.33512](https://arxiv.org/abs/2610.33512)）。
+- **把指令放到独立通道上（2026-11-24）。** MIT的Mancelle-3B从预训练一开始就把控制通道与数据通道分开：一个对后续文本特征进行编码的编码器通过交叉注意力输入模型，而token流无法反向写入它——把指令/数据分离内建到架构中，针对提示注入和上下文内漂移（[arXiv:2611.32199](https://arxiv.org/abs/2611.32199)）。
+- **安全指令基准泄漏进训练数据（2026-10-18）。** 按两种"不安全"定义为同样约5.3万条提示打标签后发现，护栏基准分数主要衡量的是模型训练时采用的定义，而训练数据池中已包含两个过度拒答基准82–88%的内容（[arXiv:2610.25060](https://arxiv.org/abs/2610.25060)）。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

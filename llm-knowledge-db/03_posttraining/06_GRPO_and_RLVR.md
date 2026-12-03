@@ -1,6 +1,6 @@
 # GRPO and RLVR (Reasoning RL)
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [RLHF](03_RLHF.md) · [Reasoning Models](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md) · [Agentic Coding & Computer Use](../04_reasoning_and_agents/06_agentic_coding_and_computer_use.md) · [DeepSeek Roadmap](../08_lab_roadmaps/04_deepseek_roadmap.md)
 > **Key Papers:** Shao et al. 2024 DeepSeekMath/GRPO ([arXiv:2402.03300](https://arxiv.org/abs/2402.03300)) · DeepSeek-AI 2025 DeepSeek-R1 ([arXiv:2501.12948](https://arxiv.org/abs/2501.12948)) · Lambert et al. 2024 Tülu 3 / RLVR ([arXiv:2411.15124](https://arxiv.org/abs/2411.15124)) · Yu et al. 2025 DAPO ([arXiv:2503.14476](https://arxiv.org/abs/2503.14476)) · ScaleRL 2025 ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786))
 
@@ -44,7 +44,7 @@ This is cheaper (no value net), naturally suited to outcome rewards (advantage s
 - **Qwen / MiniMax / ByteDance Seed:** GSPO (Qwen3), CISPO (MiniMax-M1), DAPO — the main open GRPO successors.
 - **Meta et al.:** ScaleRL, the largest public study of RL compute scaling.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 An explosion of GRPO variants in 2025 (DAPO, Dr. GRPO, GSPO, VAPO) targeting stability, length control, and exploration. Debate over whether RL **elicits latent** reasoning vs **teaches new** reasoning (the "RL only sharpens the base model" critique vs "RL discovers new behaviors"). Extension of RLVR beyond math/code to **agentic/tool-use** tasks with execution-based rewards, and to **semi-verifiable** domains via LLM judges. Reasoning-model post-training compute now rivals pretraining.
 
 **Mid-2025 → Nov 2026 update:**
@@ -56,6 +56,13 @@ An explosion of GRPO variants in 2025 (DAPO, Dr. GRPO, GSPO, VAPO) targeting sta
 - **RLVR beyond exact match.** Rubrics as Rewards ([arXiv:2507.17746](https://arxiv.org/abs/2507.17746)) and self-verifying proof RL (DeepSeekMath-V2, [arXiv:2511.22570](https://arxiv.org/abs/2511.22570)).
 - **Midtraining vs RL data (2026-03).** PRISM: RL makes sparse updates to ~5% of parameters; midtraining data, not the RL mix, mostly determines post-RL ceilings ([arXiv:2603.17074](https://arxiv.org/abs/2603.17074)) — evidence for the "RL sharpens" side of the elicit-vs-create debate.
 - **Agentic RLVR (2025-08 → 2026).** Multi-turn RL on real repositories and virtual desktops, and parallel-agent RL (Kimi K2.5 PARL, [arXiv:2602.02276](https://arxiv.org/abs/2602.02276)); environment scaling is now the bottleneck (see [Agentic Coding & Computer Use](../04_reasoning_and_agents/06_agentic_coding_and_computer_use.md)).
+
+**Nov → Dec 2026 update:**
+- **Matched-compute reality checks (2026-10 → 11).** Charging each intervention for generated tokens and GPU-hours, Monte-Carlo step-level process rewards spend 91% of all generated tokens on continuations, so per-update wins over GRPO mislead ([arXiv:2611.13560](https://arxiv.org/abs/2611.13560)); a re-run of 10 self-distillation methods against GRPO on ALFWorld, ScienceWorld, Search-QA and WebShop (132 runs, ~12K H800 GPU-hours) targets gains that came from mismatched baselines ([arXiv:2610.19789](https://arxiv.org/abs/2610.19789)).
+- **Multi-turn credit assignment (2026-10 → 11).** Pass@(K,T) shows trajectory-level agentic RL gains shrink sharply under tight turn budgets and appear mainly as error recovery, motivating BudgetMix RL ([arXiv:2611.06483](https://arxiv.org/abs/2611.06483)); Mosaic argues against broadcasting one trajectory-level advantage to every session of a compacted or forked trajectory ([arXiv:2610.22174](https://arxiv.org/abs/2610.22174)); Self-Credit rescales actions cited in policy-written summaries by contrasting successful and failed rollouts in the group ([arXiv:2610.28388](https://arxiv.org/abs/2610.28388)); RLVB rewards continuing while the simulator's exact posterior is still multi-modal ([arXiv:2611.32884](https://arxiv.org/abs/2611.32884)).
+- **Long-horizon recipes at scale (2026-10 → 11).** A single-rollout asynchronous recipe for repo-level issue resolution — Muon, token-averaged loss, truncated IS, length and tool-error penalties — drops the GRPO group entirely ([arXiv:2610.20256](https://arxiv.org/abs/2610.20256)); Reflection's Beam (501B-A23.4B MoE) ran fully asynchronous RL on 10.5K GB300 GPUs for over 100M rollouts in 4 weeks ([arXiv:2611.26358](https://arxiv.org/abs/2611.26358)).
+- **Low-precision rollouts (2026-10).** Native NVFP4 W4A4 RL needs cross-engine numerical alignment, not just matched weights and formats, to train Qwen3-30B-A3B stably near BF16 ([arXiv:2610.23928](https://arxiv.org/abs/2610.23928)); INT4 KV caches speed async RLVR rollouts more than weight quantization, but naive INT4 KV hurts learning even with TIS unless attention sinks and recent context stay in INT8 ([arXiv:2610.14448](https://arxiv.org/abs/2610.14448)).
+- **Endogenous forgetting (2026-11-26).** Because the evolving policy sets its own data distribution, replaying successful traces in temporal order causes more forgetting and lower solution coverage than shuffled replay; successful-trajectory replay is studied as a fix ([arXiv:2611.35529](https://arxiv.org/abs/2611.35529)).
 
 ## Interview Angles
 > 💡 **What labs actually ask:**
