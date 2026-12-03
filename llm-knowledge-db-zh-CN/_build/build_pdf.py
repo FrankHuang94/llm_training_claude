@@ -299,7 +299,7 @@ def main():
     ap.add_argument("--header", default="大语言模型训练知识库 · 简体中文参考译本")
     ap.add_argument("--cover-kicker", default="研究参考 · 技术面试准备")
     ap.add_argument("--cover-note", default="本译本仅供参考；如有歧义，以英文原版（llm-knowledge-db/）为准。")
-    ap.add_argument("--date-line", default="内容更新至 2026 年 11 月")
+    ap.add_argument("--date-line", default="内容更新至 2026 年 12 月")
     ap.add_argument("--preface-title", default="前言与使用说明")
     ap.add_argument("--toc-title", default="目　录")
     ap.add_argument("--chapter-label", default="第 {n} 部分")

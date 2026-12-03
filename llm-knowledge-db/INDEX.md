@@ -1,12 +1,12 @@
 # LLM Training Knowledge Database
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Purpose:** A structured, PhD-level research reference and technical-interview preparation resource covering the full lifecycle of Large Language Model training — foundations, data, pretraining, post-training, reasoning, alignment, efficiency, multimodality, lab strategy, and emerging frontiers.
 > **Audience:** A 5th-year CS PhD candidate targeting research/engineering roles at OpenAI, Anthropic, Google DeepMind, Meta AI, DeepSeek, Mistral, xAI, and peers.
 
-Every topic file follows a consistent template: **Overview → Core Concepts → Key Challenges → Solutions & Current Best Practices → Lab Perspectives → Latest Developments (2023–Nov 2026) → Interview Angles → Open Problems → References.**
+Every topic file follows a consistent template: **Overview → Core Concepts → Key Challenges → Solutions & Current Best Practices → Lab Perspectives → Latest Developments (2023–Dec 2026) → Interview Angles → Open Problems → References.**
 
-> 🆕 **Start here if you studied an earlier version:** [`WHATS_NEW_2026.md`](WHATS_NEW_2026.md) — a one-page digest of what changed from mid-2025 to November 2026 (frontier models, hybrid/sparse attention, trillion-parameter open MoEs, FP4 training, RL scaling, agents, evals, safety frameworks), with links into the topic files.
+> 🆕 **Start here if you studied an earlier version:** [`WHATS_NEW_2026.md`](WHATS_NEW_2026.md) — a one-page digest of what changed from mid-2025 to December 2026, with a dedicated section for the December refresh (frontier models, hybrid/sparse attention, trillion-parameter open MoEs, FP4 training, RL scaling, agents, evals, safety frameworks), with links into the topic files.
 >
 > 🇨🇳 **Simplified Chinese reference translation:** [`../llm-knowledge-db-zh-CN/`](../llm-knowledge-db-zh-CN/) (with a print-ready PDF).
 
@@ -124,4 +124,4 @@ Every topic file follows a consistent template: **Overview → Core Concepts →
 ## Conventions
 - Math uses LaTeX-style inline `$...$` and block `$$...$$` notation.
 - Papers cited with author, year, and arXiv ID where available.
-- Content reflects public information through early November 2026 (major refresh on 2026-11-04). Vendor-reported benchmark numbers are labelled as such; weakly sourced items are hedged.
+- Content reflects public information through early December 2026 (major refresh on 2026-11-04; delta refresh on 2026-12-03). Each file's **Last Updated** date shows when its content last changed — files with no material news in Nov 2026 keep 2026-11-04. Vendor-reported benchmark numbers are labelled as such; weakly sourced items are hedged.

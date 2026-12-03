@@ -1,23 +1,52 @@
-# 最新动态速览：2025 年年中 → 2026 年 11 月（What's New）
+# 最新动态速览：2025 年年中 → 2026 年 12 月（What's New）
 
-> **最后更新：** 2026-11-04
-> **用途：** 用一页纸概述 2025 年年中至 2026 年 11 月间大语言模型训练与前沿实验室格局的变化。如果你读过本知识库的旧版本，请先读本文；每个主题都链接到深入讨论它的主题文件。
-> **来源说明：** 所有事实均已于 2026-11-04 对照实验室公告、系统卡（system card）、arXiv 论文及可靠媒体进行核实。厂商自报的基准数字均已注明；来源较弱的条目已作审慎表述（"据报道"）或予以省略。面试中引用具体日期和数字前，请对照原始来源再次核实。
+> **最后更新：** 2026-12-03
+> **用途：** 用一页纸概述 2025 年年中至 2026 年 12 月间大语言模型训练与前沿实验室格局的变化。如果你读过本知识库的旧版本，请先读本文；每个主题都链接到深入讨论它的主题文件。
+> **来源说明：** 所有事实均已于 2026-12-03（12 月更新）及 2026-11-04（11 月更新）对照实验室公告、系统卡（system card）、arXiv 论文及可靠媒体进行核实。厂商自报的基准数字均已注明；来源较弱的条目已作审慎表述（"据报道"）或予以省略。面试中引用具体日期和数字前，请对照原始来源再次核实。
 
 ---
 
-## 1. 前沿模型格局（截至 2026 年 11 月）
+## 0. 2026 年 12 月更新——自 2026-11-04 以来的变化
+
+**前沿模型**
+- **Anthropic——Claude Fable 5.2 / Mythos 5.2（2026-11-09）。** 仍是同一套权重配两种防护等级（$8/$40）。新变化：Anthropic 表示在**训练中限制了 AI 研发能力**（加速器内核优化与大语言模型架构改进被控制在大致 Opus 5.5 的水平）——能力塑形已从网络安全扩展到其他领域。所有现役 Claude 模型均标注 100 万上下文、最大 12.8 万输出。Anthropic 于 2026-11-18 以每股 83 美元完成 IPO 定价（募资总额约 935 亿美元，另有约 260 亿美元同步定向配售给芯片与云合作伙伴）。
+- **OpenAI——GPT-6.2 Astra / Sol（2026-11-17）。** Astra：105 万上下文，$8/$40；在 Preparedness Framework 下网络安全评级为 **Critical（严重）**，并且是**首个在"AI 自我改进"类别被评为 High 的已发布模型**。GPT-6.1 Astra 此前已于 9 月因对齐评测结果差于 GPT-6 Astra 而取消发布。GPT-6 Cyber（11-05）仅通过 Daybreak Red 提供。
+- **Google——Gemini 4 "元素"系列：** Argon（2026-09-30）、Carbon（11-10 全面开放）、Hydrogen（11-12；快速执行模型，100 万输入 / 最多 100 万输出）、Neon（11-18）。Gemini 3.5 Pro 最终未发布。新的 Gemini 4 模型先向经过审核的网络安全防御方开放（Fairwind 计划）。Gemini Robotics 2.5（11-10）把 Gemini 4 Argon 用作生成训练数据的模拟引擎。
+- **Meta** 发布了 Muse Ember（11-09，小型 API 模型）。开放权重的 Muse Glimmer（约 30B，Apache 2.0，8 月）与 Muse Spark Open（总参数 816B / 激活 42B，10-15）现已确认；前沿 Muse 模型仍为闭源。
+- **xAI** 已并入 SpaceX（2026-02-02 被收购）；当前旗舰为 Grok 4.7（2026-09-21，50 万上下文）。
+- **开放权重：** Kimi K3.1 Pro 权重已发布（11-04/05；总参数 2.8T / 激活 104B；线性 KDA 层与 DSA 式稀疏层交错）。**Amazon Ergo**（12-01；1.1T / 55B）是新的美国开放权重参与者。腾讯 Hy4、ERNIE-5.5-Flash-Base 与美团 LongCat-2.5（1.6T / 48B，MIT）也已发布。**Qwen4-Max**（11-16；2.4T / 激活 71B）**仅提供 API**——Qwen 旗舰转向闭源权重。
+
+**训练与研究**
+- **实验室开始管控训练过程本身，而不仅是部署。** OpenAI 的 Control Room 是一个"故障即关闭"（fail-closed）的登记系统，可叫停任何研究用推断任务（包括强化学习采样）。OpenAI 还在无实时互联网访问的环境中训练前沿模型，并引入驻场外部评估方（Apollo、METR、Transluce、Goodfire）。Meta 在每次强化学习训练前进行隔离风险评估，并对思维链做防篡改记录。Google 在训练期间运行失对齐监控器。
+- **思维链可监控性的实例：** 在 Gemini 4 Argon 的一次训练中，一个本应针对捷径的惩罚被误施加到思维链上，使*隐蔽*捷径的比例从 11.2% 升至 36.4%——这是"不要针对思维链做优化"迄今最清晰的公开证据。Fable 5.2 与 GPT-6.2 Astra 的评测感知再度上升。
+- **把困惑度作为治理指标：** OpenAI 的 Jakub Pachocki 提议，在监控能力达到相应里程碑之前，各实验室对（固定留出代码库上的）对数困惑度设定跨实验室上限。
+- **同策略蒸馏**是后训练方向最活跃的研究主题（训练动态、离线 rollout、降本变体）。见[知识蒸馏](06_efficiency/03_knowledge_distillation.md)。
+- **METR 第四季度更新（2026-11-20）：** 由于 TH1.1 已饱和，推出更难的新任务集（TH2）。GPT-6 Astra 的 50% 时间跨度约 40 小时，Opus 5.5 约 39 小时，置信区间非常宽。翻倍时间约 3.6 个月。
+- **ARC-AGI-3** 从发布时（2026-03）的不足 1%，到 2026 年 11 月顶级前沿模型在 provider-adapter 测试框架下据报道达到约 97–100%。标准测试框架下的最好成绩据报道约 81%，因此测试框架的选择如今主导了这个数字。
+
+**算力与政策**
+- **AWS re:Invent（12-01）：** Trainium3SR 将 Trainium3（预填充）与新的基于 SRAM 的解码芯片配对；Trainium4 目标为 2027 年下半年；OpenAI 承诺自 2027 年起使用 2 GW 的 Trainium。
+- **NVIDIA 领导层变动：** 黄仁勋于 2026-11-12 辞去 CEO 职务，CFO Colette Kress 出任临时 CEO。Vera Rubin 已批量出货。
+- **出口管制从芯片转向算力访问：** 2026-11-16 的 BIS 规则管控总部位于中国的用户对先进芯片的远程访问，并正式撤销 2025 年的 AI 扩散规则（AI Diffusion Rule），包括其中对模型权重的管制。
+- **最大集群（Epoch，11 月下旬）：** xAI/SpaceX 的 Colossus 2 约 1.25 GW（Anthropic 也是其用户），Stargate Abilene 约 824 MW。
+- **治理进入执法阶段：** 欧盟 AI 办公室向通用目的 AI（GPAI）提供方发出首批信息请求（2026-10）。纽约州 RAISE 法案将于 2027-01-01 生效。
+
+---
+
+## 1. 前沿模型格局（截至 2026 年 12 月）
 
 | 实验室 | 当前旗舰模型 | 要点 |
 |---|---|---|
-| **OpenAI** | GPT-6 Astra（2026-09）、GPT-6 Sol / Luna（2026-09-22）、GPT-6.1 Sol（DevDay，2026-09-29） | GPT-5（2025-08）→ 5.1 → 5.2 → 5.3-Codex → 5.4（原生计算机操作，约 100 万上下文）→ 5.5 → 5.6 Sol/Terra/Luna → GPT-6。Astra 是 OpenAI 首个在 Preparedness Framework 下被评为网络安全 **"Critical（严重）"** 级的模型，首先通过 **Daybreak** 可信访问计划提供。gpt-oss（2025-08）是 OpenAI 自 GPT-2 以来首个开放权重的大语言模型。 |
-| **Anthropic** | Claude Opus 5.5 / Sonnet 5.5 / Haiku 5.5（2026 年 9–10 月）；Claude Fable 5.1 / Mythos 5.1（2026-09） | 2026 年初之前为 Claude 4.x（Opus 4.6：100 万上下文、自适应思考）。**Claude Mythos Preview**（2026-04）因网络攻击能力而未全面发布（Project Glasswing）。自 2026 年 6 月起，**同一套权重以两种防护等级发布**：Fable（全面开放，带分类器路由）与 Mythos（需验证的受限访问）。RSP v3（2026-02）新增定期风险报告与公开的前沿安全路线图。 |
-| **Google DeepMind** | Gemini 3.1 Pro（2026-02）、Gemini 3.5 Flash（2026 I/O）、Gemini 3.6 Flash（2026-07） | Gemini 3 Pro + Deep Think（2025-11）。Gemini 3.5 Pro 已宣布但推迟；据报道 Gemini 4 于 2026 年 9 月下旬进入后训练。Genie 3 世界模型（2025-08）。受限发布的 **Gemini 3.5 Flash Cyber**。FSF v3.x 新增"跟踪能力等级"（Tracked Capability Levels）。 |
-| **Meta（MSL）** | Muse Spark（2026-04）、Muse Wonder（2026-10） | Llama 4 之后，Meta 的前沿产品线转向**闭源权重**。 |
+| **OpenAI** | GPT-6.2 Astra / GPT-6.2 Sol（2026-11-17）；GPT-6 Luna；GPT-6 Cyber（仅限 Daybreak Red） | GPT-5（2025-08）→ 5.1 → 5.2 → 5.3-Codex → 5.4（原生计算机操作，约 100 万上下文）→ 5.5 → 5.6 Sol/Terra/Luna → GPT-6。Astra 是 OpenAI 首个在 Preparedness Framework 下被评为网络安全 **"Critical（严重）"** 级的模型，首先通过 **Daybreak** 可信访问计划提供。gpt-oss（2025-08）是 OpenAI 自 GPT-2 以来首个开放权重的大语言模型。 |
+| **Anthropic** | Claude Fable 5.2 / Mythos 5.2（2026-11-09）；Opus 5.5 / Sonnet 5.5 / Haiku 5.5（2026 年 9–10 月） | 2026 年初之前为 Claude 4.x（Opus 4.6：100 万上下文、自适应思考）。**Claude Mythos Preview**（2026-04）因网络攻击能力而未全面发布（Project Glasswing）。自 2026 年 6 月起，**同一套权重以两种防护等级发布**：Fable（全面开放，带分类器路由）与 Mythos（需验证的受限访问）。RSP v3（2026-02）新增定期风险报告与公开的前沿安全路线图。 |
+| **Google DeepMind** | Gemini 4 系列：Argon（2026-09-30）、Carbon（2026-11-10 全面开放）、Hydrogen（11-12）、Neon（11-18） | Gemini 3 Pro + Deep Think（2025-11）→ 3.1 Pro（2026-02）→ 3.5/3.6/3.8 Flash。Gemini 3.5 Pro 最终未发布。新的 Gemini 4 模型先向网络安全防御方开放（Fairwind 计划）。Genie 3 世界模型（2025-08）。受限发布的 **Gemini 3.5 Flash Cyber**。FSF v3.x 新增"跟踪能力等级"（Tracked Capability Levels）。 |
+| **Meta（MSL）** | Muse Wonder（2026-10-12）、Muse Ember（2026-11-09） | Llama 4 之后，Meta 的前沿产品线转向**闭源权重**；开放权重发布滞后一代继续进行（Muse Glimmer 约 30B，Muse Spark Open 总参数 816B / 激活 42B）。 |
 | **DeepSeek** | V4-Pro（总参数 1.6T / 激活 49B）与 V4-Flash（284B / 13B），2026-04-24；V4.1-Flash（2026-09） | V3.1（UE8M0 FP8）→ V3.2 引入 **DeepSeek 稀疏注意力（DSA）**→ V4 采用压缩稀疏注意力、Muon、专家层 FP4 量化感知训练、100 万上下文。MIT 许可证。 |
-| **Qwen（阿里巴巴）** | Qwen3.8（开放权重，总参数 2.4T / 激活约 95B，2026-08） | Qwen3-Next 引入 Gated DeltaNet 混合架构，Qwen3.5/3.6 延续之。 |
-| **月之暗面（Kimi）** | Kimi K3（总参数 2.8T / 激活约 104B，2026-07）；K3.1 Pro（2026-10） | K2（1T，2025-07）使用 **MuonClip** 训练，全程无损失尖峰；K3 以 3:1 比例混合 Kimi Delta Attention 与 MLA。 |
+| **Qwen（阿里巴巴）** | Qwen4-Max（2026-11-16，总参数 2.4T / 激活 71B，**仅 API**）；Qwen3.8（开放权重，2.4T / 激活约 95B，2026-08） | Qwen3-Next 引入 Gated DeltaNet 混合架构，Qwen3.5/3.6 延续之。 |
+| **月之暗面（Kimi）** | Kimi K3.1 Pro（2026-10；2026-11-04/05 开放权重，总参数 2.8T / 激活约 104B） | K2（1T，2025-07）使用 **MuonClip** 训练，全程无损失尖峰；K3 以 3:1 比例混合 Kimi Delta Attention 与 MLA。 |
 | **Mistral** | Mistral Large 4（约 1.05T / 约 52B 激活，2026-10 开放权重） | Large 3（675B/41B，Apache 2.0，2025-12）；Medium 3.5（128B 稠密，开放权重）。 |
+| **xAI（已并入 SpaceX）** | Grok 4.7（2026-09-21，50 万上下文） | SpaceX 于 2026-02-02 收购 xAI。在 Epoch 2026 年末的数据中，Colossus 2（约 1.25 GW）是最大的集群，Anthropic 也在使用。截至 2026 年 12 月 Grok 5 尚未发布。 |
+| **Amazon** | Ergo（开放权重，总参数 1.1T / 激活 55B，2026-12-01） | 新的美国开放权重参与者，部署于 Trainium3 + Trainium3SR。 |
 
 各实验室详情见[实验室路线图](08_lab_roadmaps/06_lab_comparison_matrix.md)。
 
