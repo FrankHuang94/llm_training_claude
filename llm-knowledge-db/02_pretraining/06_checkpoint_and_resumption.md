@@ -1,6 +1,6 @@
 # Checkpointing and Resumption
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Distributed Training](01_distributed_training.md) · [Training Stability](02_training_stability.md) · [Compute & Memory Efficiency](05_compute_and_memory_efficiency.md)
 > **Key Papers:** Mohan et al. 2021 CheckFreq ([USENIX FAST](https://www.usenix.org/conference/fast21/presentation/mohan)) · Eisenman et al. 2022 Check-N-Run ([arXiv:2010.08679](https://arxiv.org/abs/2010.08679)) · Wang et al. 2023 Gemini/CheckN (in-memory checkpointing, SOSP) · Meta 2024 Llama 3 (fault tolerance) ([arXiv:2407.21783](https://arxiv.org/abs/2407.21783))
 
@@ -39,7 +39,7 @@ A frontier training run executes for weeks-to-months across tens of thousands of
 - **Ant/Tsinghua (AReaL), ServiceNow (PipelineRL), Zhipu (slime)** published asynchronous RL systems whose weight-update path is effectively continuous checkpointing.
 - **OpenAI/Anthropic** keep specifics closed but emphasize reliable, deterministic, resumable infrastructure as a competitive moat.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **Asynchronous + in-memory + multi-tier (RAM→local SSD→remote)** checkpointing is now standard at scale. **Elastic/fault-tolerant training** (automatic node replacement, hot spares, continued training despite failures) matured. Research on **near-zero-overhead** checkpointing and **partial/incremental** checkpoints (only changed shards) continues, alongside resilience for ultra-large (100k-GPU) and cross-datacenter runs.
 
 **Mid-2025 → Nov 2026 update:**
@@ -49,6 +49,11 @@ A frontier training run executes for weeks-to-months across tens of thousands of
 - **Determinism becomes achievable at inference (2025-09).** Thinking Machines showed the main source of LLM-inference nondeterminism is batch-size variation interacting with non-batch-invariant kernels (RMSNorm, matmul, attention); batch-invariant kernels give bitwise-reproducible sampling, which simplifies resume-and-replay debugging and enables zero-KL on-policy RL.
 - **Multi-precision release checkpoints (2025-08 → 2026-04).** gpt-oss (MXFP4 MoE weights), Kimi K2 Thinking (INT4 QAT), DeepSeek-V4 (FP4-QAT experts) and Nemotron 3 Super (NVFP4/FP8/BF16) make "which checkpoint" a precision question as well as a step question.
 - **Checkpoints as branch points.** Midtraining research shows the timing of specialized data matters ([arXiv:2510.14865](https://arxiv.org/abs/2510.14865)), reinforcing WSD-style practice of keeping stable-phase checkpoints to branch decay/midtraining variants.
+
+**Nov → Dec 2026 update:**
+- **Release checkpoints in three precisions, with sizes (2026-11 → 12).** Amazon Ergo (1.1T total / 55B active) ships MXFP4 (626 GB), MXFP8 (1.17 TB) and BF16 (2.22 TB) checkpoints — roughly 4.6, 8.5 and 16 bits per parameter; Kimi K3.1 Pro ships MXFP4 weights from QAT (run with MXFP8 activations); Tencent Hy4 publishes BF16 and FP8 weights plus a base model; ERNIE-5.5-Flash-Base is a base checkpoint (not a chat model) in FP8 and BF16 (HF model cards).
+- **Checkpoints carried across an architecture change (2026-11-23).** GLM-5.4 was converted from the GLM-5 base by continued training into a looped decoder (layers 27–54 run twice) rather than trained from scratch, so a pretrained checkpoint seeded a different compute graph; its weights are "planned" with no date.
+- **Weight-update streams at five-figure GPU scale (2026-11-19; abstract-level).** Reflection's Beam (501B-A23.4B) was post-trained with fully asynchronous RL on 10.5K GB300 GPUs, producing over 100M rollouts in 4 weeks ([arXiv:2611.26358](https://arxiv.org/abs/2611.26358)); at that scale, the trainer→rollout weight broadcast is effectively continuous checkpointing.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

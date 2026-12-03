@@ -1,6 +1,6 @@
 # 计算与内存效率（Compute and Memory Efficiency）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [分布式训练](01_distributed_training.md) · [注意力机制](../00_foundations/01_attention_mechanisms.md) · [混合精度与量化](04_mixed_precision_and_quantization.md)
 > **关键论文：** Dao et al. 2022 FlashAttention（[arXiv:2205.14135](https://arxiv.org/abs/2205.14135)）· Chen et al. 2016 Gradient Checkpointing（[arXiv:1604.06174](https://arxiv.org/abs/1604.06174)）· Korthikanti et al. 2022 Activation Recomputation / Sequence Parallel（[arXiv:2205.05198](https://arxiv.org/abs/2205.05198)）· Chowdhery et al. 2022 PaLM（MFU）（[arXiv:2204.02311](https://arxiv.org/abs/2204.02311)）
 
@@ -31,13 +31,13 @@
 **FlashAttention(-2/3) + 选择性梯度检查点 + bf16/fp8（Blackwell 级硬件上用 NVFP4）+ 算子融合**（通过 `torch.compile`、Triton、CUDA graphs 或融合内核）是标准的效率技术栈。**序列并行**分摊长上下文的激活内存。调优**微批次大小**以平衡内存与流水线气泡。通过性能剖析找出受内存限制的瓶颈并加以融合。把 **MFU** 作为北极星指标来报告和优化。仅在必要时使用 **CPU/NVMe 下放**（受带宽限制）。在架构层面，先选择**稀疏或混合线性注意力**和**高稀疏度 MoE** 来削减每个 token 的 FLOPs 和 KV，再去调内核。
 
 ## 各实验室观点
-- **Google** 让 **MFU** 成为标准效率指标（PaLM），并针对 TPU 脉动阵列做了大量优化；其第 8 代 TPU 拆分为训练（8t）和推断（8i）两款芯片。
+- **Google** 让 **MFU** 成为标准效率指标（PaLM），并针对 TPU 脉动阵列做了大量优化；其第 8 代 TPU 拆分为训练（8t）和推断（8i）两款芯片，并于 2026 年 11 月重新封装为 8tx 和 8i Max 系统。
 - **NVIDIA/Meta** 在 GPU 生态中推动 FlashAttention、选择性重计算和基于 `torch.compile` 的融合；NVIDIA 的 Nemotron 系列推动以 NVFP4 训练的混合 Mamba-Transformer MoE。
 - **DeepSeek** 通过定制内核、fp8 和通信重叠调度，在 H800（互联受限）上取得了出色的 MFU/成本效率，随后又用 DSA（V3.2）和 CSA/HCA（V4）削减了长上下文 FLOPs。
 - **月之暗面（Moonshot）/ Qwen** 让混合线性注意力（KDA、Gated DeltaNet，3:1 比例）达到生产级水准。
 - **OpenAI/Anthropic** 不公开细节，但显然在激进地优化 MFU 和内存以控制训练成本。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **FlashAttention-3** 利用了 Hopper 的异步特性和 fp8。`torch.compile`/Triton 融合和 **CUDA graphs** 降低了启动开销。**fp8** 提高了可达吞吐量（也让 MFU 的计算更复杂）。**MoE** 把重心转向*激活*参数的效率和通信重叠。跨集群和受电力约束的训练推动了对计算/通信协同优化的兴趣，每 token 能耗正成为新兴指标。
 
 **2025年中 → 2026年11月更新：**
@@ -48,6 +48,11 @@
 - **MoE 内部的算力分配（2026-03）。** 专家与注意力之间的最优计算比随总计算量呈幂律增长，并取决于稀疏度（[arXiv:2603.10379](https://arxiv.org/abs/2603.10379)）。
 - **硬件专用化（2025-09 → 2026-04）。** NVIDIA 的 Rubin CPX（GDDR7，约 30 PF NVFP4）把计算受限的预填充与带宽受限的解码分开处理；Rubin GPU 的指标为 50 PF NVFP4、288 GB HBM4；Trainium3 单芯片为 2.52 PF FP8。峰值 FLOPs 如今常以 4 比特报出，这会抬高 MFU 分母的表观数值。
 - **反例（2025-10）。** MiniMax 把 M2 改回了全注意力：混合架构在标准基准上与全注意力持平，但在多跳推理上落败，而且线性注意力的状态对低精度很敏感——效率型架构必须在高难度推理上验证，而不能只看困惑度。
+
+**2026年11月 → 12月更新：**
+- **预填充与解码各用专门的芯片（2026-11 → 12）。** AWS 的 Trainium3SR（re:Invent，2026-12-01；有限预览，未公布节点/HBM/FLOPS 数据）把负责预填充的 Trainium3 与一款新的基于 SRAM 的解码芯片配对；Amazon 报告其 Ergo 模型单用 Trainium3 时超过 400 tok/s，Trainium3 + Trainium3SR 组合时最高可达 2,200 tok/s。Google 于 2026-11-09 发布的 TPU 系统是对第 8 代芯片的重新封装而非新增芯片：TPU 8i "Zebrafish"（288 GB HBM，8.6 TB/s）增加了每个插槽两颗芯片的 8i Max（共 384 GB），而把智能体工作内存卸载出去以提高利用率的 "TPU Sync" 则向下移植到 TPU 5–8。
+- **加速器路线图重新调整（2026-09 → 12）。** Trainium4 如今的目标是在 2027 年下半年实现相对 Trainium3 的 10 倍算力、5 倍内存带宽和 2 倍内存容量（高于 2025 年 12 月设定的 ≥6 倍 FP4 和 4 倍带宽），并引入新的 "CPTC" 格式，在 Amazon 的测试中使 KV 缓存缩小 3.5 倍；NVIDIA 报告 Vera Rubin NVL72 已投产并出货；AMD 于 2026 年第三季度开始批量出货 MI455X；华为把 Ascend 960DT 提前到 2027 年第一季度、960PR 提前到 2027 年第三季度，970 在 2028 年，980 在 2029 年。
+- **用 FLOPs 换 token（2026-11）。** 在 Z.ai 的 30B 消融中，GLM-5.4 的循环（78 层中的 28 层运行两遍）使训练计算约增加 10%，但输出长度缩短 10–14%；第二遍复用第一遍的稀疏 KV 和索引器选择，因此不增加索引开销。从另一个方向看，NVIDIA 的 "You don't need long context"（[arXiv:2611.05306](https://arxiv.org/abs/2611.05306)；摘要层面）发现，在开放前沿模型上靠后的 token 成本最高可达 7 倍，而频繁压缩上下文在长时程和长输入任务上几乎不损失准确率。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

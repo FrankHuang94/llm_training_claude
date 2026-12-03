@@ -1,6 +1,6 @@
 # Parameter-Efficient Fine-Tuning (PEFT)
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [LoRA & Variants](01_LoRA_and_variants.md) · [Quantization Techniques](02_quantization_techniques.md) · [Supervised Fine-Tuning](../03_posttraining/01_supervised_finetuning_SFT.md)
 > **Key Papers:** Houlsby et al. 2019 Adapters ([arXiv:1902.00751](https://arxiv.org/abs/1902.00751)) · Li & Liang 2021 Prefix-Tuning ([arXiv:2101.00190](https://arxiv.org/abs/2101.00190)) · Lester et al. 2021 Prompt Tuning ([arXiv:2104.08691](https://arxiv.org/abs/2104.08691)) · Liu et al. 2022 (IA)³ ([arXiv:2205.05638](https://arxiv.org/abs/2205.05638))
 
@@ -36,7 +36,7 @@ Full fine-tuning of a multi-billion-parameter model updates every weight, requir
 - **Meta FAIR** proposed sparse memory-layer finetuning as a forgetting-resistant alternative to LoRA for continual learning.
 - **Cloud providers** (multi-tenant) favor LoRA for **multi-tenant serving** — many customer adapters over one base model.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **QLoRA** (4-bit base + LoRA) made large-model fine-tuning accessible on a single GPU and triggered an explosion of open fine-tunes. **Multi-LoRA serving** systems matured (S-LoRA, Punica) for serving many adapters efficiently. New variants (**DoRA**, **LoRA+**, **VeRA**, **PiSSA**) narrowed the gap to full fine-tuning. PEFT is also used in **continual learning** (per-task adapters to avoid forgetting, see [Continual Learning](../09_emerging_frontiers/01_continual_learning.md)) and increasingly in **RL post-training** for cost savings.
 
 **Mid-2025 → Nov 2026 update:**
@@ -45,6 +45,10 @@ Full fine-tuning of a multi-billion-parameter model updates every weight, requir
 - **Sparse memory finetuning (2025-10, Meta FAIR).** Memory-layer models update only the top-$t$ slots chosen by TF-IDF-like ratios (frequent in the batch, rare in pretraining). NaturalQuestions forgetting drops to 11%, versus 89% for full FT and 71% for LoRA, at equal new-knowledge acquisition ([arXiv:2510.15103](https://arxiv.org/abs/2510.15103)).
 - **Test-time parameter updates (2025-12).** TTT-E2E updates only a subset of MLPs with next-token gradient steps on the context at test time, with a meta-learned initialization, giving constant per-token latency and 2.7× speedup at 128K at 3B scale ([arXiv:2512.23675](https://arxiv.org/abs/2512.23675)) — PEFT-style partial updates as a long-context memory mechanism.
 - **Trillion-scale, low-bit bases (2025-07 → 2026-08).** Open bases now span 1–2.8T total parameters (Kimi K2/K3, DeepSeek-V4, Qwen3.8), and several ship QAT-native low-bit weights (Kimi K2 Thinking INT4, DeepSeek-V4 FP4-QAT experts, Kimi K3 MXFP4), so the QLoRA pattern — adapters over a frozen low-bit base — is often the only practical way to adapt them.
+
+**Nov → Dec 2026 update:**
+- **Consolidating context into low-rank parameters (2026-10).** ByteDance Seed's Cortex ([arXiv:2610.20399](https://arxiv.org/abs/2610.20399); abstract-level) generates prospective queries and distills context-conditioned outputs into mergeable low-rank or FFN updates, sitting on the consolidation-vs-retention Pareto frontier from 4B to 120B, dense and MoE. Google's "sleep framework" (2026-10-27, Behrouz and Mirrokni) consolidates short-term memory into low-rank MoE blocks through GKD-style on-policy distillation plus RL imitation, then prunes the temporary parameters, reporting near-zero forgetting on continual translation (Manchu, Kalamang) and BABILong scaling to 10M tokens — PEFT-style modules as the write path of a memory system.
+- **More, and bigger, low-bit bases to adapt (2026-11 → 12).** Kimi K3.1 Pro (2.8T, MXFP4 weights via QAT), Amazon Ergo (1.1T; 626 GB MXFP4 release), LongCat-2.5 (W4A4) and ERNIE-5.5-Flash-Base (a 280B-A14B base checkpoint rather than a chat model, specified at 1M context for fine-tuning) widen the set of bases where adapters over a frozen quantized model are the practical route. Fine-tuning rights now vary by license: Ergo's allows commercial use, fine-tuning and redistribution under an acceptable-use policy, while Mistral Large 4's makes use and fine-tuning free but requires a commercial license for hosted services.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

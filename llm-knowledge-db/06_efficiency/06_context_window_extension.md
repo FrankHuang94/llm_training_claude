@@ -1,6 +1,6 @@
 # Context Window Extension
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Positional Encoding](../00_foundations/03_positional_encoding.md) · [Attention Mechanisms](../00_foundations/01_attention_mechanisms.md) · [Long Context & Memory](../09_emerging_frontiers/00_long_context_and_memory.md)
 > **Key Papers:** Chen et al. 2023 Position Interpolation ([arXiv:2306.15595](https://arxiv.org/abs/2306.15595)) · Peng et al. 2023 YaRN ([arXiv:2309.00071](https://arxiv.org/abs/2309.00071)) · Xiao et al. 2023 StreamingLLM ([arXiv:2309.17453](https://arxiv.org/abs/2309.17453)) · Liu et al. 2023 Lost in the Middle ([arXiv:2307.03172](https://arxiv.org/abs/2307.03172)) · DeepSeek-AI 2025 DeepSeek Sparse Attention ([arXiv:2512.02556](https://arxiv.org/abs/2512.02556))
 
@@ -38,13 +38,13 @@ Long-context recipes also **anneal on long documents** during a dedicated traini
 
 ## Lab Perspectives
 - **Google DeepMind:** long-context pioneer (Gemini 1.5 at 1–2M tokens) with strong needle-test results; architecture proprietary. Research on test-time memory (Titans, ATLAS, Nested Learning/HOPE) targets beyond-window memory.
-- **Anthropic:** Claude's long context (100K→1M; Opus 4.6 brought 1M to Opus in beta, scoring 76% on MRCR v2 8-needle at 1M vs 18.5% for Sonnet 4.5); emphasizes reliable use and context engineering (compaction, sub-agents).
-- **OpenAI:** 128K–1M (GPT-4.1), ~1.05M for GPT-5.4 and GPT-6 Astra; productized long context.
-- **DeepSeek:** **MLA** for KV efficiency; **NSA** → **DSA** (V3.2) → **CSA/HCA** (V4, 1M default) for trainable long-context efficiency; DSA adopted by GLM-5.
-- **Moonshot / Qwen / MiniMax:** MoBA and KDA hybrids (Kimi Linear, K3 at 1M); Gated DeltaNet hybrids (Qwen3-Next, Qwen3.5); MiniMax went from lightning-attention hybrid (M1) to full attention (M2) to block-sparse MSA (M3, 1M).
+- **Anthropic:** Claude's long context (100K→1M; Opus 4.6 brought 1M to Opus in beta, scoring 76% on MRCR v2 8-needle at 1M vs 18.5% for Sonnet 4.5; by Nov 2026 every current model lists 1M context and 128K output); emphasizes reliable use and context engineering (compaction, sub-agents).
+- **OpenAI:** 128K–1M (GPT-4.1), ~1.05M for GPT-5.4, GPT-6 Astra and GPT-6.2 Astra (922K max input); productized long context.
+- **DeepSeek:** **MLA** for KV efficiency; **NSA** → **DSA** (V3.2) → **CSA/HCA** (V4, 1M default) for trainable long-context efficiency; DSA adopted by GLM-5 and, in Gated form, by Kimi K3.1 Pro and Tencent Hy4 (2026-11).
+- **Moonshot / Qwen / MiniMax:** MoBA and KDA hybrids (Kimi Linear, K3 at 1M; K3.1 Pro swaps the MLA layers for Gated DSA); Gated DeltaNet hybrids (Qwen3-Next, Qwen3.5); MiniMax went from lightning-attention hybrid (M1) to full attention (M2) to block-sparse MSA (M3, 1M).
 - **Meta/Mistral:** RoPE-scaling (Llama 3.1 128K) and sliding-window (Mistral) approaches in open models.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **1M–2M token** context became available at the frontier (Gemini), with research pushing toward 10M+. **Trainable sparse attention** (NSA, MoBA) targets long-context efficiency end-to-end. **KV compression/eviction** (SnapKV, H2O) and **MLA** addressed the memory wall. Harder **long-context reasoning** benchmarks (RULER, ∞-Bench) exposed that nominal ≫ effective context, refocusing work on *usable* long context and hybrid **long-context + retrieval + memory** systems (see [Long Context & Memory](../09_emerging_frontiers/00_long_context_and_memory.md)).
 
 **Mid-2025 → Nov 2026 update:**
@@ -55,6 +55,12 @@ Long-context recipes also **anneal on long documents** during a dedicated traini
 - **Gating fixes sinks and helps long context (2025-05).** A head-specific sigmoid gate after SDPA removes the attention sink and improves RULER by >10 points ([arXiv:2505.06708](https://arxiv.org/abs/2505.06708)).
 - **Context as test-time learning (2025-05 → 2025-12).** TTT-E2E treats long context as continual learning — a sliding-window Transformer takes gradient steps on the context at test time, matching full-attention scaling with constant per-token latency and 2.7× speedup at 128K ([arXiv:2512.23675](https://arxiv.org/abs/2512.23675)); ATLAS reports +80% on BABILong at 10M tokens ([arXiv:2505.23735](https://arxiv.org/abs/2505.23735)).
 - **KV compression (2026).** KV transform coding (KVTC, ICLR 2026; up to 20×) and quantize-or-evict policies (ARKV, [arXiv:2603.08727](https://arxiv.org/abs/2603.08727)) report large savings (abstract-level); DSA-style indexers add an "indexer K cache" that complicates prefill/decode KV transfer.
+
+**Nov → Dec 2026 update:**
+- **DSA-style sparsity is the open 1M default (2026-11 → 12).** Kimi K3.1 Pro (1,048,576 tokens) pairs 69 KDA layers with 24 Gated DSA layers, replacing K3's Gated MLA; Tencent Hy4 (1M) runs Gated DSA with an IndexCache over MLA, its indexer selecting the top 2,048 tokens; ERNIE-5.5-Flash-Base trains at 128K and is specified at 1M for fine-tuning and inference, with 37 heavily compressed attention layers + 6 MLA+DSA layers; GLM-5.4 (1M) reuses the first pass's sparse KV cache and indexer selections in its looped second pass, adding only a 128-token sliding window; Amazon Ergo lists 1M context with 128K max output.
+- **Stability and positions for long-context mixers (2026-11; abstract-level).** Stable Gated DeltaNet-2 ([arXiv:2611.34051](https://arxiv.org/abs/2611.34051)) traces GDN-2's long-context training failures to non-normal erase operators that grow the state exponentially, and fixes them with symmetric erasure plus decay-regulated writes ($O(T)$ state-norm bound); Tencent Hunyuan's Native Position Reindexing ([arXiv:2611.37952](https://arxiv.org/abs/2611.37952)) gives each query's selected keys consecutive positions, so relative distances are bounded by the sparse-attention budget rather than the sequence length.
+- **Compaction and consolidation instead of longer windows (2026-10 → 11).** NVIDIA's "You don't need long context" ([arXiv:2611.05306](https://arxiv.org/abs/2611.05306); abstract-level) finds later tokens can cost up to 7× more on open frontier models, and that with frequent compaction frontier LMs lose little accuracy on long-horizon and long-input tasks, even at one action per context on SWE tasks. Tsinghua's Latent Compaction ([arXiv:2610.20582](https://arxiv.org/abs/2610.20582)) learns a compact document-specific KV cache by test-time training with frozen weights; Google's "sleep framework" (2026-10-27) consolidates short-term memory into low-rank MoE blocks and reports BABILong scaling to 10M tokens.
+- **Frontier windows and output limits (2026-11).** Every current Claude model (Fable 5.2, Opus/Sonnet/Haiku 5.5) lists 1M context and 128K max output; GPT-6.2 Astra offers 1.05M context (922K max input, 128K output), charging 2× input / 1.5× output above 272K input tokens; Gemini 4 Hydrogen takes 1M input with up to 1M output. Output length, not just the input window, is now a headline spec.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

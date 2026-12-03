@@ -1,6 +1,6 @@
 # Speculative Decoding
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Knowledge Distillation](03_knowledge_distillation.md) · [Attention Mechanisms](../00_foundations/01_attention_mechanisms.md) · [Quantization Techniques](02_quantization_techniques.md)
 > **Key Papers:** Leviathan et al. 2023 Speculative Decoding ([arXiv:2211.17192](https://arxiv.org/abs/2211.17192)) · Chen et al. 2023 Speculative Sampling (DeepMind) ([arXiv:2302.01318](https://arxiv.org/abs/2302.01318)) · Cai et al. 2024 Medusa ([arXiv:2401.10774](https://arxiv.org/abs/2401.10774)) · Li et al. 2024 EAGLE ([arXiv:2401.15077](https://arxiv.org/abs/2401.15077)) · Li et al. 2025 EAGLE-3 ([arXiv:2503.01840](https://arxiv.org/abs/2503.01840))
 
@@ -42,7 +42,7 @@ Use **EAGLE-3, native MTP heads, or Medusa** for self-drafting (no separate mode
 - **Open ecosystem:** Medusa, EAGLE(-3), vLLM/TensorRT-LLM/SGLang ship speculative decoding broadly.
 - **Inception Labs / inclusionAI:** bet on **diffusion LMs**, which decode many tokens per step natively.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **EAGLE-2/3** and dynamic **draft trees** pushed speedups to ~3–5× in favorable settings. **Self-drafting** (Medusa/EAGLE) removed the separate-draft burden. **MTP-as-draft** co-design (DeepSeek-V3) tied training objective to inference acceleration. Active work on **large-batch** speculative decoding, speculation for **reasoning/long-output** models, and combining speculation with quantization and disaggregated (prefill/decode-split) serving.
 
 **Mid-2025 → Nov 2026 update:**
@@ -51,6 +51,11 @@ Use **EAGLE-3, native MTP heads, or Medusa** for self-drafting (no separate mode
 - **Retrofitting MTP via self-distillation (2026-02).** A pretrained NTP model is converted into a standalone MTP decoder, reporting >3× faster decoding on GSM8K at <5% accuracy loss ([arXiv:2602.06019](https://arxiv.org/abs/2602.06019)) — note this is *lossy*, unlike verified speculation.
 - **Diffusion LMs as the "draft-free" alternative (2025-06 → 2026-02).** Mercury predicts many tokens per step ([arXiv:2506.17298](https://arxiv.org/abs/2506.17298)); Mercury 2 claims ~1,000 tok/s on Blackwell (self-reported); LLaDA2.0 adds a confidence loss to enable aggressive parallel decoding at 100B ([arXiv:2512.15745](https://arxiv.org/abs/2512.15745)).
 - **Serving architecture shifts (2025-09 → 2026-05).** Prefill/decode disaggregation (NVIDIA Rubin CPX for prefill) and attention–FFN disaggregation for MoE ([arXiv:2605.28302](https://arxiv.org/abs/2605.28302)) change where verification compute lands; speculation must be co-designed with these splits.
+
+**Nov → Dec 2026 update:**
+- **Drafters ship inside open releases (2026-11).** ERNIE-5.5-Flash-Base's "ECHO" has the last layer predict future tokens instead of a separate MTP module and reuses that layer as the speculative drafter; Tencent Hy4 ships a built-in 3.3B "DFly2" speculative drafter alongside its 770B/49B MoE (HF model cards). The drafter is now part of the release artifact — anywhere from a shared final layer to a separate ~3B model.
+- **Decode-specialized hardware (2026-12-01).** AWS's Trainium3SR pairs Trainium3 for prefill with a new SRAM-based decode chip (limited preview); Amazon reports its Ergo model at >400 tok/s on Trainium3 alone and up to 2,200 tok/s on Trainium3 + Trainium3SR (vendor-reported). SRAM-resident decode changes the memory-bandwidth regime that speculative speedups depend on, so acceptance-rate economics need re-measuring on such parts.
+- **Parallel decoding without a drafter (2026-10 → 11; abstract-level, self-reported).** K2-Horizon's "Uno" lossless diffusion adapters report up to 2.2× faster decoding ([arXiv:2611.21003](https://arxiv.org/abs/2611.21003)); Clover-35B-A3B-Preview, an MoE block-diffusion LM with Gated DeltaNet memory of earlier blocks, reports ~680 tok/s on one GB300 and 73.6 on SWE-bench Verified ([arXiv:2611.24636](https://arxiv.org/abs/2611.24636)); and the diffusion-vs-AR compute gap falls to 3.0× at block size 4 with encoder–decoder block diffusion ([arXiv:2610.17590](https://arxiv.org/abs/2610.17590)).
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

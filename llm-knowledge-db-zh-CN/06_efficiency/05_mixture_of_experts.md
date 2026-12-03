@@ -1,6 +1,6 @@
 # 混合专家（Mixture of Experts, MoE）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [模型架构变体](../00_foundations/05_model_architecture_variants.md) · [分布式训练](../02_pretraining/01_distributed_training.md) · [DeepSeek 路线图](../08_lab_roadmaps/04_deepseek_roadmap.md)
 > **关键论文：** Shazeer et al. 2017 Sparsely-Gated MoE（[arXiv:1701.06538](https://arxiv.org/abs/1701.06538)）· Fedus et al. 2021 Switch Transformer（[arXiv:2101.03961](https://arxiv.org/abs/2101.03961)）· Jiang et al. 2024 Mixtral（[arXiv:2401.04088](https://arxiv.org/abs/2401.04088)）· DeepSeek-AI 2024 DeepSeekMoE/V3（[arXiv:2401.06066](https://arxiv.org/abs/2401.06066)）
 
@@ -50,22 +50,28 @@ $$\mathcal{L}_{aux}=\alpha\, E \sum_{i=1}^{E} f_i\, P_i$$
 - **Google** 开创了大规模的现代 MoE（Shazeer 2017、GShard、Switch、GLaM、ST-MoE）——大量奠基性工作；Gemini 使用 MoE；Gemma 4 包含一个 26B-A4B 的 MoE。
 - **Mistral** 以 **Mixtral 8×7B/8×22B** 让开放 MoE 成为主流，随后推出"细粒度"的 **Mistral Large 3**（675B / 41B）和 **Large 4**（约 1.05T / 52B，2026-10 开放权重）。
 - **DeepSeek** 在架构上推进得最为显著：**DeepSeekMoE**（细粒度 + 共享专家）、无辅助损失均衡、V3 在硬件受限下的 671B/37B 激活效率，以及 1.6T / 49B 的 V4-Pro。
-- **月之暗面（Moonshot）/ Qwen** 推向极端稀疏度：Kimi K3 从 896 个专家中激活 16 个；Qwen3-Next/3.8 从 512 个中激活 10 个。
+- **月之暗面（Moonshot）/ Qwen** 推向极端稀疏度：Kimi K3 从 896 个专家中激活 16 个；Qwen3-Next/3.8 从 512 个中激活 10 个；Qwen 的下一代旗舰 Qwen4-Max（2.4T/71B，2026-11）仅通过 API 提供。
 - **Meta** 以 **Llama 4**（Scout/Maverick/Behemoth）转向 MoE；其 2026 年的 Muse 模型是闭源的，架构未公开。
 - **OpenAI：**gpt-oss 公开确认采用 MoE（128 个专家，top-4）；GPT-4 被普遍认为是 MoE（未证实）。
 - **NVIDIA：**Nemotron 3 交错使用 Mamba-2 层和 MoE 层（Nano 30B-A3B：128 个专家 + 1 个共享专家）。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 MoE 成为**前沿默认选择**（DeepSeek-V3、Llama 4、Qwen-MoE、Mixtral、Grok）。关键进展：**细粒度 + 共享专家**、**无辅助损失负载均衡**、**fp8 MoE 训练**，以及通信最优的调度。**MoE 缩放定律**（将最优专家数量/粒度与计算量联系起来）开始出现。关于**升级改造（upcycling）**（把稠密模型转换为 MoE）以及面向内存受限部署的服务效率（专家下放、预测）的研究也在进行。
 
 **2025年中 → 2026年11月更新：**
-- **万亿规模的开放 MoE（2025-07 → 2026-10）。** 最大的开放权重从 1T（Kimi K2）增长到 1.6T（DeepSeek-V4-Pro）、2.4T（Qwen3.8）和 2.8T（Kimi K3），而激活参数保持在约 13–104B——稀疏度不断上升，激活计算量则保持对服务友好。Mistral Large 4（约 1.05T）是第一个接近 1T 的西方开放模型。
+- **万亿规模的开放 MoE（2025-07 → 2026-10）。** 最大的开放权重从 1T（Kimi K2）增长到 1.6T（DeepSeek-V4-Pro）、2.4T（Qwen3.8）和 2.8T（Kimi K3），而激活参数保持在约 13–104B——稀疏度不断上升，激活计算量则保持对服务友好。Mistral Large 4（约 1.05T）是第一个接近 1T 的西方开放模型；Amazon 的 Ergo（1.1T/55B）于 2026-12-01 跟进。
 - **算力分配定律（2026-03）。** 专家与注意力之间的最优计算比随总计算量呈幂律增长，并取决于稀疏度（[arXiv:2603.10379](https://arxiv.org/abs/2603.10379)）；据报道，一项相关的 ICLR 2026 结果发现，记忆与推理的最优稀疏度不同，推理有时更偏好更稠密的模型。
 - **MoE 的 RL 稳定性（2025-07）。** GSPO 的序列级、长度归一化的重要性比率配合序列级裁剪，修复了曾导致大型 MoE RL 崩溃的 token 级重要性采样噪声，并免去了路由回放的需要；用于 Qwen3（[arXiv:2507.18071](https://arxiv.org/abs/2507.18071)）。
 - **极端稀疏度下的均衡（2026-07）。** 据报道，Kimi K3 的报告把 896 个专家下的训练稳定性归功于"Quantile Balancing"（以及 SiTU-GLU）。
 - **4 比特专家成为默认（2025-08 → 2026-07）。** gpt-oss 以 MXFP4 发布 MoE 权重；Kimi K2 Thinking 对 MoE 组件使用 INT4 QAT；DeepSeek-V4 对路由专家使用 FP4 QAT；Kimi K3 以 MXFP4 发布。专家占据大部分参数却只占少量 FLOPs，因此是天然的量化目标。
 - **机柜级服务与解耦（2026）。** NVIDIA 的指南在 GB300 NVL72 上服务 Qwen3.8；Trn3 UltraServer（144 颗芯片）面向类似负载。一项注意力–FFN 解耦研究发现，聚合式服务在吞吐量上胜出，而 AFD 有助于交互性；注意力廉价的模型可以把 ≥90% 的 GPU 分配给 FFN/专家（[arXiv:2605.28302](https://arxiv.org/abs/2605.28302)）。
 - **MoE + 高效注意力。** 大多数新 MoE 把稀疏专家与次二次注意力搭配使用（GLM-5 用 DSA，Qwen3-Next/3.5 用 Gated DeltaNet 混合，Kimi Linear/K3 用 KDA + MLA，Nemotron 3 用 Mamba-2）；MiniMax-M2 是一个值得注意的全注意力例外。
+
+**2026年11月 → 12月更新：**
+- **一波开放 MoE（2026-11 → 12）。** Kimi K3.1 Pro（2.8T/104B；896 个专家，16 个路由 + 2 个共享；93 层，其中 1 层稠密；经 QAT 的 MXFP4）、美团的 LongCat-2.5（总参数约 1.6T，HF 元数据为 1.8T / 激活约 48B；MIT）、Amazon Ergo（1.1T/55B；256 个路由专家 top-8 + 1 个共享专家）、腾讯 Hy4（770B/49B；1 个稠密层 + 77 个 MoE 层；256 个路由专家 top-8 + 1 个共享专家）以及百度的 ERNIE-5.5-Flash-Base（280B/14B；512 个路由专家 top-10 + 1 个共享专家）。激活比例约为 3–6%，而"256 个路由专家取 top-8 + 1 个共享专家"的配置反复出现（Hy4、Ergo）（HF 模型卡）。
+- **潜空间路由，以及闭源顶端的稀疏化（2026-11）。** ERNIE-5.5-Flash-Base 的"多路由器潜空间 MoE（Multi-Router Latent MoE）"把 512 个专家放在 2048 维的潜空间中，使用多个 sigmoid 路由器和无辅助损失均衡。Qwen4-Max（2026-11-16，仅 API）总参数仍为 2.4T，但只激活 71B，比同规模的 Qwen3.8-Max 少 25%；截至 12-03，HF 上没有任何 Qwen4 权重。
+- **复用层对 MoE 有帮助吗？（2026-11；摘要层面）** LoopTitan（上海人工智能实验室，[arXiv:2611.34821](https://arxiv.org/abs/2611.34821)）发现，与匹配的非复用对照组相比，循环层"几乎没带来什么"；已报道的循环 MoE 收益大多来自网络形状（深度与专家数量之比）和残差尺度。生产中的对照是 GLM-5.4（约 750B，与 GLM-5 同一基座；第 27–54 层运行两遍），其 30B 消融报告训练计算约多 10%、输出缩短 10–14%，但发布时未公布基准分数。
+- **深入专家内部（2026-11；摘要层面）。** 字节跳动 Seed 的 "SAE Interprets MoE"（[arXiv:2611.08089](https://arxiv.org/abs/2611.08089)）表明，作用于 MoE 层输出的 SAE 可以在各专家上精确分解（输出是路由器加权和，编码器是仿射的），并发现在 Qwen3-30B-A3B 中，专家贡献远比门控权重所显示的更集中。K2-Horizon（[arXiv:2611.21003](https://arxiv.org/abs/2611.21003)）把 MoE 引入注意力，提出 Mixture-of-Value Attention（在值投影上设专家）；其 36B-A4B 模型几乎追平一个 32B 稠密模型。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
@@ -88,3 +94,4 @@ MoE 成为**前沿默认选择**（DeepSeek-V3、Llama 4、Qwen-MoE、Mixtral、
 - Zoph, B. et al. (2022). *ST-MoE.* arXiv:2202.08906.
 - Kimi Team (2025). *Kimi K2: Open Agentic Intelligence.* arXiv:2507.20534.
 - Zheng, C. et al. (2025). *Group Sequence Policy Optimization (GSPO).* arXiv:2507.18071.
+- Shanghai AI Lab (2026). *LoopTitan*（循环 / 参数复用 MoE 消融）. arXiv:2611.34821.

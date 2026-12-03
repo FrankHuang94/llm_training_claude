@@ -1,6 +1,6 @@
 # Quantization Techniques
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Mixed Precision & Low-Precision Training](../02_pretraining/04_mixed_precision_and_quantization.md) · [LoRA & Variants](01_LoRA_and_variants.md) · [Speculative Decoding](04_speculative_decoding.md)
 > **Key Papers:** Dettmers et al. 2022 LLM.int8() ([arXiv:2208.07339](https://arxiv.org/abs/2208.07339)) · Frantar et al. 2022 GPTQ ([arXiv:2210.17323](https://arxiv.org/abs/2210.17323)) · Lin et al. 2023 AWQ ([arXiv:2306.00978](https://arxiv.org/abs/2306.00978)) · Xiao et al. 2022 SmoothQuant ([arXiv:2211.10438](https://arxiv.org/abs/2211.10438))
 
@@ -43,7 +43,7 @@ Quantization reduces the numerical precision of model weights (and sometimes act
 - **DeepSeek/Microsoft** explored low-bit *training* (fp8) and extreme quantization (BitNet **1.58-bit** ternary weights — Microsoft, a QAT-from-scratch approach).
 - **Open community** (llama.cpp/GGUF, bitsandbytes) made k-bit quantization ubiquitous for local inference.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **4-bit weight-only became the default** for serving large open models with minimal loss. **fp8 inference** (and Blackwell **fp4**/microscaling) matured. **KV-cache quantization** grew essential for long context. **BitNet b1.58** (ternary {-1,0,1} weights, trained QAT) demonstrated extreme low-bit training is viable, hinting at hardware co-design. **Precision scaling laws** (Kumar et al. 2024) quantified the accuracy cost of low-bit inference vs model size and training tokens — notably, **more-trained models are more sensitive to PTQ**.
 
 **Mid-2025 → Nov 2026 update:**
@@ -53,6 +53,11 @@ Quantization reduces the numerical precision of model weights (and sometimes act
 - **NVFP4 end to end (2025-09 → 2026-03).** NVIDIA's NVFP4 recipe (16-element blocks, E4M3 + FP32 scales, Hadamard transforms) works for 10T-token *pretraining* ([arXiv:2509.25149](https://arxiv.org/abs/2509.25149)); Rubin is quoted at 50 PF NVFP4 for inference, making W4A4 FP serving mainstream on new hardware.
 - **Hardware-specific scale formats (2025-08).** DeepSeek's UE8M0 FP8 (power-of-two scales) targets domestic Chinese accelerators — quantization formats now follow supply chains.
 - **KV-cache compression beyond scalar quantization (2026).** Hybrid quantize-or-evict policies (ARKV, ~4× less memory at ~97% accuracy, [arXiv:2603.08727](https://arxiv.org/abs/2603.08727)) and KV transform coding (KVTC, ICLR 2026: PCA + adaptive quantization + entropy coding, up to 20×) report large gains (abstract-level claims).
+
+**Nov → Dec 2026 update:**
+- **QAT-native, multi-format releases at 1–2.8T (2026-11 → 12).** Kimi K3.1 Pro ships MXFP4 weights with MXFP8 activations via quantization-aware training; Amazon Ergo ships its 1.1T model as MXFP4 (626 GB), MXFP8 (1.17 TB) and BF16 (2.22 TB); LongCat-2.5 ships W4A4 weights with an 8-bit KV cache, served on NPUs via SGLang-FluentLLM; Tencent Hy4 has an FP8 release, and Mistral Large 4 (2026-10) an NVFP4 variant. Weight-*and*-activation 4-bit (W4A4) is now a shipped serving format, not only weight-only INT4.
+- **The KV cache becomes a first-class quantization target (2026-10 → 12).** KV4-RL ([arXiv:2610.14448](https://arxiv.org/abs/2610.14448); abstract-level) finds asynchronous RLVR rollouts concentrate KV workload, so INT4 KV speeds them up more than weight quantization does — but naive INT4 KV hurts learning even with truncated importance sampling, and keeping attention sinks and recent context in INT8 fixes it. AWS's Trainium4 adds "CPTC", a format with higher precision than standard data types that cut the KV cache 3.5× in Amazon's tests (2026-12-01).
+- **Quantized RL needs aligned execution (2026-10; abstract-level).** miniTE ([arXiv:2610.23928](https://arxiv.org/abs/2610.23928)) shows that matching weights and number formats between trainer and sampler is not enough for native NVFP4 RL; cross-engine-aligned W4A4 GEMMs train Qwen3-30B-A3B stably, close to BF16 — the serving quantizer and the RL sampler increasingly have to be the same numerics.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

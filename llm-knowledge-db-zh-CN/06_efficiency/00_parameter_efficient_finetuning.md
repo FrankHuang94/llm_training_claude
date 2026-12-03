@@ -1,6 +1,6 @@
 # 参数高效微调（Parameter-Efficient Fine-Tuning, PEFT）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [LoRA 及其变体](01_LoRA_and_variants.md) · [量化技术](02_quantization_techniques.md) · [监督微调](../03_posttraining/01_supervised_finetuning_SFT.md)
 > **关键论文：** Houlsby et al. 2019 Adapters（[arXiv:1902.00751](https://arxiv.org/abs/1902.00751)）· Li & Liang 2021 Prefix-Tuning（[arXiv:2101.00190](https://arxiv.org/abs/2101.00190)）· Lester et al. 2021 Prompt Tuning（[arXiv:2104.08691](https://arxiv.org/abs/2104.08691)）· Liu et al. 2022 (IA)³（[arXiv:2205.05638](https://arxiv.org/abs/2205.05638)）
 
@@ -36,7 +36,7 @@
 - **Meta FAIR** 提出用稀疏记忆层微调作为 LoRA 之外一种抗遗忘的持续学习（continual learning）方案。
 - **云服务商**（多租户）青睐 LoRA 来做**多租户服务**——在一个基座模型上挂载大量客户适配器。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **QLoRA**（4 比特基座 + LoRA）让大模型微调可以在单张 GPU 上完成，引发了开源微调模型的爆发。**多 LoRA 服务**系统（S-LoRA、Punica）在高效服务大量适配器方面日趋成熟。新的变体（**DoRA**、**LoRA+**、**VeRA**、**PiSSA**）缩小了与全量微调的差距。PEFT 也被用于**持续学习**（每个任务一个适配器以避免遗忘，见[持续学习](../09_emerging_frontiers/01_continual_learning.md)），并越来越多地用于 **RL 后训练**以节省成本。
 
 **2025年中 → 2026年11月更新：**
@@ -45,6 +45,10 @@
 - **稀疏记忆微调（2025-10，Meta FAIR）。** 记忆层模型只更新按类 TF-IDF 比率选出的 top-$t$ 个槽位（在当前批次中频繁、在预训练中罕见）。在新知识习得相同的情况下，NaturalQuestions 上的遗忘降至 11%，而全量微调为 89%、LoRA 为 71%（[arXiv:2510.15103](https://arxiv.org/abs/2510.15103)）。
 - **测试时参数更新（2025-12）。** TTT-E2E 在测试时只对一部分 MLP 在上下文上做下一个 token 的梯度步更新，并使用元学习得到的初始化，在 3B 规模上实现恒定的每 token 延迟，并在 128K 时加速 2.7 倍（[arXiv:2512.23675](https://arxiv.org/abs/2512.23675)）——以 PEFT 式的局部更新作为长上下文记忆机制。
 - **万亿规模、低比特的基座（2025-07 → 2026-08）。** 开放基座的总参数现已达 1–2.8T（Kimi K2/K3、DeepSeek-V4、Qwen3.8），其中若干以原生 QAT 的低比特权重发布（Kimi K2 Thinking INT4、DeepSeek-V4 的 FP4-QAT 专家、Kimi K3 MXFP4），因此 QLoRA 模式——在冻结的低比特基座上加适配器——往往是适配它们唯一可行的方式。
+
+**2026年11月 → 12月更新：**
+- **把上下文固化到低秩参数中（2026-10）。** 字节跳动 Seed 的 Cortex（[arXiv:2610.20399](https://arxiv.org/abs/2610.20399)；摘要层面）生成前瞻性查询，并把以上下文为条件的输出蒸馏为可合并的低秩或 FFN 更新，在 4B 到 120B（稠密与 MoE）范围内位于"固化–保持"的帕累托前沿上。Google 的"睡眠框架"（2026-10-27，Behrouz 与 Mirrokni）通过 GKD 式的同策略蒸馏加上 RL 模仿，把短期记忆固化到低秩 MoE 模块中，随后剪除临时参数，报告在持续翻译任务（满语、Kalamang 语）上几乎零遗忘，并在 BABILong 上扩展到 10M token——PEFT 式模块成了记忆系统的写入路径。
+- **可供适配的低比特基座更多、更大（2026-11 → 12）。** Kimi K3.1 Pro（2.8T，经 QAT 的 MXFP4 权重）、Amazon Ergo（1.1T；626 GB 的 MXFP4 版本）、LongCat-2.5（W4A4）以及 ERNIE-5.5-Flash-Base（一个 280B-A14B 的基座检查点而非对话模型，标注微调可用 1M 上下文），扩大了"在冻结的量化模型上加适配器"成为现实路线的基座范围。微调权利如今因许可证而异：Ergo 的许可证允许在可接受使用政策下商用、微调和再分发，而 Mistral Large 4 的许可证免费允许使用和微调，但托管服务需要商业许可。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

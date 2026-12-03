@@ -1,6 +1,6 @@
 # 上下文窗口扩展（Context Window Extension）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [位置编码](../00_foundations/03_positional_encoding.md) · [注意力机制](../00_foundations/01_attention_mechanisms.md) · [长上下文与记忆](../09_emerging_frontiers/00_long_context_and_memory.md)
 > **关键论文：** Chen et al. 2023 Position Interpolation（[arXiv:2306.15595](https://arxiv.org/abs/2306.15595)）· Peng et al. 2023 YaRN（[arXiv:2309.00071](https://arxiv.org/abs/2309.00071)）· Xiao et al. 2023 StreamingLLM（[arXiv:2309.17453](https://arxiv.org/abs/2309.17453)）· Liu et al. 2023 Lost in the Middle（[arXiv:2307.03172](https://arxiv.org/abs/2307.03172)）· DeepSeek-AI 2025 DeepSeek Sparse Attention（[arXiv:2512.02556](https://arxiv.org/abs/2512.02556)）
 
@@ -38,13 +38,13 @@
 
 ## 各实验室观点
 - **Google DeepMind：**长上下文先驱（Gemini 1.5 的 1–2M token），大海捞针测试结果强劲；架构保密。关于测试时记忆的研究（Titans、ATLAS、Nested Learning/HOPE）瞄准窗口之外的记忆。
-- **Anthropic：**Claude 的长上下文（100K→1M；Opus 4.6 把 1M 带到了 Opus 上（beta），在 1M 下的 MRCR v2 8-needle 上得分 76%，而 Sonnet 4.5 为 18.5%）；强调可靠的利用和上下文工程（压缩、子智能体）。
-- **OpenAI：**128K–1M（GPT-4.1），GPT-5.4 和 GPT-6 Astra 约 1.05M；把长上下文产品化。
-- **DeepSeek：**用 **MLA** 提升 KV 效率；**NSA** → **DSA**（V3.2）→ **CSA/HCA**（V4，默认 1M）实现可训练的长上下文效率；DSA 被 GLM-5 采用。
-- **月之暗面（Moonshot）/ Qwen / MiniMax：**MoBA 和 KDA 混合架构（Kimi Linear、1M 的 K3）；Gated DeltaNet 混合架构（Qwen3-Next、Qwen3.5）；MiniMax 从闪电注意力混合（M1）转向全注意力（M2），再到块稀疏的 MSA（M3，1M）。
+- **Anthropic：**Claude 的长上下文（100K→1M；Opus 4.6 把 1M 带到了 Opus 上（beta），在 1M 下的 MRCR v2 8-needle 上得分 76%，而 Sonnet 4.5 为 18.5%；到 2026 年 11 月，所有在售模型都标注 1M 上下文和 128K 输出）；强调可靠的利用和上下文工程（压缩、子智能体）。
+- **OpenAI：**128K–1M（GPT-4.1），GPT-5.4、GPT-6 Astra 和 GPT-6.2 Astra（最大输入 922K）约 1.05M；把长上下文产品化。
+- **DeepSeek：**用 **MLA** 提升 KV 效率；**NSA** → **DSA**（V3.2）→ **CSA/HCA**（V4，默认 1M）实现可训练的长上下文效率；DSA 被 GLM-5 采用，其门控形式又被 Kimi K3.1 Pro 和腾讯 Hy4 采用（2026-11）。
+- **月之暗面（Moonshot）/ Qwen / MiniMax：**MoBA 和 KDA 混合架构（Kimi Linear、1M 的 K3；K3.1 Pro 把 MLA 层换成了门控 DSA）；Gated DeltaNet 混合架构（Qwen3-Next、Qwen3.5）；MiniMax 从闪电注意力混合（M1）转向全注意力（M2），再到块稀疏的 MSA（M3，1M）。
 - **Meta/Mistral：**开放模型中的 RoPE 缩放（Llama 3.1 128K）和滑动窗口（Mistral）方案。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **1M–2M token** 的上下文已在前沿可用（Gemini），研究正向 10M+ 推进。**可训练的稀疏注意力**（NSA、MoBA）端到端地瞄准长上下文效率。**KV 压缩/逐出**（SnapKV、H2O）和 **MLA** 应对了内存墙。更难的**长上下文推理**基准（RULER、∞-Bench）暴露出名义上下文远大于有效上下文，使研究重新聚焦于*可用*的长上下文以及**长上下文 + 检索 + 记忆**的混合系统（见[长上下文与记忆](../09_emerging_frontiers/00_long_context_and_memory.md)）。
 
 **2025年中 → 2026年11月更新：**
@@ -55,6 +55,12 @@
 - **门控修复注意力汇并有助于长上下文（2025-05）。** 在 SDPA 之后加一个按头的 sigmoid 门可以消除注意力汇，并使 RULER 提升超过 10 分（[arXiv:2505.06708](https://arxiv.org/abs/2505.06708)）。
 - **把上下文当作测试时学习（2025-05 → 2025-12）。** TTT-E2E 把长上下文视为持续学习——一个滑动窗口 Transformer 在测试时对上下文做梯度更新，在每 token 延迟恒定的情况下达到与全注意力相当的缩放表现，并在 128K 时加速 2.7 倍（[arXiv:2512.23675](https://arxiv.org/abs/2512.23675)）；ATLAS 报告在 10M token 的 BABILong 上提升 80%（[arXiv:2505.23735](https://arxiv.org/abs/2505.23735)）。
 - **KV 压缩（2026）。** KV 变换编码（KVTC，ICLR 2026；最高 20 倍）和量化或逐出策略（ARKV，[arXiv:2603.08727](https://arxiv.org/abs/2603.08727)）报告了大幅节省（摘要层面）；DSA 式的索引器会额外引入一个"索引器 K 缓存"，使预填充/解码之间的 KV 传输变得复杂。
+
+**2026年11月 → 12月更新：**
+- **DSA 式稀疏成为开放模型 1M 上下文的默认方案（2026-11 → 12）。** Kimi K3.1 Pro（1,048,576 token）把 69 个 KDA 层与 24 个门控 DSA 层搭配，取代了 K3 的门控 MLA；腾讯 Hy4（1M）在 MLA 之上运行带 IndexCache 的门控 DSA，其索引器选出 top 2,048 个 token；ERNIE-5.5-Flash-Base 以 128K 长度训练，标注微调和推断支持 1M，采用 37 个高度压缩注意力层 + 6 个 MLA+DSA 层；GLM-5.4（1M）在循环的第二遍中复用第一遍的稀疏 KV 缓存和索引器选择，只额外加一个 128 token 的滑动窗口；Amazon Ergo 标注 1M 上下文、最大输出 128K。
+- **长上下文 token 混合器的稳定性与位置方案（2026-11；摘要层面）。** Stable Gated DeltaNet-2（[arXiv:2611.34051](https://arxiv.org/abs/2611.34051)）把 GDN-2 在长上下文训练中的失败归因于使状态指数增长的非正规擦除算子，并以对称擦除加上受衰减调节的写入来修复（状态范数上界为 $O(T)$）；腾讯混元的 Native Position Reindexing（[arXiv:2611.37952](https://arxiv.org/abs/2611.37952)）为每个查询选中的键分配连续位置，使相对距离受稀疏注意力预算而非序列长度约束。
+- **用压缩与固化代替更长的窗口（2026-10 → 11）。** NVIDIA 的 "You don't need long context"（[arXiv:2611.05306](https://arxiv.org/abs/2611.05306)；摘要层面）发现，在开放前沿模型上靠后的 token 成本最高可达 7 倍；而通过频繁压缩上下文，前沿语言模型在长时程和长输入任务上几乎不损失准确率，即便在 SWE 任务中每个上下文只执行一个动作也是如此。清华的 Latent Compaction（[arXiv:2610.20582](https://arxiv.org/abs/2610.20582)）在冻结权重的情况下，通过测试时训练学习一个紧凑的、针对特定文档的 KV 缓存；Google 的"睡眠框架"（2026-10-27）把短期记忆固化到低秩 MoE 模块中，并报告在 BABILong 上扩展到 10M token。
+- **前沿模型的窗口与输出上限（2026-11）。** 所有在售 Claude 模型（Fable 5.2、Opus/Sonnet/Haiku 5.5）都标注 1M 上下文和 128K 最大输出；GPT-6.2 Astra 提供 1.05M 上下文（最大输入 922K，输出 128K），输入超过 272K token 时按 2 倍输入 / 1.5 倍输出计价；Gemini 4 Hydrogen 支持 1M 输入、最多 1M 输出。输出长度而不只是输入窗口，如今已成为一项主打规格。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

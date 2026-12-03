@@ -1,6 +1,6 @@
 # Compute and Memory Efficiency
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Distributed Training](01_distributed_training.md) · [Attention Mechanisms](../00_foundations/01_attention_mechanisms.md) · [Mixed Precision & Quantization](04_mixed_precision_and_quantization.md)
 > **Key Papers:** Dao et al. 2022 FlashAttention ([arXiv:2205.14135](https://arxiv.org/abs/2205.14135)) · Chen et al. 2016 Gradient Checkpointing ([arXiv:1604.06174](https://arxiv.org/abs/1604.06174)) · Korthikanti et al. 2022 Activation Recomputation / Sequence Parallel ([arXiv:2205.05198](https://arxiv.org/abs/2205.05198)) · Chowdhery et al. 2022 PaLM (MFU) ([arXiv:2204.02311](https://arxiv.org/abs/2204.02311))
 
@@ -31,13 +31,13 @@ Beyond parallelism (how to *split* work across devices) lies the orthogonal prob
 **FlashAttention(-2/3) + selective gradient checkpointing + bf16/fp8 (NVFP4 on Blackwell-class) + kernel fusion** (via `torch.compile`, Triton, CUDA graphs, or fused kernels) is the standard efficiency stack. **Sequence parallelism** distributes activation memory for long context. Tune **micro-batch size** to balance memory and pipeline bubbles. Profile to find memory-bound bottlenecks and fuse them. Report and optimize **MFU** as the north-star metric. Use **CPU/NVMe offload** only when necessary (bandwidth-limited). At the architecture level, choose **sparse or hybrid linear attention** and **high-sparsity MoE** to cut FLOPs and KV per token before tuning kernels.
 
 ## Lab Perspectives
-- **Google** popularized **MFU** as the standard efficiency metric (PaLM) and optimizes heavily for TPU systolic arrays; its 8th-gen TPUs split into training (8t) and inference (8i) chips.
+- **Google** popularized **MFU** as the standard efficiency metric (PaLM) and optimizes heavily for TPU systolic arrays; its 8th-gen TPUs split into training (8t) and inference (8i) chips, repackaged in Nov 2026 as 8tx and 8i Max systems.
 - **NVIDIA/Meta** drive FlashAttention, selective recomputation, and `torch.compile`-based fusion in the GPU ecosystem; NVIDIA's Nemotron line pushes hybrid Mamba-Transformer MoEs trained in NVFP4.
 - **DeepSeek** achieved remarkable MFU/cost efficiency on H800s (limited interconnect) through custom kernels, fp8, and communication-overlapping schedules, then cut long-context FLOPs with DSA (V3.2) and CSA/HCA (V4).
 - **Moonshot / Qwen** made hybrid linear attention (KDA, Gated DeltaNet at a 3:1 ratio) production-grade.
 - **OpenAI/Anthropic** keep specifics closed but clearly optimize MFU and memory aggressively to control run cost.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **FlashAttention-3** exploits Hopper async + fp8. `torch.compile`/Triton fusion and **CUDA graphs** reduce launch overhead. **fp8** raises achievable throughput (and complicates MFU accounting). **MoE** shifts the calculus toward *active*-parameter efficiency and communication overlap. Cross-cluster and power-constrained training pushes interest in compute/communication co-optimization and energy-per-token as an emerging metric.
 
 **Mid-2025 → Nov 2026 update:**
@@ -48,6 +48,11 @@ Beyond parallelism (how to *split* work across devices) lies the orthogonal prob
 - **Compute allocation inside MoE (2026-03).** The optimal expert:attention compute ratio grows as a power law in total compute and depends on sparsity ([arXiv:2603.10379](https://arxiv.org/abs/2603.10379)).
 - **Hardware specialization (2025-09 → 2026-04).** NVIDIA's Rubin CPX (GDDR7, ~30 PF NVFP4) targets compute-bound prefill separately from bandwidth-bound decode; Rubin GPUs are quoted at 50 PF NVFP4 with 288 GB HBM4; Trainium3 at 2.52 PF FP8 per chip. Peak-FLOP figures are now routinely quoted in 4-bit, inflating apparent MFU denominators.
 - **Counterpoint (2025-10).** MiniMax reverted M2 to full attention: hybrids matched full attention on standard benchmarks but lost on multi-hop reasoning, and linear-attention state was sensitive to low precision — efficiency architectures must be validated on hard reasoning, not perplexity alone.
+
+**Nov → Dec 2026 update:**
+- **Prefill and decode get separate silicon (2026-11 → 12).** AWS's Trainium3SR (re:Invent, 2026-12-01; limited preview, no node/HBM/FLOPS figures) pairs Trainium3 for prefill with a new SRAM-based decode chip; Amazon reports its Ergo model at >400 tok/s on Trainium3 alone and up to 2,200 tok/s on Trainium3 + Trainium3SR. Google's 2026-11-09 TPU systems repackage 8th-gen dies rather than adding chips: TPU 8i "Zebrafish" (288 GB HBM, 8.6 TB/s) gains an 8i Max with two chips per socket (384 GB total), and "TPU Sync", which offloads agent working memory to raise utilization, is backported to TPU 5–8.
+- **Accelerator roadmaps reset (2026-09 → 12).** Trainium4 now targets 10× compute, 5× memory bandwidth and 2× memory capacity versus Trainium3 in 2H 2027 (up from the Dec-2025 target of ≥6× FP4 and 4× bandwidth), with a new "CPTC" format that cut the KV cache 3.5× in Amazon's tests; NVIDIA reports Vera Rubin NVL72 in production and shipping; AMD began MI455X volume shipments in Q3 2026; Huawei pulled Ascend 960DT in to Q1 2027 and 960PR to Q3 2027, with 970 in 2028 and 980 in 2029.
+- **Spending FLOPs to save tokens (2026-11).** GLM-5.4's loop (28 of 78 layers run twice) costs ~10% more training compute in Z.ai's 30B ablation but cuts output length by 10–14%, and the second pass reuses the first pass's sparse KV and indexer selections, so it adds no indexing cost. From the other side, NVIDIA's "You don't need long context" ([arXiv:2611.05306](https://arxiv.org/abs/2611.05306); abstract-level) finds later tokens can cost up to 7× more on open frontier models and that frequent compaction loses little accuracy on long-horizon and long-input tasks.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

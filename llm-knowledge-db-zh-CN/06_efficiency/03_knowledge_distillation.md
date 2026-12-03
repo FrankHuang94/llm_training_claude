@@ -1,6 +1,6 @@
 # 知识蒸馏（Knowledge Distillation）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [合成数据生成](../01_data/04_synthetic_data_generation.md) · [投机解码](04_speculative_decoding.md) · [推理模型](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md)
 > **关键论文：** Hinton et al. 2015 Distilling the Knowledge in a NN（[arXiv:1503.02531](https://arxiv.org/abs/1503.02531)）· Sanh et al. 2019 DistilBERT（[arXiv:1910.01108](https://arxiv.org/abs/1910.01108)）· Kim & Rush 2016 Sequence-Level KD（[arXiv:1606.07947](https://arxiv.org/abs/1606.07947)）· Agarwal et al. 2023 GKD（同策略）（[arXiv:2306.13649](https://arxiv.org/abs/2306.13649)）· Thinking Machines 2025 On-Policy Distillation（博客）
 
@@ -38,13 +38,13 @@ $$r_t = \log \pi_T(y_t\mid y_{<t}) - \log \pi_\theta(y_t\mid y_{<t}),$$
 ## 各实验室观点
 - **Google：**DistilBERT 一脉、GKD（同策略 KD）、由更大的 Gemini 蒸馏而来的 Gemini **Flash** 模型；Gemma 蒸馏。
 - **DeepSeek：****R1-Distill** 系列——把推理能力蒸馏进 Qwen/Llama 基座；主张从成本效率看蒸馏优于小模型 RL。
-- **Qwen / KAT-Coder 团队：**使用多教师同策略蒸馏来合并领域专家。
-- **NVIDIA：**Minitron 式的**先剪枝后蒸馏**（Nemotron Nano 2：12B → 9B）。
+- **Qwen / KAT-Coder 团队：**使用多教师同策略蒸馏来合并领域专家；美团的 LongCat-2.5（2026-11）用全词表 KL 蒸馏智能体、推理和交互三类教师。
+- **NVIDIA：**Minitron 式的**先剪枝后蒸馏**（Nemotron Nano 2：12B → 9B）；其 Semi-OPD 研究（2026-10）发现，初始学生的离线 rollout 往往优于新采样的同策略 rollout。
 - **Thinking Machines Lab：**把同策略蒸馏推广为 RL 的低成本替代方案。
 - **OpenAI/Anthropic：**推出蒸馏而来的"mini/haiku/flash"级模型（旗舰模型更小、更便宜的版本）；OpenAI 提供**蒸馏 API**；Anthropic 如今会把在其顶级模型上检测到的蒸馏尝试路由到较弱的模型，并限制推理轨迹的暴露。
 - **Meta/开源社区：**TinyLlama、MiniLM 以及无数蒸馏出来的开放模型。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **推理蒸馏**成为打造小型推理模型的主要方式（R1-Distill、Qwen-distill），往往胜过直接对小模型做 RL。**同策略 KD**（GKD、使用反向 KL 的 MiniLLM）解决了暴露偏差。**蒸馏缩放定律**（2024–2025）刻画了蒸馏何时优于从零训练（在教师强而学生算力有限时帮助最大）。前沿实验室把**蒸馏流水线**和小型/快速模型层级产品化为核心产品。
 
 **2025年中 → 2026年11月更新：**
@@ -55,6 +55,12 @@ $$r_t = \log \pi_T(y_t\mid y_{<t}) - \log \pi_\theta(y_t\mid y_{<t}),$$
 - **面向混合架构的剪枝 + 蒸馏（2025-08）。** Nemotron Nano 2（Mamba-2/Transformer 混合）通过 Minitron 剪枝与蒸馏从 12B 压缩到 9B（[arXiv:2508.14444](https://arxiv.org/abs/2508.14444)）。
 - **蒸馏防御（2026）。** Anthropic 的 Fable 5 分类器会检测蒸馏请求并将其路由到 Opus 4.8；"保留思考（preserved thinking）"阻止 API 用户通过编辑上下文来提取推理；Anthropic 发表了关于防御蒸馏攻击的文章（2026-10）。对前沿推理轨迹做黑盒蒸馏正变得越来越难。
 
+**2026年11月 → 12月更新：**
+- **OPD 需要哪些 rollout、多少 token（2026-10 → 11）。** NVIDIA 的 Semi-OPD（[arXiv:2610.11291](https://arxiv.org/abs/2610.11291)）发现，在*初始*学生的离线 rollout 上做蒸馏，在 17 组师生配对（1.5B–235B）中有 14 组优于标准 OPD，准确率最多提升 13.6%，训练提速 11.4 倍。SH-OPD（[arXiv:2611.20687](https://arxiv.org/abs/2611.20687)）发现监督更多学生 token 的收益递减：每个批次采样一个共享的 rollout 时域长度（horizon），能以标准 OPD 每次更新约 45% 的成本取得略好的数学准确率，并以约 60% 的成本在代码任务上取得有竞争力的结果。
+- **OPD 的学习动态（2026-11-05）。** Hong、Motwani、Torr、Ren 等人（[arXiv:2611.08016](https://arxiv.org/abs/2611.08016)）把 OPD 循环拆分为 (i) 信号 → 参数更新，以及 (ii) 该更新在各个前缀和 rollout 分布上的传播。即使与教师分歧很大，学生的响应也可能很弱；提高局部教师一致性的更新可能反而增加失败的续写；在 OPD 之前先做离线蒸馏，起初未必提高准确率，却会放大之后 OPD 的收益。
+- **新的目标与教师组合（2026-10 → 11；摘要层面）。** Order-Only OPD（O³PD，[arXiv:2611.02112](https://arxiv.org/abs/2611.02112)）只匹配教师 top-K token 的排序，从而消除了对教师校准度和温度的敏感性；阶跃星辰（StepFun）的 P²-MOPD（[arXiv:2611.03953](https://arxiv.org/abs/2611.03953)）联合优化学生/专家的混合系数与学生权重，把各专家作为参数先验，在 1.7B 和 4B 规模上用一半的步数就超过了 MOPD 的最终平均恢复率；Google 的 On-Policy Self-Training（[arXiv:2610.32770](https://arxiv.org/abs/2610.32770)）仅凭主题描述进行自蒸馏。在已发布的模型中，美团的 LongCat-2.5 使用基于全词表 KL 的多教师（智能体、推理、交互）蒸馏，Meta 则利用其闭源的 Muse Wonder 训练专用的产品模型。
+- **防御、倾向与现实检验（2026-10 → 11）。** 据报道，Fable 5.2 的反蒸馏措施使可采集的数据减少 90–99%，"保留思考"如今覆盖所有 API 账户；OpenAI 报告，提取 GPT-6.2 私有推理的尝试成功率不到 1%，并发布了 "Combatting adversarial distillation"（2026-11-20）。OpenAI 还发现，从 CoT 可控性更强的教师蒸馏出的学生也会变得更可控，并将其类比为潜意识学习（subliminal learning）——蒸馏传递的是倾向，而不仅仅是技能。一项在智能体式 RL 中把 10 种自蒸馏方法与 GRPO 做受控复现的研究（132 次运行，约 12k H800 GPU 小时；[arXiv:2610.19789](https://arxiv.org/abs/2610.19789)），其动机是已发表的收益建立在不匹配的基线之上。
+
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
 - **"为什么用软标签 / 什么是'暗知识'？"** 教师的完整分布编码了硬标签所缺失的类间相似性；梯度信号更丰富。
@@ -62,6 +68,7 @@ $$r_t = \log \pi_T(y_t\mid y_{<t}) - \log \pi_\theta(y_t\mid y_{<t}),$$
 - **"什么是分布不匹配问题，同策略 KD 如何修复？"** 学生在教师轨迹上训练却解码自己的输出；GKD 在由教师打分的学生生成序列上训练。
 - **"为什么把 R1 蒸馏进小模型，而不是直接对小模型做 RL？"** 经验上更便宜也更好——小模型继承了教师通过昂贵 RL 发现的推理能力。
 - **"为什么同策略蒸馏达到教师水平比 RL 便宜约 10 倍？"** RL 每回合只得到约 1 个标量奖励；OPD 在学生自己的状态上得到稠密的逐 token 信号——同样的同策略性，每个样本携带的比特多得多。失效模式：寻模坍缩，以及在分布外前缀上教师信号偏弱。
+- **"Semi-OPD 发现，在 17 组配对中有 14 组，初始学生的离线 rollout 优于新采样的 rollout。这是否推翻了暴露偏差的论证？"** 未必：训练早期，初始学生的 rollout 本来就落在学生自己的状态分布上，而且成本低得多（训练快 11.4 倍）；学习动态方面的研究同样发现，OPD 之前的离线蒸馏会放大之后的收益。学生偏离初始策略越远，新采样的 rollout 应当越重要——这是有待检验的假设，而非定论。
 
 ## 开放问题
 **容量差距**的极限（多小的学生能学到给定的教师）缺乏清晰的理论。**跨分词器**的白盒蒸馏、蒸馏**智能体/工具使用**能力，以及学生能否**超越**教师（而非被教师封顶）都是开放问题。蒸馏与 RL 的相互作用（先蒸馏后 RL vs 先 RL 后蒸馏 vs 用 OPD 取代 RL）、无干扰的多教师合并，以及反蒸馏防御对开源生态的长期影响，都在积极研究中。
@@ -74,3 +81,5 @@ $$r_t = \log \pi_T(y_t\mid y_{<t}) - \log \pi_\theta(y_t\mid y_{<t}),$$
 - DeepSeek-AI (2025). *DeepSeek-R1 (distillation).* arXiv:2501.12948.
 - Thinking Machines Lab (2025). *On-Policy Distillation.* Blog post.
 - NVIDIA (2025). *NVIDIA Nemotron Nano 2.* arXiv:2508.14444.
+- NVIDIA (2026). *When Do We Need OPD?*（Semi-OPD）. arXiv:2610.11291.
+- Hong, Motwani, Torr, Ren et al. (2026). *Learning Dynamics of OPD.* arXiv:2611.08016.

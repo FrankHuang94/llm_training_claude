@@ -1,6 +1,6 @@
 # Mixed Precision and Low-Precision Training
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-03
 > **Related Files:** [Training Stability](02_training_stability.md) · [Compute & Memory Efficiency](05_compute_and_memory_efficiency.md) · [Quantization Techniques](../06_efficiency/02_quantization_techniques.md)
 > **Key Papers:** Micikevicius et al. 2017 Mixed Precision Training ([arXiv:1710.03740](https://arxiv.org/abs/1710.03740)) · Kalamkar et al. 2019 bfloat16 ([arXiv:1905.12322](https://arxiv.org/abs/1905.12322)) · Micikevicius et al. 2022 FP8 Formats ([arXiv:2209.05433](https://arxiv.org/abs/2209.05433)) · DeepSeek-AI 2024 DeepSeek-V3 (FP8 training) ([arXiv:2412.19437](https://arxiv.org/abs/2412.19437)) · NVIDIA 2025 Pretraining LLMs with NVFP4 ([arXiv:2509.25149](https://arxiv.org/abs/2509.25149))
 
@@ -37,10 +37,10 @@ Training in reduced numerical precision is one of the highest-leverage efficienc
 - **Google** co-developed **bfloat16** for TPUs and uses it pervasively; Ironwood (TPU v7) is specified at ~4.6 PF FP8 per chip.
 - **NVIDIA** drives fp8 via Transformer Engine and now **NVFP4**: Nemotron 3 Super (120B-A12B) and Ultra were pretrained in NVFP4; Rubin is marketed at 50 PF NVFP4.
 - **DeepSeek** demonstrated **production fp8 pretraining** for V3 with fine-grained (tile/block) quantization, then UE8M0 FP8 scales (V3.1) aimed at domestic chips and **FP4 QAT** for routed experts in V4.
-- **Moonshot / OpenAI** push 4-bit into post-training and release: Kimi K2 Thinking uses INT4 weight-only QAT; gpt-oss ships MoE weights in MXFP4.
+- **Moonshot / OpenAI** push 4-bit into post-training and release: Kimi K2 Thinking uses INT4 weight-only QAT; gpt-oss ships MoE weights in MXFP4; Kimi K3.1 Pro (2026-11) ships MXFP4 weights / MXFP8 activations via QAT.
 - **Meta/OpenAI/Anthropic** do not disclose current pretraining precision; bf16 with fp8 for the largest matmuls was the 2024-era norm.
 
-## Latest Developments (2023–Nov 2026)
+## Latest Developments (2023–Dec 2026)
 **FP8 training went mainstream** for frontier models (DeepSeek-V3's detailed fp8 recipe is a key reference). **Blackwell** hardware adds fp4 and microscaling (MX) formats; research explores **fp4 / sub-8-bit training** with block scaling and stochastic rounding. **Precision scaling laws** (Kumar et al. 2024) characterize the loss penalty of low-precision training/inference as a function of bits, model size, and tokens — informing how aggressively to quantize.
 
 **Mid-2025 → Nov 2026 update:**
@@ -50,6 +50,12 @@ Training in reduced numerical precision is one of the highest-leverage efficienc
 - **FP4 QAT for experts (2026-04).** DeepSeek-V4 applies FP4 quantization-aware training to routed-expert weights, and its sparse-attention indexer reportedly computes in FP4; experts dominate parameter memory, so this is where 4-bit pays most.
 - **4-bit post-training and release (2025-08 → 2026-07).** gpt-oss MoE weights are post-trained into MXFP4 (~4.25 bits/param); Kimi K2 Thinking applies INT4 weight-only QAT to MoE components during post-training (~2× generation speed, all benchmarks reported at INT4); Kimi K3 weights ship as MXFP4.
 - **FP16 returns for RL (2025-10).** BF16's 7-bit mantissa makes rollout-engine and trainer log-probs diverge; FP16 RL largely removes the training–inference mismatch without importance-sampling patches ([arXiv:2510.26788](https://arxiv.org/abs/2510.26788)).
+
+**Nov → Dec 2026 update:**
+- **Low-bit release formats at trillion scale (2026-11 → 12).** Kimi K3.1 Pro ships MXFP4 weights with MXFP8 activations obtained through quantization-aware training; Amazon Ergo (1.1T) ships MXFP4 (626 GB), MXFP8 (1.17 TB) and BF16 (2.22 TB) checkpoints; LongCat-2.5 ships W4A4 weights with an 8-bit KV cache; Tencent Hy4 has an FP8 release; and ERNIE-5.5-Flash-Base was pretrained in FP8 mixed precision (33.5T tokens, with Muon) and released in FP8 and BF16 (HF model cards).
+- **FP4 pretraining at multi-trillion tokens, and low-precision attention (2026-11-02; abstract-level).** NVIDIA's Dory1.0-4B pretrains the first 4.5T of its 6T tokens in NVFP4 ([arXiv:2611.03998](https://arxiv.org/abs/2611.03998)); FLAMIA (Yandex, [arXiv:2611.03344](https://arxiv.org/abs/2611.03344)) adds MXFP8 and mixed NVFP4/FP8 attention kernels for Blackwell training, with token-block scaling and safeguards that stop causal information leaking through shared scales — attention, usually kept in higher precision, is the next block moving to 8/4-bit.
+- **4-bit RL needs aligned engines, not just matched formats (2026-10; abstract-level).** miniTE ([arXiv:2610.23928](https://arxiv.org/abs/2610.23928)) shows cross-engine numerical execution mismatch destabilizes native NVFP4 RL even when weights and formats match; cross-engine-aligned W4A4 GEMMs train Qwen3-30B-A3B stably, close to BF16. KV4-RL ([arXiv:2610.14448](https://arxiv.org/abs/2610.14448)) finds INT4 KV caches speed asynchronous RLVR rollouts more than weight quantization does, but only keep learning intact if attention sinks and recent context stay in INT8.
+- **Formats designed into hardware (2026-12-01).** AWS says Trainium4 (2H 2027) is now on track for 10× compute, 5× memory bandwidth and 2× memory capacity versus Trainium3, and introduces "CPTC", a quantization format with higher precision than standard data types that cut the KV cache 3.5× in Amazon's tests; Google quotes TPU 8t training pods at ~121 EF FP4.
 
 ## Interview Angles
 > 💡 **What labs actually ask:**

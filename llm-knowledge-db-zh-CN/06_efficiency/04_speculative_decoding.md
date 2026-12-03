@@ -1,6 +1,6 @@
 # 投机解码（Speculative Decoding）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [知识蒸馏](03_knowledge_distillation.md) · [注意力机制](../00_foundations/01_attention_mechanisms.md) · [量化技术](02_quantization_techniques.md)
 > **关键论文：** Leviathan et al. 2023 Speculative Decoding（[arXiv:2211.17192](https://arxiv.org/abs/2211.17192)）· Chen et al. 2023 Speculative Sampling（DeepMind）（[arXiv:2302.01318](https://arxiv.org/abs/2302.01318)）· Cai et al. 2024 Medusa（[arXiv:2401.10774](https://arxiv.org/abs/2401.10774)）· Li et al. 2024 EAGLE（[arXiv:2401.15077](https://arxiv.org/abs/2401.15077)）· Li et al. 2025 EAGLE-3（[arXiv:2503.01840](https://arxiv.org/abs/2503.01840)）
 
@@ -42,7 +42,7 @@
 - **开源生态：**Medusa、EAGLE(-3)、vLLM/TensorRT-LLM/SGLang 广泛提供投机解码。
 - **Inception Labs / inclusionAI：**押注**扩散语言模型**，它们原生地每步解码多个 token。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **EAGLE-2/3** 和动态**草稿树**在有利场景下把加速推高到约 3–5 倍。**自草拟**（Medusa/EAGLE）免去了单独草稿模型的负担。**以 MTP 为草稿**的协同设计（DeepSeek-V3）把训练目标与推断加速联系起来。活跃的研究方向包括**大批量**投机解码、面向**推理/长输出**模型的投机，以及把投机与量化和解耦式（预填充/解码分离）服务相结合。
 
 **2025年中 → 2026年11月更新：**
@@ -51,6 +51,11 @@
 - **通过自蒸馏加装 MTP（2026-02）。** 把预训练的 NTP 模型转换为独立的 MTP 解码器，报告在 GSM8K 上解码加速超过 3 倍、准确率损失低于 5%（[arXiv:2602.06019](https://arxiv.org/abs/2602.06019)）——注意这是*有损*的，不同于经过验证的投机。
 - **扩散语言模型作为"无草稿"替代方案（2025-06 → 2026-02）。** Mercury 每步预测多个 token（[arXiv:2506.17298](https://arxiv.org/abs/2506.17298)）；Mercury 2 声称在 Blackwell 上约 1,000 tok/s（自报）；LLaDA2.0 加入置信度损失，在 100B 规模上实现激进的并行解码（[arXiv:2512.15745](https://arxiv.org/abs/2512.15745)）。
 - **服务架构的转变（2025-09 → 2026-05）。** 预填充/解码解耦（NVIDIA Rubin CPX 负责预填充）以及面向 MoE 的注意力–FFN 解耦（[arXiv:2605.28302](https://arxiv.org/abs/2605.28302)）改变了验证计算所在的位置；投机必须与这些拆分协同设计。
+
+**2026年11月 → 12月更新：**
+- **草稿模型随开放模型一起发布（2026-11）。** ERNIE-5.5-Flash-Base 的"ECHO"让最后一层预测未来 token，取代单独的 MTP 模块，并把这一层复用为投机解码的草稿模型；腾讯 Hy4 则在其 770B/49B 的 MoE 之外内置了一个 3.3B 的 "DFly2" 投机草稿模型（HF 模型卡）。草稿模型如今是发布产物的一部分——从共享的最后一层，到单独的约 3B 模型，形式不一。
+- **专用于解码的硬件（2026-12-01）。** AWS 的 Trainium3SR 把负责预填充的 Trainium3 与一款新的基于 SRAM 的解码芯片配对（有限预览）；Amazon 报告其 Ergo 模型单用 Trainium3 时超过 400 tok/s，Trainium3 + Trainium3SR 组合时最高可达 2,200 tok/s（厂商自报）。驻留 SRAM 的解码改变了投机加速所依赖的内存带宽条件，因此需要在这类硬件上重新测算接受率的经济性。
+- **无需草稿模型的并行解码（2026-10 → 11；摘要层面，自报）。** K2-Horizon 的 "Uno" 无损扩散适配器报告解码最多加速 2.2 倍（[arXiv:2611.21003](https://arxiv.org/abs/2611.21003)）；Clover-35B-A3B-Preview 是一个用 Gated DeltaNet 记忆此前各块的 MoE 块扩散语言模型，报告在单张 GB300 上约 680 tok/s、SWE-bench Verified 73.6（[arXiv:2611.24636](https://arxiv.org/abs/2611.24636)）；而采用编码器–解码器块扩散时，扩散与自回归之间的计算差距在块大小为 4 时降到 3.0 倍（[arXiv:2610.17590](https://arxiv.org/abs/2610.17590)）。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

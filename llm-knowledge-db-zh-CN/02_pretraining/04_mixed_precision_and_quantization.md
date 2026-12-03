@@ -1,6 +1,6 @@
 # 混合精度与低精度训练（Mixed Precision and Low-Precision Training）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [训练稳定性](02_training_stability.md) · [计算与内存效率](05_compute_and_memory_efficiency.md) · [量化技术](../06_efficiency/02_quantization_techniques.md)
 > **关键论文：** Micikevicius et al. 2017 Mixed Precision Training（[arXiv:1710.03740](https://arxiv.org/abs/1710.03740)）· Kalamkar et al. 2019 bfloat16（[arXiv:1905.12322](https://arxiv.org/abs/1905.12322)）· Micikevicius et al. 2022 FP8 Formats（[arXiv:2209.05433](https://arxiv.org/abs/2209.05433)）· DeepSeek-AI 2024 DeepSeek-V3（FP8 训练）（[arXiv:2412.19437](https://arxiv.org/abs/2412.19437)）· NVIDIA 2025 Pretraining LLMs with NVFP4（[arXiv:2509.25149](https://arxiv.org/abs/2509.25149)）
 
@@ -37,10 +37,10 @@
 - **Google** 为 TPU 联合开发了 **bfloat16** 并广泛使用；Ironwood（TPU v7）的单芯片指标约为 4.6 PF FP8。
 - **NVIDIA** 通过 Transformer Engine 推动 fp8，如今又推动 **NVFP4**：Nemotron 3 Super（120B-A12B）和 Ultra 均以 NVFP4 预训练；Rubin 以 50 PF NVFP4 作为宣传指标。
 - **DeepSeek** 在 V3 中展示了**生产级 fp8 预训练**，采用细粒度（tile/块）量化；随后在 V3.1 中推出面向国产芯片的 UE8M0 FP8 缩放因子，并在 V4 中对路由专家使用 **FP4 QAT**。
-- **月之暗面（Moonshot）/ OpenAI** 把 4 比特推进到后训练和发布环节：Kimi K2 Thinking 使用 INT4 仅权重 QAT；gpt-oss 以 MXFP4 发布 MoE 权重。
+- **月之暗面（Moonshot）/ OpenAI** 把 4 比特推进到后训练和发布环节：Kimi K2 Thinking 使用 INT4 仅权重 QAT；gpt-oss 以 MXFP4 发布 MoE 权重；Kimi K3.1 Pro（2026-11）通过 QAT 发布 MXFP4 权重 / MXFP8 激活。
 - **Meta/OpenAI/Anthropic** 未公开当前的预训练精度；以 bf16 为主、最大的矩阵乘法用 fp8，是 2024 年前后的常规做法。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **FP8 训练在前沿模型中成为主流**（DeepSeek-V3 详尽的 fp8 配方是关键参考）。**Blackwell** 硬件增加了 fp4 和微缩放（MX）格式；研究探索了结合块缩放和随机舍入的 **fp4 / 低于 8 比特训练**。**精度缩放定律**（Kumar et al. 2024）把低精度训练/推断的损失代价刻画为比特数、模型规模和 token 数的函数——为量化的激进程度提供依据。
 
 **2025年中 → 2026年11月更新：**
@@ -50,6 +50,12 @@
 - **针对专家的 FP4 QAT（2026-04）。** DeepSeek-V4 对路由专家权重进行 FP4 量化感知训练，据报道其稀疏注意力索引器也以 FP4 计算；专家占据了参数内存的大头，因此 4 比特在这里收益最大。
 - **后训练与发布中的 4 比特（2025-08 → 2026-07）。** gpt-oss 的 MoE 权重被后训练为 MXFP4（约 4.25 比特/参数）；Kimi K2 Thinking 在后训练中对 MoE 组件使用 INT4 仅权重 QAT（生成速度约 2 倍，所有基准均在 INT4 下报告）；Kimi K3 的权重以 MXFP4 发布。
 - **FP16 在 RL 中回归（2025-10）。** BF16 的 7 位尾数使 rollout 引擎与训练器的对数概率产生偏离；以 FP16 进行 RL 基本消除了训练–推断不匹配，无需重要性采样补丁（[arXiv:2510.26788](https://arxiv.org/abs/2510.26788)）。
+
+**2026年11月 → 12月更新：**
+- **万亿规模下的低比特发布格式（2026-11 → 12）。** Kimi K3.1 Pro 发布的是通过量化感知训练得到的 MXFP4 权重与 MXFP8 激活；Amazon Ergo（1.1T）发布了 MXFP4（626 GB）、MXFP8（1.17 TB）和 BF16（2.22 TB）三种检查点；LongCat-2.5 发布 W4A4 权重并配 8 比特 KV 缓存；腾讯 Hy4 有 FP8 版本；ERNIE-5.5-Flash-Base 以 FP8 混合精度预训练（33.5T token，使用 Muon），并以 FP8 和 BF16 发布（HF 模型卡）。
+- **数万亿 token 规模的 FP4 预训练，以及低精度注意力（2026-11-02；摘要层面）。** NVIDIA 的 Dory1.0-4B 在其 6T token 中的前 4.5T 采用 NVFP4 预训练（[arXiv:2611.03998](https://arxiv.org/abs/2611.03998)）；FLAMIA（Yandex，[arXiv:2611.03344](https://arxiv.org/abs/2611.03344)）为 Blackwell 上的训练提供 MXFP8 以及 NVFP4/FP8 混合的注意力内核，采用按 token 块缩放，并设置防护措施防止因果信息经由共享缩放因子泄漏——通常保持较高精度的注意力，正成为下一个转向 8/4 比特的模块。
+- **4 比特 RL 需要对齐的引擎，而不仅是一致的格式（2026-10；摘要层面）。** miniTE（[arXiv:2610.23928](https://arxiv.org/abs/2610.23928)）表明，即使权重和格式一致，跨引擎的数值执行不一致也会破坏原生 NVFP4 RL 的稳定性；跨引擎对齐的 W4A4 GEMM 能让 Qwen3-30B-A3B 稳定训练，接近 BF16。KV4-RL（[arXiv:2610.14448](https://arxiv.org/abs/2610.14448)）发现，INT4 KV 缓存对异步 RLVR rollout 的加速比权重量化更明显，但只有把注意力汇和最近上下文保持在 INT8，学习才不受影响。
+- **被设计进硬件的数值格式（2026-12-01）。** AWS 表示，Trainium4（2027 年下半年）目前有望实现相对 Trainium3 的 10 倍算力、5 倍内存带宽和 2 倍内存容量，并引入 "CPTC"——一种精度高于标准数据类型的量化格式，在 Amazon 的测试中使 KV 缓存缩小 3.5 倍；Google 给出的 TPU 8t 训练 pod 算力约为 121 EF FP4。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

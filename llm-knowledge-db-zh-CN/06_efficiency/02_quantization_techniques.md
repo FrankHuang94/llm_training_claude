@@ -1,6 +1,6 @@
 # 量化技术（Quantization Techniques）
 
-> **最后更新：** 2026-11-04
+> **最后更新：** 2026-12-03
 > **相关文件：** [混合精度与低精度训练](../02_pretraining/04_mixed_precision_and_quantization.md) · [LoRA 及其变体](01_LoRA_and_variants.md) · [投机解码](04_speculative_decoding.md)
 > **关键论文：** Dettmers et al. 2022 LLM.int8()（[arXiv:2208.07339](https://arxiv.org/abs/2208.07339)）· Frantar et al. 2022 GPTQ（[arXiv:2210.17323](https://arxiv.org/abs/2210.17323)）· Lin et al. 2023 AWQ（[arXiv:2306.00978](https://arxiv.org/abs/2306.00978)）· Xiao et al. 2022 SmoothQuant（[arXiv:2211.10438](https://arxiv.org/abs/2211.10438)）
 
@@ -43,7 +43,7 @@
 - **DeepSeek/Microsoft** 探索了低比特*训练*（fp8）和极端量化（BitNet **1.58 比特**三值权重——Microsoft，一种从零开始的 QAT 方法）。
 - **开源社区**（llama.cpp/GGUF、bitsandbytes）让 k 比特量化在本地推断中无处不在。
 
-## 最新进展（2023–2026年11月）
+## 最新进展（2023–2026年12月）
 **4 比特仅权重量化成为服务大型开放模型的默认做法**，损失极小。**fp8 推断**（以及 Blackwell 的 **fp4**/微缩放）日趋成熟。**KV 缓存量化**对长上下文变得必不可少。**BitNet b1.58**（三值 {-1,0,1} 权重，通过 QAT 训练）证明了极端低比特训练是可行的，暗示了硬件协同设计的方向。**精度缩放定律**（Kumar et al. 2024）量化了低比特推断的精度代价与模型规模和训练 token 数之间的关系——值得注意的是，**训练得越充分的模型对 PTQ 越敏感**。
 
 **2025年中 → 2026年11月更新：**
@@ -53,6 +53,11 @@
 - **端到端的 NVFP4（2025-09 → 2026-03）。** NVIDIA 的 NVFP4 配方（16 元素块、E4M3 + FP32 缩放因子、Hadamard 变换）在 10T token 的*预训练*中奏效（[arXiv:2509.25149](https://arxiv.org/abs/2509.25149)）；Rubin 的推断指标为 50 PF NVFP4，使 W4A4 浮点服务在新硬件上成为主流。
 - **面向特定硬件的缩放格式（2025-08）。** DeepSeek 的 UE8M0 FP8（2 的幂缩放因子）面向国产加速器——量化格式如今跟随供应链而定。
 - **超越标量量化的 KV 缓存压缩（2026）。** 量化与逐出相结合的混合策略（ARKV，约 4 倍内存节省、约 97% 准确率，[arXiv:2603.08727](https://arxiv.org/abs/2603.08727)）和 KV 变换编码（KVTC，ICLR 2026：PCA + 自适应量化 + 熵编码，最高 20 倍）报告了大幅节省（摘要层面的声明）。
+
+**2026年11月 → 12月更新：**
+- **1–2.8T 规模、原生 QAT 的多格式发布（2026-11 → 12）。** Kimi K3.1 Pro 通过量化感知训练发布 MXFP4 权重并配 MXFP8 激活；Amazon Ergo 把其 1.1T 模型以 MXFP4（626 GB）、MXFP8（1.17 TB）和 BF16（2.22 TB）三种格式发布；LongCat-2.5 发布 W4A4 权重并配 8 比特 KV 缓存，通过 SGLang-FluentLLM 在 NPU 上提供服务；腾讯 Hy4 有 FP8 版本，Mistral Large 4（2026-10）则有 NVFP4 变体。权重*和*激活都为 4 比特的 W4A4 如今已是实际发布的服务格式，而不只是仅权重的 INT4。
+- **KV 缓存成为一等量化对象（2026-10 → 12）。** KV4-RL（[arXiv:2610.14448](https://arxiv.org/abs/2610.14448)；摘要层面）发现，异步 RLVR 的 rollout 集中了 KV 负载，因此 INT4 KV 带来的加速比权重量化更大——但朴素的 INT4 KV 即使配合截断重要性采样也会损害学习，把注意力汇和最近上下文保持在 INT8 即可解决。AWS 的 Trainium4 引入了 "CPTC"，一种精度高于标准数据类型的格式，在 Amazon 的测试中使 KV 缓存缩小 3.5 倍（2026-12-01）。
+- **量化 RL 需要对齐的执行（2026-10；摘要层面）。** miniTE（[arXiv:2610.23928](https://arxiv.org/abs/2610.23928)）表明，要做原生 NVFP4 的 RL，仅让训练器与采样器的权重和数值格式一致还不够；跨引擎对齐的 W4A4 GEMM 能让 Qwen3-30B-A3B 稳定训练，接近 BF16——服务端的量化器与 RL 采样器越来越需要采用相同的数值实现。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
