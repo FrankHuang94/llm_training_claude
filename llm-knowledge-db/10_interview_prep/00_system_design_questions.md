@@ -49,7 +49,7 @@ LLM system-design interviews test whether you can **reason end-to-end about buil
 - **Cheap stages:** **on-policy distillation** to merge domain experts or recover behaviors; LoRA works for RL even at low rank.
 
 ### "Serve a ~1–3T-parameter MoE with 1M-token context"
-- **Memory math first:** weights at MXFP4/NVFP4 (~4.25 bits/param → ~0.5 TB per 1T params) need a **rack-scale NVLink domain** (GB300 NVL72-class) with expert parallelism; KV at 1M must be cut by architecture — MLA, **DSA/CSA top-k sparse attention** (DeepSeek-V4 reports ~10% of V3.2's KV at 1M) or **3:1 linear hybrids** (KDA/GDN: only full-attention layers hold KV).
+- **Memory math first:** weights at MXFP4/NVFP4 (~4.25 / ~4.5 bits/param incl. block scales → ~0.53–0.56 TB per 1T params) need a **rack-scale NVLink domain** (GB300 NVL72-class) with expert parallelism; KV at 1M must be cut by architecture — MLA, **DSA/CSA top-k sparse attention** (DeepSeek-V4 reports ~10% of V3.2's KV at 1M) or **3:1 linear hybrids** (KDA/GDN: only full-attention layers hold KV).
 - **Disaggregation:** split prefill (compute-bound; prefill-specialized parts like Rubin CPX) from decode (bandwidth-bound); for cheap-attention models consider **attention–FFN disaggregation**; note DSA's **indexer K cache** complicates KV transfer.
 - **Decode speed:** MTP heads as self-drafts / EAGLE-3; INT4/FP4 QAT checkpoints (Kimi K2 Thinking INT4, gpt-oss MXFP4) avoid post-hoc quantization loss.
 - **Tradeoffs:** sparse vs hybrid vs full attention (MiniMax reverted to full attention over multi-hop losses), expert count vs all-to-all cost, prefix caching for agent loops.

@@ -36,7 +36,7 @@
 **答：** "不想输出"的头可直接置零，无需把概率倒给首 token：注意力汇聚点 46.7%→4.8%，RULER +10。
 
 **问：** 门控 delta 规则为何优于加性线性注意力？\
-**答：** $S_t=\alpha_tS_{t-1}(I-\beta_tk_tk_t^\top)+\beta_tv_tk_t^\top$ 覆写 $k_t$ 槽位而非累加，状态有界、召回更好。
+**答：** $S_t=\alpha_tS_{t-1}(I-\beta_tk_tk_t^\top)+\beta_tv_tk_t^\top$ 覆写 $k_t$ 槽位而非累加（$\beta_t=1$ 时完全替换）；键 L2 归一化、配合衰减 $\alpha_t<1$ 时状态有界，召回更好。
 
 **深入阅读：** `00_foundations/01_attention_mechanisms.md`、`00_foundations/03_positional_encoding.md`
 
@@ -52,7 +52,7 @@
 **答：** 成因：logit 增长、坏批次、fp16 溢出；对策：裁剪、z-loss、QK-norm、μP，出事回滚 + 跳过批次。
 
 **问：** ZeRO 与并行策略怎么排？\
-**答：** ZeRO 1/2/3 依次切分优化器状态、梯度、参数（≈FSDP）；节点内 TP、跨节点 PP（气泡 $\approx(p-1)/m$）、外层 FSDP。
+**答：** ZeRO 1/2/3 依次切分优化器状态、梯度、参数（≈FSDP）；节点内 TP、跨节点 PP（空闲 ÷ 有效计算 $=(p-1)/m$，交错 $v$ 块降为 $(p-1)/(vm)$；1F1B 只省激活不缩气泡）、外层 FSDP。
 
 **问：** 预训练用 bf16，为何 RL 用 FP16？\
 **答：** bf16 范围同 fp32，免损失缩放；RL 的重要性比率要求采样器与训练器对数概率一致，FP16 尾数更多。
@@ -133,7 +133,7 @@
 **答：** 解耦容量与激活 FLOPs；路由器会坍缩，需 $\sum f_iP_i$ 辅助损失或无辅助损失偏置。
 
 **问：** 1M 上下文选稀疏还是线性混合？\
-**答：** DSA 保留精确 softmax，但 indexer 是"廉价的 $O(L^2)$"；3:1 混合 KV 极小，但多跳弱（MiniMax）。
+**答：** DSA 保留精确 softmax，但 indexer 是"廉价的 $O(n^2)$"；3:1 混合的 KV 只剩约 1/4，但多跳弱（MiniMax）。
 
 **深入阅读：** `06_efficiency/05_mixture_of_experts.md`、`06_efficiency/06_context_window_extension.md`
 
@@ -178,7 +178,7 @@
 
 ### 1M 上下文服务 1–3T MoE
 
-- FP4 每 1T 参数约 0.5 TB → 机柜级 NVLink 域；KV 靠 MLA、DSA/CSA（DeepSeek-V4 在 1M 下约为 V3.2 的 10%）或 3:1 混合削减。
+- FP4 每 1T 参数约 0.53–0.56 TB（含块缩放因子） → 机柜级 NVLink 域；KV 靠 MLA、DSA/CSA（DeepSeek-V4 在 1M 下约为 V3.2 的 10%）或 3:1 混合削减。
 - 预填充/解码分离、MTP/EAGLE-3、前缀缓存。
 
 ### 两用能力的发布把关

@@ -41,7 +41,7 @@
 
 $$\max_{\pi_\theta}\ \mathbb{E}_{x,\,y\sim\pi_\theta}\big[r_\phi(x,y)\big]-\beta\,D_{KL}\big(\pi_\theta(\cdot\mid x)\,\|\,\pi_{ref}(\cdot\mid x)\big)$$
 
-实践中 KL 折进逐 token 奖励 $r_t=r_\phi-\beta(\log\pi_\theta-\log\pi_{ref})$，用 PPO 裁剪目标 $\min\big(\rho_t\hat A_t,\mathrm{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\big)$ 优化，$\rho_t=\pi_\theta/\pi_{\theta_{old}}$，优势由 GAE + 价值头估计。
+实践中 KL 折进逐 token 奖励 $r_t=r_\phi-\beta(\log\pi_\theta-\log\pi_{ref})$，用 PPO 裁剪目标 $\min\big(\rho_t\hat A_t,\mathrm{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\big)$ 优化，$\rho_t=\pi_\theta/\pi_{\theta_{old}}$，优势由 GAE + 独立的价值模型（critic，常由奖励模型初始化）估计。
 
 - **$\beta$ 是核心旋钮**：过小 → 过度优化不完美的 RM（高分乱码）；过大 → 几乎无提升。反向 KL 偏模式寻求，伴随谄媚与多样性下降。
 - 裁剪是廉价信赖域；PPO 需四个模型常驻显存：策略、参考、奖励、价值。
@@ -83,7 +83,7 @@ $$\mathcal{L}_{DPO}=-\mathbb{E}\Big[\log\sigma\Big(\beta\log\tfrac{\pi_\theta(y_
 
 - **弱点**：离线，无法纠正分布外错误；只约束间隔，可能降低偏好回答的绝对概率（似然位移）；对 $\beta$（常取 0.01–0.1）与 $\pi_{ref}$ 敏感。
 - **迭代/在线 DPO**（Llama 3、Tülu 3）用当前策略重新生成并标注，收回大部分同策略收益。
-- 同策略程度谱：离线 DPO → 迭代 DPO → OPD → GRPO 族；越往右越同策略、信号越密、成本越高。
+- 同策略程度：离线 DPO → 迭代 DPO → OPD ≈ GRPO 族（后两者都学自己的样本）。信号密度另算：OPD 逐 token 打分最密，GRPO 每条回答一个标量最稀；RL 的成本约为 OPD 的 10 倍（见图 8-1）。
 
 > ⚠️ **常见误区：** "DPO 与 RLHF 等价，所以一样好。"——仅目标在假设下等价；DPO 是离线的，难题与分布外场景上在线 RL 通常更强。
 
@@ -93,7 +93,9 @@ $$\mathcal{L}_{DPO}=-\mathbb{E}\Big[\log\sigma\Big(\beta\log\tfrac{\pi_\theta(y_
 
 **RLVR**：答案匹配或通过全部单测得 1，否则 0（可加格式奖励）。**GRPO** 去掉评论家（critic），每个 prompt 采样 $G$ 个输出，以组内统计量作基线：
 
-$$\hat A_i=\frac{r_i-\mathrm{mean}(\{r_j\}_{j=1}^G)}{\mathrm{std}(\{r_j\}_{j=1}^G)}$$
+$$\hat A_i=\frac{r_i-\mathrm{mean}(\{r_j\}_{j=1}^G)}{\mathrm{std}(\{r_j\}_{j=1}^G)+\varepsilon}$$
+
+（$\varepsilon$ 防止全对/全错组除以 0，此时 $\hat A\equiv0$，见图 5-1。）
 
 再套 PPO 式裁剪目标并减去 $\beta D_{KL}(\pi_\theta\|\pi_{ref})$；同一样本所有 token 共享优势，天然适配结果奖励。
 
@@ -109,7 +111,39 @@ $$\hat A_i=\frac{r_i-\mathrm{mean}(\{r_j\}_{j=1}^G)}{\mathrm{std}(\{r_j\}_{j=1}^
 - **ScaleRL**（>40 万 GPU 时消融）：$R(C)=R_0+\frac{A-R_0}{1+(C_{mid}/C)^{B}}$，$A$ 为渐近上限、$B$ 为效率指数；早期拟合可外推到 10 万 GPU 时规模；多数设计只改 $B$。
 - **熵坍缩**：不加干预时熵按 $R=-a\,e^{H}+b$ 兑换成奖励，驱动量是 log-prob 与优势的协方差；熵耗尽即上限锁定。对策：Clip-Higher、Clip-Cov/KL-Cov、RL↔SFT 交替。
 
-> 💡 **面试提示：** "原版 GRPO 有哪些偏差？"——长度归一化偏向长错答、std 除法按难度重加权（Dr. GRPO）；对称裁剪致熵坍缩（Clip-Higher）；零优势组只耗算力（动态采样）；token 级 IS 噪声让 MoE 不稳（GSPO）。
+**图 5-1　PPO、DPO、GRPO 各要把什么放进显存，GRPO 的"基线"从哪来**　显存主要花在"要训练的模型"上：PPO 训练策略和价值两个模型，每参数共 36 字节；GRPO 去掉价值模型，改用同一道题 8 个回答的平均分作基线，显存减半；可一旦 8 个回答全对，优势全为 0，这一组就白算了。
+
+![图 5-1 PPO、DPO、GRPO 各要把什么放进显存，GRPO 的"基线"从哪来](figures/f5_1_rl_memory.svg)
+
+| 图中元素 | 含义 | 关键数字/说明 |
+|---|---|---|
+| 蓝 + 橙 + 紫的长条 | 训练中的模型：权重、梯度、优化器状态 | 2 + 2 + 12 = 16 字节/参数 |
+| 青色小块 | 冻结模型（参考、奖励），只存权重 | 2 字节/参数 |
+| 虚线框 | 该方法用不到的模型 | GRPO 去掉价值模型，省 16 字节/参数 |
+| 离线偏好对 / 验证器 | DPO 和 GRPO 的奖励从哪来：预先收集的数据 / 一段程序 | 都不是常驻显存的神经网络 |
+| 左组：奖励条与虚线 | 8 个回答 3 对 5 错，组均值就是基线 | 均值 0.375，标准差 0.484 |
+| 左组：优势柱 | Â = (r − 均值) / 标准差 | 对 +1.29，错 −0.77，总和为 0 |
+| 右组：红线 | 8 个全对，标准差为 0，优势全为 0 | 没有梯度；DAPO 动态采样丢弃此组 |
+
+*依据：* 已记载——PPO 常驻四个模型、GRPO 用组内归一化优势、DAPO 丢弃全对/全错组（第 5 章）；每参数 16 字节的账见第 4 章。简化——四个模型画成一样大，不含激活与生成用的 KV 缓存；奖励序列 [1,0,0,1,0,0,0,1] 为示意，标准差取总体标准差（除以 G−1 时为 +1.21/−0.72）。推断——7B 的 GB 数由 36 或 18 字节/参数乘出，未计并行切分。来源：Shao et al. 2024（GRPO，arXiv:2402.03300）；Yu et al. 2025（DAPO，arXiv:2503.14476）；第 4 章显存表。
+
+**图 5-2　裁剪决定谁还能学：PPO、DAPO Clip-Higher、CISPO 与 GSPO**　PPO 的上界裁剪对稀有 token 最狠：概率 0.02 的"分叉"词涨到 0.024 就不再有梯度，常见词却能从 0.9 涨到 1。DAPO 把上界放宽到 1.28，只是晚一点停；CISPO 给权重封顶但从不清零；GSPO 把 100 个 token 的比率合成一个，整条序列一起决定留还是裁。
+
+![图 5-2 裁剪决定谁还能学：PPO、DAPO Clip-Higher、CISPO 与 GSPO](figures/f5_2_clipping.svg)
+
+| 图中元素 | 含义 | 关键数字/说明 |
+|---|---|---|
+| A：橙色曲线 | ∇log π 前的系数随比率 ρ 的变化 | PPO/DAPO 在有效区内为 ρ，CISPO 为 min(ρ, 1.28) |
+| A：红色区域 | 被裁掉、梯度为 0 的区间 | A>0：ρ>1.2（PPO）、>1.28（DAPO）；A<0：ρ<0.8 |
+| A：右列 | A<0 时 DAPO 与 PPO 完全相同 | DAPO 只放宽上界；PPO 在 A<0 时权重无上限 |
+| B：稀有 token | π旧 = 0.02，涨到哪里梯度停 | 0.024（+20%）/ 0.0256（+28%）；CISPO 不停（箭头长度示意） |
+| B：常见 token | π旧 = 0.9，被"概率 ≤ 1"封顶 | 裁剪界 1.08、1.152 根本碰不到，可涨 +0.1 |
+| C：上排 100 根柱 | token 级比率，一个离群值 3.0 | 被裁掉（A>0）或独占 3 倍权重（A<0） |
+| C：下排宽条 | GSPO 序列比率 = 几何平均 | 3 的 1/100 次方 = 1.011；裁剪区 0.9997–1.0004 |
+
+*依据：* 已记载——PPO 裁剪式、DAPO 的 0.2/0.28、CISPO 裁剪并截断 IS 权重的梯度、GSPO 的序列比率与 3e-4/4e-4 裁剪区（各自论文）。简化——只画单个 token 对 ∇log π 的系数，|A| 取 1；比率只在同一批 rollout 上多步更新时才偏离 1。推断——CISPO 上界 0.28 为示意（MiniMax-M1 不设下界、只调上界，未公布数值）。来源：Schulman et al. 2017（PPO）；Yu et al. 2025（DAPO，arXiv:2503.14476）；MiniMax 2025（CISPO，arXiv:2506.13585）；Qwen 2025（GSPO，arXiv:2507.18071）。
+
+> 💡 **面试提示：** "原版 GRPO 有哪些偏差？"——长度归一化偏向长错答、std 除法按难度重加权（Dr. GRPO）；上界 $1+\epsilon$ 对低概率 token 太紧、熵随之坍缩（0.02 涨到 0.024 即停梯度；Clip-Higher 只放宽上界，见图 5-2）；零优势组只耗算力（动态采样）；token 级 IS 噪声让 MoE 不稳（GSPO）。
 
 **深入阅读：** `03_posttraining/06_GRPO_and_RLVR.md`
 

@@ -8,7 +8,7 @@
 - [`WHATS_NEW_2026.md`](WHATS_NEW_2026.md)：2025 年年中至 2026 年 12 月的最新动态速览（含 12 月更新专节）。
 - [`GLOSSARY.md`](GLOSSARY.md)：术语对照表（统一译法）。
 - [`LLM训练知识库_简体中文版.pdf`](LLM训练知识库_简体中文版.pdf)：可打印的 A4 PDF（封面、带页码的目录、PDF 书签、每个主题另起一页）。
-- [`LLM训练知识库_执行概览.pdf`](LLM训练知识库_执行概览.pdf)：约 50 页的执行概览，16 章浓缩全部知识，适合快速入门与面试前复习；源文件在 [`executive-overview/`](executive-overview/)，用 `python3 llm-knowledge-db-zh-CN/_build/build_overview.py` 重新生成。
+- [`LLM训练知识库_执行概览.pdf`](LLM训练知识库_执行概览.pdf)：约 65 页的执行概览，16 章浓缩全部知识并配 13 幅按计算绘制的图解，适合快速入门与面试前复习；源文件在 [`executive-overview/`](executive-overview/)，用 `python3 llm-knowledge-db-zh-CN/_build/build_overview.py` 重新生成。
 - `_build/`：PDF 构建脚本。
 
 ## 翻译约定

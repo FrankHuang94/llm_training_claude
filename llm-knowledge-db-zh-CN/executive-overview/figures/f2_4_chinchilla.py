@@ -15,9 +15,9 @@ opt = {C: G * (C / 6) ** (b / (a + b)) for C in Cs}           # closed form N*
 rule = {C: math.sqrt(C / 120) for C in Cs}                    # D = 20 N
 
 W, H = 1000, 700
-S = ZSvg(W, H, "f24", "按报告给出的缩放公式计算等算力曲线",
+S = ZSvg(W, H, "f24", "按 Chinchilla 拟合公式计算等算力曲线",
          "左图：固定算力下损失随参数量变化的四条曲线，实心点为公式的最优点，空心圈为 20 token/参数经验法则的位置。右图：最优点的 token/参数比随算力上升，而非恒为 20。")
-S.heading("固定算力，模型该多大？按报告的公式算一遍",
+S.heading("固定算力，模型该多大？按 Chinchilla 拟合公式算一遍",
           "公式 L(N,D)=E+A/N^0.34+B/D^0.28（Chinchilla 方法 3 拟合），约束 6ND = C。")
 
 # ---- left: loss vs N (log x)
@@ -84,7 +84,7 @@ S.text(bx, by, f"例：C = {pow10(24)} FLOPs", 18, 700)
 S.text(bx, by + 28, f"公式最优：{No/1e9:.0f}B 参数、{1e24/(6*No)/1e12:.1f}T token", 17, 500, fill=svgkit.C["blue"][3])
 S.text(bx, by + 54, f"20 法则：{Nr/1e9:.0f}B 参数、{20*Nr/1e12:.1f}T token", 17, 500, fill=FORCE)
 S.text(bx, by + 80, f"损失只差 {100*(lr-lo)/lo:.1f}%：曲线底部很平", 17, 500)
-S.text(bx, by + 106, "→ 报告中两组数不能同时成立", 17, 700, fill=FORCE)
+S.text(bx, by + 106, "→ 两组数不能同时成立", 17, 700, fill=FORCE)
 S.foot("计算所得，非实验数据。E、A、B 取自 Chinchilla 论文方法 3；20 token/参数来自其方法 1、2。", H - 36)
 S.foot("2024 年 Epoch AI 的复现指出方法 3 的已发表拟合与另两种方法不一致；实践中普遍采用约 20 token/参数。")
 

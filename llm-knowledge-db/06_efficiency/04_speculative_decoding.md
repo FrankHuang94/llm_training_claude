@@ -61,7 +61,7 @@ Use **EAGLE-3, native MTP heads, or Medusa** for self-drafting (no separate mode
 > 💡 **What labs actually ask:**
 - **"Why does speculative decoding speed up inference without changing outputs?"** Decoding is bandwidth-bound; verifying $k$ tokens in one parallel pass ≈ cost of one; modified rejection sampling guarantees the target distribution → lossless.
 - **"Explain the acceptance/verification step."** Accept with $\min(1,p/q)$; on reject, resample from $(p-q)_+$ — provably samples from target $p$.
-- **"What determines the speedup?"** Acceptance rate (draft-target alignment) × draft length, minus overhead.
+- **"What determines the speedup?"** With per-token acceptance rate $\alpha$ and draft length $\gamma$, each target pass yields $\frac{1-\alpha^{\gamma+1}}{1-\alpha}$ tokens on average (saturating at $\frac{1}{1-\alpha}$ — not $\alpha\times\gamma$); wall-clock speedup ≈ that ÷ $(\gamma c+1)$, where $c$ is the draft/target cost ratio.
 - **"Medusa/EAGLE vs a separate draft model?"** Self-drafting heads/features avoid a separate model and improve acceptance.
 - **"When does speculative decoding NOT help?"** Large-batch/compute-bound regimes; poorly aligned draft.
 - **"What did EAGLE-3 change, and why does it now scale with data?"** Feature-regression loss constrained the drafter to imitate hidden states; predicting tokens directly from fused multi-layer features, trained with simulated multi-step drafting, removes that bottleneck so more draft data keeps raising acceptance.

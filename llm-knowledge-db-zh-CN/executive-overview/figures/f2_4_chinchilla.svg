@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-label="左图：固定算力下损失随参数量变化的四条曲线，实心点为公式的最优点，空心圈为 20 token/参数经验法则的位置。右图：最优点的 token/参数比随算力上升，而非恒为 20。" font-family="Noto Sans CJK SC, Noto Sans SC, Noto Sans, sans-serif"><title>按报告给出的缩放公式计算等算力曲线</title><defs></defs><rect width="1000" height="700" fill="#fff"/><text x="28" y="40" font-size="25" font-weight="700" text-anchor="start" fill="#20262D">固定算力，模型该多大？按报告的公式算一遍</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-label="左图：固定算力下损失随参数量变化的四条曲线，实心点为公式的最优点，空心圈为 20 token/参数经验法则的位置。右图：最优点的 token/参数比随算力上升，而非恒为 20。" font-family="Noto Sans CJK SC, Noto Sans SC, Noto Sans, sans-serif"><title>按 Chinchilla 拟合公式计算等算力曲线</title><defs></defs><rect width="1000" height="700" fill="#fff"/><text x="28" y="40" font-size="25" font-weight="700" text-anchor="start" fill="#20262D">固定算力，模型该多大？按 Chinchilla 拟合公式算一遍</text>
 <text x="28" y="70" font-size="17" font-weight="400" text-anchor="start" fill="#46505B">公式 L(N,D)=E+A/N^0.34+B/D^0.28（Chinchilla 方法 3 拟合），约束 6ND = C。</text>
 <rect x="96" y="120" width="470" height="400" rx="0" fill="#FBFCFD" stroke="#CBD2D9" stroke-width="1" />
 <path d="M165.8 120L165.8 520" stroke="#E3E7EB" stroke-width="1" fill="none"/>
@@ -68,6 +68,6 @@
 <text x="640" y="528" font-size="17" font-weight="500" text-anchor="start" fill="#1F57B8">公式最优：41B 参数、4.0T token</text>
 <text x="640" y="554" font-size="17" font-weight="500" text-anchor="start" fill="#C81E2B">20 法则：91B 参数、1.8T token</text>
 <text x="640" y="580" font-size="17" font-weight="500" text-anchor="start" fill="#20262D">损失只差 0.3%：曲线底部很平</text>
-<text x="640" y="606" font-size="17" font-weight="700" text-anchor="start" fill="#C81E2B">→ 报告中两组数不能同时成立</text>
+<text x="640" y="606" font-size="17" font-weight="700" text-anchor="start" fill="#C81E2B">→ 两组数不能同时成立</text>
 <text x="28" y="664" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">计算所得，非实验数据。E、A、B 取自 Chinchilla 论文方法 3；20 token/参数来自其方法 1、2。</text>
 <text x="28" y="682" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">2024 年 Epoch AI 的复现指出方法 3 的已发表拟合与另两种方法不一致；实践中普遍采用约 20 token/参数。</text></svg>

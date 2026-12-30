@@ -40,8 +40,8 @@
 
 ## 推断与评测
 
-- 投机解码：以 $\min(1,p/q)$ 接受，拒绝时从 $(p-q)_+$ 采样；加速取决于接受率 × 草稿长度
-- METR：$P=\sigma(\alpha+\beta\log t)$，$t_{50}=\exp(-\alpha/\beta)$
+- 投机解码：以 $\min(1,p/q)$ 接受，拒绝时从 $(p-q)_+$ 采样；每次目标前向期望产出 $\frac{1-\alpha^{\gamma+1}}{1-\alpha}$ 个 token，上限 $\frac{1}{1-\alpha}$
+- METR：$P=\sigma\big(\beta(\ln h_{50}-\ln t)\big)$，$\beta>0$；$h_{80}=h_{50}\cdot4^{-1/\beta}$
 - 弃答：答错扣 $k$ 分时，仅当 $p>k/(1+k)$ 作答
 
 > 💡 **面试提示：** 1T/32B MoE 训练 15.5T token：$6\times32\text{B}\times15.5\text{T}\approx3\times10^{24}$ FLOPs；内存随总参数增长。

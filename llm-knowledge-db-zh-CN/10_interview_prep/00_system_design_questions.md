@@ -49,7 +49,7 @@
 - **低成本阶段：** 用**同策略蒸馏（on-policy distillation）**合并领域专家或恢复行为；LoRA 即使在低秩下也适用于 RL。
 
 ### "以 1M token 上下文服务一个约 1–3T 参数的 MoE"
-- **先算内存：** MXFP4/NVFP4 权重（约 4.25 比特/参数 → 每 1T 参数约 0.5 TB）需要一个**机柜级 NVLink 域**（GB300 NVL72 级别）配合专家并行；1M 下的 KV 必须靠架构削减——MLA、**DSA/CSA top-k 稀疏注意力**（DeepSeek-V4 报告在 1M 下 KV 约为 V3.2 的 10%）或 **3:1 线性混合**（KDA/GDN：只有全注意力层持有 KV）。
+- **先算内存：** MXFP4/NVFP4 权重（含块缩放约 4.25 / 4.5 比特/参数 → 每 1T 参数约 0.53–0.56 TB）需要一个**机柜级 NVLink 域**（GB300 NVL72 级别）配合专家并行；1M 下的 KV 必须靠架构削减——MLA、**DSA/CSA top-k 稀疏注意力**（DeepSeek-V4 报告在 1M 下 KV 约为 V3.2 的 10%）或 **3:1 线性混合**（KDA/GDN：只有全注意力层持有 KV）。
 - **分离部署：** 把预填充（计算受限；可用 Rubin CPX 等预填充专用部件）与解码（带宽受限）分开；对注意力开销低的模型可考虑**注意力–FFN 分离**；注意 DSA 的 **indexer K 缓存**会使 KV 传输复杂化。
 - **解码速度：** 用 MTP 头作自草稿 / EAGLE-3；INT4/FP4 量化感知训练（QAT）检查点（Kimi K2 Thinking INT4、gpt-oss MXFP4）可避免事后量化损失。
 - **权衡：** 稀疏 vs 混合 vs 全注意力（MiniMax 因多跳损失回退到全注意力）、专家数量 vs all-to-all 成本、为智能体循环做前缀缓存。

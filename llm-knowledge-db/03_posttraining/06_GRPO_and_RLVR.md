@@ -71,7 +71,7 @@ An explosion of GRPO variants in 2025 (DAPO, Dr. GRPO, GSPO, VAPO) targeting sta
 - **"Why are verifiable rewards a big deal?"** Low-noise, reliable signal → stable large-scale RL → emergent long CoT (but environments can still be hacked).
 - **"What did R1-Zero demonstrate?"** Reasoning (long CoT, self-correction) emerges from pure RL with no SFT.
 - **"Limits of RLVR?"** Needs checkable rewards; sparse credit assignment; hard for open-ended tasks.
-- **"What biases does vanilla GRPO have, and how do DAPO/Dr. GRPO/GSPO fix them?"** Length normalization favors long wrong answers and std division reweights by difficulty (Dr. GRPO); symmetric clipping collapses entropy (Clip-Higher); zero-advantage groups waste compute (dynamic sampling); token-level IS noise destabilizes MoE (GSPO's sequence ratio).
+- **"What biases does vanilla GRPO have, and how do DAPO/Dr. GRPO/GSPO fix them?"** Length normalization favors long wrong answers and std division reweights by difficulty (Dr. GRPO); the upper clip bound $1+\epsilon$ is too tight for low-probability tokens, so entropy collapses (Clip-Higher raises only the upper bound); zero-advantage groups waste compute (dynamic sampling); token-level IS noise destabilizes MoE (GSPO's sequence ratio).
 - **"How would you decide whether to scale an RL run?"** Fit ScaleRL's sigmoid on early compute; compare asymptote $A$ vs efficiency $B$ across recipes before committing.
 
 ## Open Problems

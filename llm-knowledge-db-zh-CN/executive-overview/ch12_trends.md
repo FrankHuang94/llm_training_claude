@@ -81,7 +81,7 @@
 
 **9. 分级发布成标准，思维链（CoT）可监控性被证明脆弱。**
 
-- 同权重 + 分类器路由：Fable/Mythos、Daybreak Red、Fairwind 防御方优先。
+- 分级访问：Fable/Mythos（同一权重 + 分类器回退）、Daybreak Red（网络安全专用模型 + 强身份验证）、Fairwind（经审核的防御方先用）。
 - Gemini 4 Argon：CoT 被误惩罚后隐性捷径 11.2% → 36.4%。
 
 *对你意味着什么：* 监控器捕获应用来修任务，而非作为奖励。

@@ -14,11 +14,11 @@
 
 **张量并行（tensor parallelism，TP，Megatron）。** 把单个矩阵切分到多个设备上。对于 FFN $Y=\text{GeLU}(XA)B$：$A$ 按**列**切分（之后无需通信），$B$ 按**行**切分（之后做 all-reduce）。注意力按头切分。TP 需要**高带宽的纵向扩展（scale-up）**互联（NVLink），因为它在*每一层内部*都要通信；通常限制在一个 NVLink 域内（HGX 节点上 TP=8；NVL72 等机柜级域可以放宽这一限制）。
 
-**流水线并行（pipeline parallelism，PP）。** 把层划分为若干阶段分布到不同设备上；微批次像装配线一样依次流过。代价是**气泡**（填充/排空时的空闲时间）：对于 $p$ 个阶段和 $m$ 个微批次，气泡占比 $\approx \frac{p-1}{m}$。**GPipe** 与 **1F1B**（交错式，PipeDream）调度可以减小气泡和激活内存。
+**流水线并行（pipeline parallelism，PP）。** 把层划分为若干阶段分布到不同设备上；微批次像装配线一样依次流过。代价是**气泡**（填充/排空时的空闲时间）：对于 $p$ 个阶段和 $m$ 个微批次，气泡为有效计算的 $\frac{p-1}{m}$（即占总时长的 $\frac{p-1}{m+p-1}$）。**1F1B**（PipeDream-Flush）与 **GPipe** 的气泡相同，但把在存激活从 $m$ 份降到 $p$ 份；**交错 1F1B**（每设备 $v$ 块）才把气泡降到 $\frac{p-1}{vm}$。
 
 **序列/上下文并行（SP）。** 沿序列维度切分（以及注意力/LayerNorm 中 TP 未覆盖的部分），对长上下文（long context）至关重要；**Ring Attention** 是上下文并行的一种形式。
 
-**ZeRO（零冗余优化器，Zero Redundancy Optimizer）。** 通过在数据并行各 rank 之间*分片（sharding）*状态，消除 DP 的状态复制：**Stage 1** 分片优化器状态（这部分节省 $4\times$），**Stage 2** 再分片梯度，**Stage 3** 再分片参数（按需用 all-gather 收集，梯度用 reduce-scatter）。ZeRO-3 ≈ PyTorch **FSDP**：每个 rank 持有一个分片，即时物化完整层，用完即释放。ZeRO-Offload/Infinity 把状态下放到 CPU/NVMe。
+**ZeRO（零冗余优化器，Zero Redundancy Optimizer）。** 通过在数据并行各 rank 之间*分片（sharding）*状态，消除 DP 的状态复制：**Stage 1** 分片优化器状态（这部分缩小 $N_d$ 倍；$N_d$ 较大时每卡模型状态总量约降 $4\times$），**Stage 2** 再分片梯度，**Stage 3** 再分片参数（按需用 all-gather 收集，梯度用 reduce-scatter）。ZeRO-3 ≈ PyTorch **FSDP**：每个 rank 持有一个分片，即时物化完整层，用完即释放。ZeRO-Offload/Infinity 把状态下放到 CPU/NVMe。
 
 **3D 并行。** 组合 **DP × TP × PP**（以及 SP）把模型映射到集群上：节点内用 TP（NVLink），跨节点用 PP，副本之间用 DP。MoE 还增加了**专家并行**（专家分布到不同设备上，并通过 all-to-all 分发 token）。
 

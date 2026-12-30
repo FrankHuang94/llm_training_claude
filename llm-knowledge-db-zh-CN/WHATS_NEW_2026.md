@@ -76,7 +76,7 @@
    - 生产环境强化学习中的奖励投机可泛化为广泛的失对齐，**接种提示**（inoculation prompting）是一种低成本缓解手段。
    - 思维链可监控性被视为一种脆弱的安全属性。
    - **能力塑形**已是有意为之：Anthropic 未在网络安全任务上训练 Opus 5。
-   - 同一套权重配合分类器路由的**分级发布**（Fable/Mythos、Daybreak、Flash Cyber）。
+   - **分级访问**：同一套权重配合分类器路由（Fable/Mythos），以及只给经审核用户的网络安全专用模型（Daybreak Red、Gemini Flash Cyber）。
    - 安全框架从阈值承诺转向定期公开报告。
 
    → [前沿安全框架与治理](05_alignment_and_safety/06_frontier_safety_frameworks_and_governance.md)

@@ -1,0 +1,458 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 990" role="img" aria-label="4 张卡、8 个微批次的三种流水线调度时间表：GPipe、1F1B 与交错 1F1B。灰色斜线格为空闲。GPipe 与 1F1B 的总时长相同，1F1B 只减少了第 1 张卡同时保存的激活；交错调度把空闲减半。" font-family="Noto Sans CJK SC, Noto Sans SC, Noto Sans, sans-serif"><title>流水线并行的气泡</title><defs><pattern id="f42-h1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#E6EAEE"/><path d="M0 0V6" stroke="#6B7580" stroke-width="1"/></pattern></defs><rect width="1000" height="990" fill="#fff"/><text x="28" y="40" font-size="25" font-weight="700" text-anchor="start" fill="#20262D">流水线并行的"气泡"：卡在等什么？</text>
+<text x="28" y="70" font-size="17" font-weight="400" text-anchor="start" fill="#46505B">p = 4 张卡各管一段层，m = 8 个微批次；前向 1 格、反向 2 格（示意）。数字格 = 微批次编号。</text>
+<text x="28" y="120" font-size="21" font-weight="700" text-anchor="start" fill="#20262D">GPipe</text>
+<text x="102.8" y="120" font-size="17" font-weight="400" text-anchor="start" fill="#46505B">先让 8 个微批次全部前向，再全部反向</text>
+<text x="100" y="154" font-size="16" font-weight="500" text-anchor="end" fill="#20262D">GPU 1</text>
+<rect x="112" y="136" width="706.2" height="24" rx="2" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="0.8" />
+<rect x="112" y="136" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="122.7" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="133.4" y="136" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="144.1" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="154.8" y="136" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="165.5" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="176.2" y="136" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="186.9" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="197.6" y="136" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="208.3" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="219" y="136" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="229.7" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="240.4" y="136" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="251.1" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="261.8" y="136" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="272.5" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<rect x="475.8" y="136" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="497.2" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="518.6" y="136" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="540" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="561.4" y="136" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="582.8" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="604.2" y="136" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="625.6" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="647" y="136" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="668.4" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="689.8" y="136" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="711.2" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="732.6" y="136" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="754" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="775.4" y="136" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="796.8" y="154" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<text x="100" y="182" font-size="16" font-weight="500" text-anchor="end" fill="#20262D">GPU 2</text>
+<rect x="112" y="164" width="706.2" height="24" rx="2" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="0.8" />
+<rect x="133.4" y="164" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="144.1" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="154.8" y="164" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="165.5" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="176.2" y="164" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="186.9" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="197.6" y="164" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="208.3" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="219" y="164" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="229.7" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="240.4" y="164" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="251.1" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="261.8" y="164" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="272.5" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="283.2" y="164" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="293.9" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<rect x="433" y="164" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="454.4" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="475.8" y="164" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="497.2" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="518.6" y="164" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="540" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="561.4" y="164" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="582.8" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="604.2" y="164" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="625.6" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="647" y="164" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="668.4" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="689.8" y="164" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="711.2" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="732.6" y="164" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="754" y="182" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<text x="100" y="210" font-size="16" font-weight="500" text-anchor="end" fill="#20262D">GPU 3</text>
+<rect x="112" y="192" width="706.2" height="24" rx="2" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="0.8" />
+<rect x="154.8" y="192" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="165.5" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="176.2" y="192" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="186.9" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="197.6" y="192" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="208.3" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="219" y="192" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="229.7" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="240.4" y="192" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="251.1" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="261.8" y="192" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="272.5" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="283.2" y="192" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="293.9" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="304.6" y="192" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="315.3" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<rect x="390.2" y="192" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="411.6" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="433" y="192" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="454.4" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="475.8" y="192" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="497.2" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="518.6" y="192" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="540" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="561.4" y="192" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="582.8" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="604.2" y="192" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="625.6" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="647" y="192" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="668.4" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="689.8" y="192" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="711.2" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<text x="100" y="238" font-size="16" font-weight="500" text-anchor="end" fill="#20262D">GPU 4</text>
+<rect x="112" y="220" width="706.2" height="24" rx="2" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="0.8" />
+<rect x="176.2" y="220" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="186.9" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="197.6" y="220" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="208.3" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="219" y="220" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="229.7" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="240.4" y="220" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="251.1" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="261.8" y="220" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="272.5" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="283.2" y="220" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="293.9" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="304.6" y="220" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="315.3" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="326" y="220" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="336.7" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<rect x="347.4" y="220" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="368.8" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="390.2" y="220" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="411.6" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="433" y="220" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="454.4" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="475.8" y="220" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="497.2" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="518.6" y="220" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="540" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="561.4" y="220" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="582.8" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="604.2" y="220" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="625.6" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="647" y="220" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="668.4" y="238" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<path d="M818.2 130L818.2 250" stroke="#20262D" stroke-width="1.6" fill="none"/>
+<text x="826.2" y="155" font-size="17" font-weight="700" text-anchor="start" fill="#20262D">33 格</text>
+<text x="826.2" y="178" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">完成一步</text>
+<text x="100" y="276" font-size="16" font-weight="500" text-anchor="end" fill="#1D7A41">GPU 1 激活</text>
+<path d="M112 284L818.2 284" stroke="#CBD2D9" stroke-width="1" fill="none"/>
+<path d="M112.0 284.0L133.4 284.0L133.4 280.0L154.8 280.0L154.8 276.0L176.2 276.0L176.2 272.0L197.6 272.0L197.6 268.0L219.0 268.0L219.0 264.0L240.4 264.0L240.4 260.0L261.8 260.0L261.8 256.0L283.2 256.0L283.2 252.0L518.6 252.0L518.6 256.0L561.4 256.0L561.4 260.0L604.2 260.0L604.2 264.0L647.0 264.0L647.0 268.0L689.8 268.0L689.8 272.0L732.6 272.0L732.6 276.0L775.4 276.0L775.4 280.0L818.2 280.0L818.2 284.0L818.2 284.0L818.2 284L112 284Z" fill="#B3E6C6" stroke="#1B7040" stroke-width="1.4"/>
+<text x="826.2" y="280" font-size="17" font-weight="700" text-anchor="start" fill="#1D7A41">峰值 8 份</text>
+<text x="28" y="310" font-size="17" font-weight="600" text-anchor="start" fill="#20262D">每张卡空闲 9 格 = 总时长的 27.3% （= 有效计算的 37.5%）</text>
+<path d="M0 326L1000 326" stroke="#E3E7EB" stroke-width="1.2" fill="none"/>
+<text x="28" y="352" font-size="21" font-weight="700" text-anchor="start" fill="#20262D">1F1B</text>
+<text x="91" y="352" font-size="17" font-weight="400" text-anchor="start" fill="#46505B">预热后一前一后交替：空闲不变，激活少了</text>
+<text x="100" y="386" font-size="16" font-weight="500" text-anchor="end" fill="#20262D">GPU 1</text>
+<rect x="112" y="368" width="706.2" height="24" rx="2" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="0.8" />
+<rect x="112" y="368" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="122.7" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="133.4" y="368" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="144.1" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="154.8" y="368" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="165.5" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="176.2" y="368" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="186.9" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="326" y="368" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="347.4" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="368.8" y="368" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="379.5" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="390.2" y="368" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="411.6" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="433" y="368" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="443.7" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="454.4" y="368" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="475.8" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="497.2" y="368" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="507.9" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="518.6" y="368" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="540" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="561.4" y="368" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="572.1" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<rect x="582.8" y="368" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="604.2" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="647" y="368" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="668.4" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="711.2" y="368" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="732.6" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="775.4" y="368" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="796.8" y="386" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<text x="100" y="414" font-size="16" font-weight="500" text-anchor="end" fill="#20262D">GPU 2</text>
+<rect x="112" y="396" width="706.2" height="24" rx="2" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="0.8" />
+<rect x="133.4" y="396" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="144.1" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="154.8" y="396" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="165.5" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="176.2" y="396" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="186.9" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="283.2" y="396" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="304.6" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="326" y="396" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="336.7" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="347.4" y="396" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="368.8" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="390.2" y="396" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="400.9" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="411.6" y="396" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="433" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="454.4" y="396" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="465.1" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="475.8" y="396" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="497.2" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="518.6" y="396" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="529.3" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="540" y="396" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="561.4" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="582.8" y="396" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="593.5" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<rect x="604.2" y="396" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="625.6" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="668.4" y="396" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="689.8" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="732.6" y="396" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="754" y="414" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<text x="100" y="442" font-size="16" font-weight="500" text-anchor="end" fill="#20262D">GPU 3</text>
+<rect x="112" y="424" width="706.2" height="24" rx="2" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="0.8" />
+<rect x="154.8" y="424" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="165.5" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="176.2" y="424" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="186.9" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="240.4" y="424" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="261.8" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="283.2" y="424" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="293.9" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="304.6" y="424" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="326" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="347.4" y="424" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="358.1" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="368.8" y="424" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="390.2" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="411.6" y="424" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="422.3" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="433" y="424" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="454.4" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="475.8" y="424" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="486.5" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="497.2" y="424" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="518.6" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="540" y="424" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="550.7" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="561.4" y="424" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="582.8" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="604.2" y="424" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="614.9" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<rect x="625.6" y="424" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="647" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="689.8" y="424" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="711.2" y="442" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<text x="100" y="470" font-size="16" font-weight="500" text-anchor="end" fill="#20262D">GPU 4</text>
+<rect x="112" y="452" width="706.2" height="24" rx="2" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="0.8" />
+<rect x="176.2" y="452" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="186.9" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="197.6" y="452" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="219" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">1</text>
+<rect x="240.4" y="452" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="251.1" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="261.8" y="452" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="283.2" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">2</text>
+<rect x="304.6" y="452" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="315.3" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="326" y="452" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="347.4" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">3</text>
+<rect x="368.8" y="452" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="379.5" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="390.2" y="452" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="411.6" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">4</text>
+<rect x="433" y="452" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="443.7" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="454.4" y="452" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="475.8" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">5</text>
+<rect x="497.2" y="452" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="507.9" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="518.6" y="452" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="540" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">6</text>
+<rect x="561.4" y="452" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="572.1" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="582.8" y="452" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="604.2" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">7</text>
+<rect x="625.6" y="452" width="21.4" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<text x="636.3" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<rect x="647" y="452" width="42.8" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="668.4" y="470" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">8</text>
+<path d="M818.2 362L818.2 482" stroke="#20262D" stroke-width="1.6" fill="none"/>
+<text x="826.2" y="387" font-size="17" font-weight="700" text-anchor="start" fill="#20262D">33 格</text>
+<text x="826.2" y="410" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">完成一步</text>
+<text x="100" y="508" font-size="16" font-weight="500" text-anchor="end" fill="#1D7A41">GPU 1 激活</text>
+<path d="M112 516L818.2 516" stroke="#CBD2D9" stroke-width="1" fill="none"/>
+<path d="M112.0 516.0L133.4 516.0L133.4 512.0L154.8 512.0L154.8 508.0L176.2 508.0L176.2 504.0L197.6 504.0L197.6 500.0L368.8 500.0L368.8 504.0L390.2 504.0L390.2 500.0L433.0 500.0L433.0 504.0L454.4 504.0L454.4 500.0L497.2 500.0L497.2 504.0L518.6 504.0L518.6 500.0L561.4 500.0L561.4 504.0L582.8 504.0L582.8 500.0L625.6 500.0L625.6 504.0L689.8 504.0L689.8 508.0L754.0 508.0L754.0 512.0L818.2 512.0L818.2 516.0L818.2 516.0L818.2 516L112 516Z" fill="#B3E6C6" stroke="#1B7040" stroke-width="1.4"/>
+<text x="826.2" y="512" font-size="17" font-weight="700" text-anchor="start" fill="#1D7A41">峰值 4 份</text>
+<text x="28" y="542" font-size="17" font-weight="600" text-anchor="start" fill="#20262D">每张卡空闲 9 格 = 总时长的 27.3% （= 有效计算的 37.5%）</text>
+<path d="M0 558L1000 558" stroke="#E3E7EB" stroke-width="1.2" fill="none"/>
+<text x="28" y="584" font-size="21" font-weight="700" text-anchor="start" fill="#20262D">交错 1F1B（v = 2）</text>
+<text x="245.6" y="584" font-size="17" font-weight="400" text-anchor="start" fill="#46505B">每卡分管两块不相邻的层：空闲减半</text>
+<text x="100" y="618" font-size="16" font-weight="500" text-anchor="end" fill="#20262D">GPU 1</text>
+<rect x="112" y="600" width="609.9" height="24" rx="2" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="0.8" />
+<rect x="112" y="600" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="122.7" y="600" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="133.4" y="600" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="144.1" y="600" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="154.8" y="600" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="165.5" y="600" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="176.2" y="600" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="186.9" y="600" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="197.6" y="600" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="208.3" y="600" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="219" y="600" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="261.8" y="600" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="283.2" y="600" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="293.9" y="600" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="326" y="600" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="336.7" y="600" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="358.1" y="600" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="368.8" y="600" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="390.2" y="600" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="400.9" y="600" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="422.3" y="600" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="433" y="600" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="454.4" y="600" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="486.5" y="600" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="518.6" y="600" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="550.7" y="600" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="582.8" y="600" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="614.9" y="600" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="636.3" y="600" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="657.7" y="600" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="679.1" y="600" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="700.5" y="600" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="100" y="646" font-size="16" font-weight="500" text-anchor="end" fill="#20262D">GPU 2</text>
+<rect x="112" y="628" width="609.9" height="24" rx="2" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="0.8" />
+<rect x="122.7" y="628" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="133.4" y="628" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="144.1" y="628" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="154.8" y="628" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="165.5" y="628" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="176.2" y="628" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="186.9" y="628" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="197.6" y="628" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="208.3" y="628" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="240.4" y="628" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="261.8" y="628" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="272.5" y="628" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="293.9" y="628" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="304.6" y="628" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="326" y="628" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="336.7" y="628" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="358.1" y="628" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="368.8" y="628" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="390.2" y="628" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="400.9" y="628" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="422.3" y="628" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="433" y="628" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="454.4" y="628" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="465.1" y="628" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="497.2" y="628" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="529.3" y="628" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="561.4" y="628" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="593.5" y="628" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="614.9" y="628" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="636.3" y="628" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="657.7" y="628" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="679.1" y="628" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="100" y="674" font-size="16" font-weight="500" text-anchor="end" fill="#20262D">GPU 3</text>
+<rect x="112" y="656" width="609.9" height="24" rx="2" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="0.8" />
+<rect x="133.4" y="656" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="144.1" y="656" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="154.8" y="656" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="165.5" y="656" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="176.2" y="656" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="186.9" y="656" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="197.6" y="656" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="219" y="656" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="240.4" y="656" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="251.1" y="656" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="272.5" y="656" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="283.2" y="656" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="304.6" y="656" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="315.3" y="656" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="336.7" y="656" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="347.4" y="656" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="368.8" y="656" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="379.5" y="656" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="400.9" y="656" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="411.6" y="656" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="433" y="656" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="443.7" y="656" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="465.1" y="656" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="475.8" y="656" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="497.2" y="656" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="507.9" y="656" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="540" y="656" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="572.1" y="656" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="593.5" y="656" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="614.9" y="656" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="636.3" y="656" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="657.7" y="656" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<text x="100" y="702" font-size="16" font-weight="500" text-anchor="end" fill="#20262D">GPU 4</text>
+<rect x="112" y="684" width="609.9" height="24" rx="2" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="0.8" />
+<rect x="144.1" y="684" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="154.8" y="684" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="165.5" y="684" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="176.2" y="684" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="186.9" y="684" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="197.6" y="684" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="219" y="684" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="229.7" y="684" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="251.1" y="684" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="261.8" y="684" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="283.2" y="684" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="293.9" y="684" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="315.3" y="684" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="326" y="684" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="347.4" y="684" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="358.1" y="684" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="379.5" y="684" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="390.2" y="684" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="411.6" y="684" width="10.7" height="24" rx="2" fill="#3BAE69" stroke="#1B7040" stroke-width="0.9" />
+<rect x="422.3" y="684" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="443.7" y="684" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="454.4" y="684" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="475.8" y="684" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="486.5" y="684" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="507.9" y="684" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="518.6" y="684" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="540" y="684" width="10.7" height="24" rx="2" fill="#B3E6C6" stroke="#1B7040" stroke-width="0.9" />
+<rect x="550.7" y="684" width="21.4" height="24" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="0.9" />
+<rect x="572.1" y="684" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="593.5" y="684" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="614.9" y="684" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<rect x="636.3" y="684" width="21.4" height="24" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="0.9" />
+<path d="M721.9 594L721.9 714" stroke="#20262D" stroke-width="1.6" fill="none"/>
+<text x="729.9" y="619" font-size="17" font-weight="700" text-anchor="start" fill="#20262D">28.5 格</text>
+<text x="729.9" y="642" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">完成一步</text>
+<path d="M818.2 594L818.2 714" stroke="#56606B" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>
+<text x="826.2" y="674" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">1F1B 在 33 格结束</text>
+<text x="100" y="740" font-size="16" font-weight="500" text-anchor="end" fill="#1D7A41">GPU 1 激活</text>
+<path d="M112 748L721.9 748" stroke="#CBD2D9" stroke-width="1" fill="none"/>
+<path d="M112.0 748.0L122.7 748.0L122.7 746.0L133.4 746.0L133.4 744.0L144.1 744.0L144.1 742.0L154.8 742.0L154.8 740.0L165.5 740.0L165.5 738.0L176.2 738.0L176.2 736.0L186.9 736.0L186.9 734.0L197.6 734.0L197.6 732.0L208.3 732.0L208.3 730.0L219.0 730.0L219.0 728.0L229.7 728.0L229.7 726.0L283.2 726.0L283.2 728.0L293.9 728.0L293.9 726.0L315.3 726.0L315.3 728.0L336.7 728.0L336.7 726.0L358.1 726.0L358.1 728.0L368.8 728.0L368.8 726.0L390.2 726.0L390.2 728.0L400.9 728.0L400.9 726.0L422.3 726.0L422.3 728.0L433.0 728.0L433.0 726.0L454.4 726.0L454.4 728.0L475.8 728.0L475.8 730.0L507.9 730.0L507.9 732.0L540.0 732.0L540.0 734.0L572.1 734.0L572.1 736.0L604.2 736.0L604.2 738.0L636.3 738.0L636.3 740.0L657.7 740.0L657.7 742.0L679.1 742.0L679.1 744.0L700.5 744.0L700.5 746.0L721.9 746.0L721.9 748.0L721.9 748.0L721.9 748L112 748Z" fill="#B3E6C6" stroke="#1B7040" stroke-width="1.4"/>
+<text x="729.9" y="744" font-size="17" font-weight="700" text-anchor="start" fill="#1D7A41">峰值 5.5 份</text>
+<text x="28" y="774" font-size="17" font-weight="600" text-anchor="start" fill="#20262D">每张卡空闲 4.5 格 = 总时长的 15.8% （= 有效计算的 18.8%）</text>
+<path d="M0 790L1000 790" stroke="#E3E7EB" stroke-width="1.2" fill="none"/>
+<rect x="28" y="801" width="18" height="18" rx="3" fill="#3BAE69" stroke="#1B7040" stroke-width="1" />
+<text x="54" y="816" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">前向（产生激活）</text>
+<rect x="212" y="801" width="18" height="18" rx="3" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="238" y="816" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">反向（产生梯度）</text>
+<rect x="396" y="801" width="18" height="18" rx="3" fill="url(#f42-h1)" stroke="#6B7580" stroke-width="1" />
+<text x="422" y="816" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">空闲（气泡）</text>
+<rect x="548" y="801" width="18" height="18" rx="3" fill="#B3E6C6" stroke="#1B7040" stroke-width="1" />
+<text x="574" y="816" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">浅色 = 每卡的第 2 块层</text>
+<text x="28" y="854" font-size="17" font-weight="600" text-anchor="start" fill="#C81E2B">常写的 (p−1)/m = 3/8 = 37.5% 是"空闲 ÷ 有效计算"；占总时长为 (p−1)/(m+p−1) = 27.3%。</text>
+<text x="28" y="881" font-size="17" font-weight="400" text-anchor="start" fill="#20262D">1F1B 不缩短气泡，只把 GPU 1 的在存激活从 m = 8 份降到 p = 4 份。</text>
+<text x="28" y="908" font-size="17" font-weight="400" text-anchor="start" fill="#20262D">交错 v = 2 块：气泡降到 (p−1)/(v·m) = 18.75%，代价是段间通信 ×2，激活略增（5.5 份）。</text>
+<text x="28" y="950" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">模拟所得：固定顺序列表调度，忽略通信时间；前向:反向 = 1:2 为示意；交错按 Megatron-LM 的顺序。</text>
+<text x="28" y="972" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">"份" = 一个微批次流过整段层留下的激活。来源：Huang et al. 2019（GPipe）；Narayanan et al. 2021（1F1B、交错）。</text></svg>

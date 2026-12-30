@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 820" role="img" aria-label="上：训练时把 AI 研发技能限制在约 Opus 5.5 水平，这个限制写进权重。下：同一套权重以两个名字发布；Fable 5.2 的请求要过网络安全、生物与部分 AI 研发分类器，被拦下的改由 Opus 4.8 或 Opus 5 回答；Mythos 5.2 只对网络安全与生命科学验证计划内的机构开放，网络安全防护放开。" font-family="Noto Sans CJK SC, Noto Sans SC, Noto Sans, sans-serif"><title>同一套权重、两档防护：请求怎样被路由</title><defs><pattern id="f71-h1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F3F5F7"/><path d="M0 0V7" stroke="#6B7580" stroke-width="0.9"/></pattern></defs><rect width="1000" height="820" fill="#fff"/><text x="28" y="40" font-size="25" font-weight="700" text-anchor="start" fill="#20262D">同一套权重、两档防护：请求怎样被路由</text>
+<text x="28" y="70" font-size="17" font-weight="400" text-anchor="start" fill="#46505B">Claude Fable 5.2 / Mythos 5.2（2026-11-09）：一次训练、一套权重，按“谁在问、问什么”分流。</text>
+<rect x="806" y="150" width="160" height="554" rx="8" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1.4" />
+<path d="M816 196.2L956 196.2" stroke="#89b0f0" stroke-width="1" fill="none"/>
+<path d="M816 242.3L956 242.3" stroke="#89b0f0" stroke-width="1" fill="none"/>
+<path d="M816 288.5L956 288.5" stroke="#89b0f0" stroke-width="1" fill="none"/>
+<path d="M816 334.7L956 334.7" stroke="#89b0f0" stroke-width="1" fill="none"/>
+<path d="M816 380.8L956 380.8" stroke="#89b0f0" stroke-width="1" fill="none"/>
+<path d="M816 427L956 427" stroke="#89b0f0" stroke-width="1" fill="none"/>
+<path d="M816 473.2L956 473.2" stroke="#89b0f0" stroke-width="1" fill="none"/>
+<path d="M816 519.3L956 519.3" stroke="#89b0f0" stroke-width="1" fill="none"/>
+<path d="M816 565.5L956 565.5" stroke="#89b0f0" stroke-width="1" fill="none"/>
+<path d="M816 611.7L956 611.7" stroke="#89b0f0" stroke-width="1" fill="none"/>
+<path d="M816 657.8L956 657.8" stroke="#89b0f0" stroke-width="1" fill="none"/>
+<rect x="820" y="346" width="132" height="96" rx="6" fill="#1F4F9E" stroke="none" stroke-width="0" />
+<text x="886" y="378" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">同一套权重</text>
+<text x="886" y="404" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">Fable 5.2</text>
+<text x="886" y="426" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">= Mythos 5.2</text>
+<rect x="820" y="468" width="132" height="56" rx="6" fill="#1F4F9E" stroke="none" stroke-width="0" />
+<text x="886" y="491" font-size="16" font-weight="500" text-anchor="middle" fill="#fff">训练时的上限</text>
+<text x="886" y="513" font-size="16" font-weight="500" text-anchor="middle" fill="#fff">两扇门都带着</text>
+<text x="28" y="112" font-size="19" font-weight="700" text-anchor="start" fill="#20262D">① 训练时：有的限制直接写进权重</text>
+<rect x="28" y="126" width="696" height="140" rx="6" fill="#FBFCFD" stroke="#CBD2D9" stroke-width="1.2" />
+<text x="42" y="152" font-size="17" font-weight="700" text-anchor="start" fill="#20262D">训练运行</text>
+<text x="42" y="184" font-size="16" font-weight="500" text-anchor="start" fill="#20262D">编码、智能体等其他能力</text>
+<rect x="330" y="168" width="370" height="22" rx="3" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="42" y="238" font-size="16" font-weight="500" text-anchor="start" fill="#20262D">AI 研发：加速器算子优化、</text>
+<text x="42" y="258" font-size="16" font-weight="500" text-anchor="start" fill="#20262D">LLM 架构改进</text>
+<rect x="330" y="230" width="200" height="22" rx="3" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<rect x="530" y="230" width="170" height="22" rx="3" fill="url(#f71-h1)" stroke="#6B7580" stroke-width="1" stroke-dasharray="4 3"/>
+<path d="M530 222L530 260" stroke="#20262D" stroke-width="3" fill="none"/>
+<text x="522" y="218" font-size="16" font-weight="700" text-anchor="end" fill="#20262D">约 Opus 5.5 水平</text>
+<text x="542" y="247" font-size="16" font-weight="500" text-anchor="start" fill="#56606B" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">训练中不让它学上去</text>
+<path d="M724 188L784.8 188L784.8 194.3L802 185L784.8 175.7L784.8 182L724 182Z" fill="#56606B" stroke="#fff" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"/>
+<text x="730" y="172" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">产出</text>
+<path d="M0 284H786" stroke="#CBD2D9" stroke-width="1.5"/>
+<text x="28" y="316" font-size="19" font-weight="700" text-anchor="start" fill="#20262D">② 推断时：请求从左往右，按“谁在问、问什么”分流</text>
+<circle cx="52" cy="370" r="9" fill="#FAEAD6" stroke="#B5875A" stroke-width="1.3"/><path d="M37 400Q37 381 52 381Q67 381 67 400Z" fill="#FAEAD6" stroke="#B5875A" stroke-width="1.3"/>
+<text x="52" y="422" font-size="16" font-weight="500" text-anchor="middle" fill="#20262D">所有用户</text>
+<path d="M72 384.5L92.2 384.5L92.2 389.4L106 382L92.2 374.6L92.2 379.5L72 379.5Z" fill="#56606B" stroke="#fff" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"/>
+<rect x="110" y="352" width="176" height="60" rx="6" fill="#fff" stroke="#20262D" stroke-width="1.6" />
+<text x="198" y="376" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">Claude Fable 5.2</text>
+<text x="198" y="400" font-size="16" font-weight="500" text-anchor="middle" fill="#46505B">正式开放（GA）</text>
+<path d="M286 385L784.8 385L784.8 391.3L802 382L784.8 372.7L784.8 379L286 379Z" fill="#56606B" stroke="#fff" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"/>
+<text x="740" y="370" font-size="16" font-weight="500" text-anchor="middle" fill="#46505B">放行</text>
+<text x="320" y="336" font-size="16" font-weight="700" text-anchor="start" fill="#1A7176">分类器：c(x) ≥ τ 就改道</text>
+<rect x="320" y="356" width="100" height="52" rx="6" fill="#B5E5E6" stroke="#17686D" stroke-width="1.4" />
+<text x="370" y="388" font-size="16" font-weight="700" text-anchor="middle" fill="#1A7176">网络安全</text>
+<rect x="440" y="356" width="100" height="52" rx="6" fill="#B5E5E6" stroke="#17686D" stroke-width="1.4" />
+<text x="490" y="388" font-size="16" font-weight="700" text-anchor="middle" fill="#1A7176">生物</text>
+<rect x="560" y="356" width="100" height="52" rx="6" fill="#B5E5E6" stroke="#17686D" stroke-width="1.4" />
+<text x="610" y="388" font-size="16" font-weight="700" text-anchor="middle" fill="#1A7176">部分 AI 研发</text>
+<rect x="320" y="492" width="100" height="54" rx="6" fill="#E6EAEE" stroke="#6B7580" stroke-width="1.3" />
+<text x="370" y="515" font-size="16" font-weight="600" text-anchor="middle" fill="#56606B">Claude</text>
+<text x="370" y="536" font-size="16" font-weight="700" text-anchor="middle" fill="#56606B">Opus 4.8</text>
+<rect x="440" y="492" width="220" height="54" rx="6" fill="#E6EAEE" stroke="#6B7580" stroke-width="1.3" />
+<text x="550" y="525" font-size="16" font-weight="700" text-anchor="middle" fill="#56606B">Claude Opus 5</text>
+<path d="M368 410L368 476.4L363.2 476.4L370 489L376.8 476.4L372 476.4L372 410Z" fill="#C81E2B" stroke="#fff" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"/>
+<path d="M488 410L488 476.4L483.2 476.4L490 489L496.8 476.4L492 476.4L492 410Z" fill="#C81E2B" stroke="#fff" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"/>
+<path d="M608 410L608 476.4L603.2 476.4L610 489L616.8 476.4L612 476.4L612 410Z" fill="#C81E2B" stroke="#fff" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"/>
+<text x="320" y="572" font-size="16" font-weight="600" text-anchor="start" fill="#C81E2B">被拦下的请求改由较弱的旧模型回答</text>
+<text x="320" y="596" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">5.2 的分类器拦截比 5.1 少约 55%</text>
+<text x="672" y="515" font-size="16" font-weight="500" text-anchor="start" fill="#56606B">较弱的</text>
+<text x="672" y="536" font-size="16" font-weight="500" text-anchor="start" fill="#56606B">回退模型</text>
+<circle cx="52" cy="650" r="9" fill="#F8CBDD" stroke="#91325C" stroke-width="1.3"/><path d="M37 680Q37 661 52 661Q67 661 67 680Z" fill="#F8CBDD" stroke="#91325C" stroke-width="1.3"/>
+<text x="52" y="702" font-size="16" font-weight="500" text-anchor="middle" fill="#20262D">认证机构</text>
+<path d="M72 664.5L92.2 664.5L92.2 669.4L106 662L92.2 654.6L92.2 659.5L72 659.5Z" fill="#56606B" stroke="#fff" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"/>
+<rect x="110" y="632" width="176" height="60" rx="6" fill="#fff" stroke="#20262D" stroke-width="1.6" />
+<text x="198" y="656" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">Claude Mythos 5.2</text>
+<text x="198" y="680" font-size="16" font-weight="500" text-anchor="middle" fill="#46505B">仅限验证计划</text>
+<rect x="320" y="628" width="220" height="68" rx="6" fill="#F8CBDD" stroke="#91325C" stroke-width="1.4" />
+<text x="430" y="652" font-size="16" font-weight="700" text-anchor="middle" fill="#A33B69">身份验证：网络安全 /</text>
+<text x="430" y="676" font-size="16" font-weight="700" text-anchor="middle" fill="#A33B69">生命科学验证计划</text>
+<rect x="560" y="636" width="100" height="52" rx="6" fill="#fff" stroke="#17686D" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="610" y="658" font-size="16" font-weight="600" text-anchor="middle" fill="#1A7176">网络安全</text>
+<text x="610" y="679" font-size="16" font-weight="600" text-anchor="middle" fill="#1A7176">防护放开</text>
+<path d="M286 665L302.8 665L302.8 671.3L320 662L302.8 652.7L302.8 659L286 659Z" fill="#56606B" stroke="#fff" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"/>
+<path d="M540 665L548 665L548 669.4L560 662L548 654.6L548 659L540 659Z" fill="#56606B" stroke="#fff" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"/>
+<path d="M660 665L784.8 665L784.8 671.3L802 662L784.8 652.7L784.8 659L660 659Z" fill="#56606B" stroke="#fff" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"/>
+<text x="886" y="728" font-size="16" font-weight="600" text-anchor="middle" fill="#20262D">两扇门进同一个模型</text>
+<text x="28" y="778" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">示意：训练框条长无数值含义；Mythos 是否也放开生物类防护资料未写明，图中不画。来源：Anthropic 发布文（知识库）。</text>
+<text x="28" y="802" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">类似做法：OpenAI Daybreak（Red 档另用网络安全专用模型）、Google Fairwind（Gemini 4 先给经审核的防御方）。</text></svg>

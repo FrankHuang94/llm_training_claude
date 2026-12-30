@@ -76,7 +76,7 @@ See [Lab Roadmaps](08_lab_roadmaps/06_lab_comparison_matrix.md) for the per-lab 
    - Reward hacking in production RL can generalize to broad misalignment; **inoculation prompting** is a cheap mitigation.
    - CoT monitorability is treated as a fragile safety property.
    - **Capability shaping** is now deliberate: Anthropic did not train Opus 5 on cyber tasks.
-   - **Tiered release** of one set of weights with classifier routing (Fable/Mythos, Daybreak, Flash Cyber).
+   - **Tiered access**: one set of weights behind classifier routing (Fable/Mythos), cyber-specialized models for vetted users (Daybreak Red, Gemini Flash Cyber).
    - Safety frameworks shifted from thresholds to recurring public reporting.
 
    → [Frontier Safety Frameworks & Governance](05_alignment_and_safety/06_frontier_safety_frameworks_and_governance.md)
