@@ -1,0 +1,42 @@
+/* Extra styles for the executive-overview PDF (loaded after print.css). */
+body { font-size: 9.5pt; line-height: 1.6; }
+
+/* Chapter opener: banner-style title. Chapters flow continuously (keeps the overview near 50
+   pages); the banner never ends a page and stays with its key-points box. */
+h1.ovch {
+  break-before: auto; break-after: avoid; break-inside: avoid;
+  margin: 8mm 0 4mm; padding: 4.5mm 5mm 4mm 6mm;
+  font-size: 19pt; font-weight: 700; line-height: 1.3; color: #fff;
+  background: linear-gradient(90deg, #0f2f57 0%, #1a4f8b 100%);
+  border-radius: 2px;
+}
+h2 { font-size: 12.6pt; color: var(--accent); margin: 1em 0 0.4em;
+  padding-bottom: 1.2mm; border-bottom: 1px solid var(--rule); }
+h3 { font-size: 11pt; margin: 1em 0 0.35em; }
+blockquote { font-size: 8.5pt; line-height: 1.55; margin: 0.45em 0 0.75em; padding: 2mm 3.5mm; }
+h1.ovch + blockquote { background: #fff8e6; border-left-color: #d08a00; break-before: avoid; }
+#ov-ch00 { break-before: page; margin-top: 0; }
+table { font-size: 7.6pt; line-height: 1.45; margin: 0.6em 0 0.8em; }
+th, td { padding: 1.2mm 1.6mm; }
+p { margin: 0 0 0.5em; }
+li { margin: 0.12em 0; }
+
+/* Diagram blocks (inline SVG). */
+.ov-figure { margin: 3mm 0 4mm; text-align: center; break-inside: avoid; }
+.ov-figure svg { width: 100%; height: auto; }
+.ov-caption { font-family: var(--sans); font-size: 8pt; color: var(--muted); margin-top: 1.5mm; }
+
+/* Table of contents: two levels, compact, two columns. */
+.ov-toc { column-count: 2; column-gap: 9mm; }
+.ov-toc .toc-title { column-span: all; }
+.ov-toc .toc-chapter { font-size: 9.2pt; margin-top: 2.2mm; break-after: avoid; }
+.ov-toc .toc-topic { font-size: 8pt; padding-left: 4mm; margin-top: 0.1mm; color: #3a3f47; }
+
+/* Cover tweaks. */
+.ov-cover .cover-title { font-size: 31pt; }
+
+ul, ol { margin: 0.15em 0 0.5em; padding-left: 1.45em; }
+pre { font-size: 7.6pt; }
+.ov-more { text-align: left; font-size: 8.2pt; color: var(--muted); margin: 0.3em 0 0.6em; }
+.ov-more code { font-size: 0.95em; }
+p:has(math), li:has(math) { text-align: left; }

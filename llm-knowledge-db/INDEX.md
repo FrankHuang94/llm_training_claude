@@ -8,7 +8,7 @@ Every topic file follows a consistent template: **Overview → Core Concepts →
 
 > 🆕 **Start here if you studied an earlier version:** [`WHATS_NEW_2026.md`](WHATS_NEW_2026.md) — a one-page digest of what changed from mid-2025 to December 2026, with a dedicated section for the December refresh (frontier models, hybrid/sparse attention, trillion-parameter open MoEs, FP4 training, RL scaling, agents, evals, safety frameworks), with links into the topic files.
 >
-> 🇨🇳 **Simplified Chinese reference translation:** [`../llm-knowledge-db-zh-CN/`](../llm-knowledge-db-zh-CN/) (with a print-ready PDF).
+> 🇨🇳 **Simplified Chinese reference translation:** [`../llm-knowledge-db-zh-CN/`](../llm-knowledge-db-zh-CN/) (with a print-ready PDF), plus a **50-page Chinese executive overview** of the whole database: [`LLM训练知识库_执行概览.pdf`](../llm-knowledge-db-zh-CN/LLM训练知识库_执行概览.pdf).
 
 ---
 

@@ -33,7 +33,7 @@ $$\text{PPL}=\exp\!\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
 - **损失 ≠ 能力。** 交叉熵的改进并不会线性地映射为下游技能（见[缩放定律](04_scaling_laws.md)）。
 
 ## 解决方案与当前最佳实践
-在做跨模型论断时，与困惑度一起报告 **BPB**（当实验室在版本之间更换分词器时这一点必不可少，例如 Anthropic 在 Claude Opus 4.7 上就这样做了）。在 RLHF/GRPO 中，使用低方差的 KL 估计量（John Schulman 的 $k_3$ 估计量 $\frac{r-1-\log r}{}$，无偏且非负），并调节 $\beta$ 以平衡奖励与 KL。**标签平滑**可理解为加入一个与均匀分布之间的交叉熵项（惩罚过度自信，起正则作用）。RL 中的熵奖励通过最大化策略熵来鼓励探索；2025–26 年的推理（reasoning）RL 实践更偏好有针对性的熵控制（clip-higher、基于协方差的裁剪/惩罚），而不是全局的熵奖励。在蒸馏（distillation）方面，**同策略（on-policy）反向 KL**（学生采样，教师为每个 token 打分）如今已是标准的后训练阶段。
+在做跨模型论断时，与困惑度一起报告 **BPB**（当实验室在版本之间更换分词器时这一点必不可少，例如 Anthropic 在 Claude Opus 4.7 上就这样做了）。在 RLHF/GRPO 中，使用低方差的 KL 估计量（John Schulman 的 $k_3$ 估计量 $k_3=(r-1)-\log r$（其中 $r=\pi_{ref}(x)/\pi_\theta(x)$），无偏且非负），并调节 $\beta$ 以平衡奖励与 KL。**标签平滑**可理解为加入一个与均匀分布之间的交叉熵项（惩罚过度自信，起正则作用）。RL 中的熵奖励通过最大化策略熵来鼓励探索；2025–26 年的推理（reasoning）RL 实践更偏好有针对性的熵控制（clip-higher、基于协方差的裁剪/惩罚），而不是全局的熵奖励。在蒸馏（distillation）方面，**同策略（on-policy）反向 KL**（学生采样，教师为每个 token 打分）如今已是标准的后训练阶段。
 
 ## 各实验室观点
 各实验室在理论上大体一致，但表述角度不同。**OpenAI/DeepMind** 倾向于"压缩即智能"的观点（DeepMind 的 "Language Modeling Is Compression"（2023）表明 LLM 胜过 gzip/PNG）。**Anthropic** 强调在 RLHF 和 CAI 中把"与参考模型的 KL"作为安全/保守性的调节杠杆。**DeepSeek** 公开了 GRPO 中简洁的 KL 处理方式。**Thinking Machines** 把同策略蒸馏表述为逐 token 的反向 KL 奖励，并论证 RL 每个回合只传递约 1 比特信息。**OpenAI**（Kalai et al. 2025）把幻觉（hallucination）重新阐释为预训练加上二元评分评测共同导致的统计后果；2026 年 11 月，Pachocki 又提议把困惑度阈值作为能力上限。各家内部都报告 BPB 一类的归一化指标。
