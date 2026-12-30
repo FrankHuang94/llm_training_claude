@@ -40,7 +40,7 @@ $$m_t=\beta_1 m_{t-1}+(1-\beta_1)g_t,\quad v_t=\beta_2 v_{t-1}+(1-\beta_2)g_t^2$
 - **OpenAI/Anthropic/Meta** 历史上以 AdamW 变体作为生产默认（当前配方未公开）。
 - **Google** 长期在 TPU 上使用 **Adafactor** 以节省内存（T5、PaLM 时代），同时也用 Adam。
 - **DeepSeek/MiniCPM/OLMo** 推广了 **WSD** 日程，并公开了 μP/超参数缩放研究；据报道 DeepSeek-V4 以 **Muon** 作为主优化器，嵌入、输出头和 RMSNorm 权重则使用 AdamW。
-- **月之暗面（Moonshot）**让 Muon 变得可扩展（Moonlight），并用 **MuonClip** 训练了 Kimi K2（1T）；据报道**智谱（Zhipu）**（GLM-5）也使用 Muon 训练，**百度（Baidu）**的 ERNIE-5.5-Flash-Base 模型卡（2026-11）则写明采用 Muon 与 FP8 混合精度。
+- **月之暗面（Moonshot）** 让 Muon 变得可扩展（Moonlight），并用 **MuonClip** 训练了 Kimi K2（1T）；据报道**智谱（Zhipu）**（GLM-5）也使用 Muon 训练，**百度（Baidu）** 的 ERNIE-5.5-Flash-Base 模型卡（2026-11）则写明采用 Muon 与 FP8 混合精度。
 - **Microsoft** 提出了原生支持分片的正交化更新方法 **Dion**；**Stanford/Marin** 发布了迄今最严谨的优化器基准测试。
 
 ## 最新进展（2023–2026年12月）

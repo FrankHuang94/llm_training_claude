@@ -40,8 +40,8 @@ $$\mathcal L_{CLM}=-\sum_{i=1}^{n}\log p_\theta(x_i\mid x_{<i})$$
 - **OpenAI** 确立了 CLM 的标准地位（GPT 系列），并在 Codex/代码模型上开创了 FIM。
 - **Google DeepMind** 探索了最广的目标空间（T5 片段破坏、UL2、前缀语言模型），并把其中的元素融入 Gemini；它还展示过一个实验性的文本扩散模型（Gemini Diffusion，2025-05），据报道水平与 Gemini 2.0 Flash-Lite 相当，此后再无公开更新。
 - **Meta** 使用 CLM + FIM（Code Llama），并研究过 MTP。
-- **DeepSeek** 在 V3 中把 MTP 作为核心训练目标（效率与投机解码的协同）；**Qwen** 和**智谱（Zhipu）**在 Qwen3-Next 与 GLM-4.5/5 中跟进。
-- **Inception Labs** 和 **inclusionAI（蚂蚁）**是在商用规模 / 100B 规模上押注扩散语言模型最引人注目的两家。
+- **DeepSeek** 在 V3 中把 MTP 作为核心训练目标（效率与投机解码的协同）；**Qwen** 和**智谱（Zhipu）** 在 Qwen3-Next 与 GLM-4.5/5 中跟进。
+- **Inception Labs** 和 **inclusionAI（蚂蚁）** 是在商用规模 / 100B 规模上押注扩散语言模型最引人注目的两家。
 
 ## 最新进展（2023–2026年12月）
 **MTP** 从研究走向了生产（DeepSeek-V3）。在数据墙之下，人们对用**目标混合**提升数据效率重新产生兴趣。推理时代的后训练（post-training）已把*能力前沿*转移到建立在 CLM 预训练之上的强化学习（RL），但**预训练目标本身仍是 CLM**——更丰富的预训练目标（填充、去噪、MTP）在前沿规模上是否有实质帮助，争论仍在继续。

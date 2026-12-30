@@ -5,7 +5,7 @@
 > **关键论文：** Hinton et al. 2015 Distilling the Knowledge in a NN（[arXiv:1503.02531](https://arxiv.org/abs/1503.02531)）· Sanh et al. 2019 DistilBERT（[arXiv:1910.01108](https://arxiv.org/abs/1910.01108)）· Kim & Rush 2016 Sequence-Level KD（[arXiv:1606.07947](https://arxiv.org/abs/1606.07947)）· Agarwal et al. 2023 GKD（同策略）（[arXiv:2306.13649](https://arxiv.org/abs/2306.13649)）· Thinking Machines 2025 On-Policy Distillation（博客）
 
 ## 概述
-知识蒸馏（knowledge distillation，KD）把一个大型、昂贵的**教师**模型的能力迁移到一个更小、更便宜、近似教师行为的**学生**模型中。KD 是业界打造"以小博大"小模型的方式（DistilBERT、TinyLlama、Gemma、DeepSeek-R1-Distill 系列），并在推理时代愈发核心：强教师（o1/R1 及其后继者）的推理轨迹被蒸馏进小模型，使其以极低的推断成本继承大部分推理能力。自 2025 年末以来，**同策略蒸馏（on-policy distillation）**本身已成为标准的后训练阶段——介于 SFT 与 RL 之间的稠密奖励中间路线——并被用于把多个领域专家合并为一个模型。KD 同样是投机解码草稿模型和端侧部署的基础。
+知识蒸馏（knowledge distillation，KD）把一个大型、昂贵的**教师**模型的能力迁移到一个更小、更便宜、近似教师行为的**学生**模型中。KD 是业界打造"以小博大"小模型的方式（DistilBERT、TinyLlama、Gemma、DeepSeek-R1-Distill 系列），并在推理时代愈发核心：强教师（o1/R1 及其后继者）的推理轨迹被蒸馏进小模型，使其以极低的推断成本继承大部分推理能力。自 2025 年末以来，**同策略蒸馏（on-policy distillation）** 本身已成为标准的后训练阶段——介于 SFT 与 RL 之间的稠密奖励中间路线——并被用于把多个领域专家合并为一个模型。KD 同样是投机解码草稿模型和端侧部署的基础。
 
 ## 核心概念
 **经典（logit）蒸馏。** Hinton et al.：训练学生去匹配教师的**软概率分布**（而不仅仅是硬标签）。教师经温度 $T$ 软化后的 logit 携带了"**暗知识（dark knowledge）**"——错误类别之间的相对概率编码了硬标签所缺少的相似性结构。损失：
@@ -52,13 +52,13 @@ $$r_t = \log \pi_T(y_t\mid y_{<t}) - \log \pi_\theta(y_t\mid y_{<t}),$$
 对 LLM 而言，**序列级 / 数据蒸馏**（在经过筛选/验证的高质量教师生成内容上训练）是冷启动的主力；在可获得教师 logit 时，接着做**同策略蒸馏**（学生采样，教师给出逐 token 反向 KL 奖励）——要达到教师水平，它比 RL 便宜得多，还能修复领域中期训练中丢失的能力。用**多教师 OPD** 合并多个领域专家检查点。对于**推理**，从强教师那里蒸馏**经过验证的 CoT 轨迹**（保留正确的——STaR/拒绝采样（rejection sampling））；这如今是小型推理模型的标准做法。在可获得 logit 且分词器匹配时，使用**温度/软标签**匹配。部署时把 KD 与**剪枝**和**量化**结合（小且量化的学生）。要验证学生不只是在死记硬背。
 
 ## 各实验室观点
-- **Google：**DistilBERT 一脉、GKD（同策略 KD）、由更大的 Gemini 蒸馏而来的 Gemini **Flash** 模型；Gemma 蒸馏。
+- **Google：** DistilBERT 一脉、GKD（同策略 KD）、由更大的 Gemini 蒸馏而来的 Gemini **Flash** 模型；Gemma 蒸馏。
 - **DeepSeek：****R1-Distill** 系列——把推理能力蒸馏进 Qwen/Llama 基座；主张从成本效率看蒸馏优于小模型 RL。
-- **Qwen / KAT-Coder 团队：**使用多教师同策略蒸馏来合并领域专家；美团的 LongCat-2.5（2026-11）用全词表 KL 蒸馏智能体、推理和交互三类教师。
-- **NVIDIA：**Minitron 式的**先剪枝后蒸馏**（Nemotron Nano 2：12B → 9B）；其 Semi-OPD 研究（2026-10）发现，初始学生的离线 rollout 往往优于新采样的同策略 rollout。
-- **Thinking Machines Lab：**把同策略蒸馏推广为 RL 的低成本替代方案。
-- **OpenAI/Anthropic：**推出蒸馏而来的"mini/haiku/flash"级模型（旗舰模型更小、更便宜的版本）；OpenAI 提供**蒸馏 API**；Anthropic 如今会把在其顶级模型上检测到的蒸馏尝试路由到较弱的模型，并限制推理轨迹的暴露。
-- **Meta/开源社区：**TinyLlama、MiniLM 以及无数蒸馏出来的开放模型。
+- **Qwen / KAT-Coder 团队：** 使用多教师同策略蒸馏来合并领域专家；美团的 LongCat-2.5（2026-11）用全词表 KL 蒸馏智能体、推理和交互三类教师。
+- **NVIDIA：** Minitron 式的**先剪枝后蒸馏**（Nemotron Nano 2：12B → 9B）；其 Semi-OPD 研究（2026-10）发现，初始学生的离线 rollout 往往优于新采样的同策略 rollout。
+- **Thinking Machines Lab：** 把同策略蒸馏推广为 RL 的低成本替代方案。
+- **OpenAI/Anthropic：** 推出蒸馏而来的"mini/haiku/flash"级模型（旗舰模型更小、更便宜的版本）；OpenAI 提供**蒸馏 API**；Anthropic 如今会把在其顶级模型上检测到的蒸馏尝试路由到较弱的模型，并限制推理轨迹的暴露。
+- **Meta/开源社区：** TinyLlama、MiniLM 以及无数蒸馏出来的开放模型。
 
 ## 最新进展（2023–2026年12月）
 **推理蒸馏**成为打造小型推理模型的主要方式（R1-Distill、Qwen-distill），往往胜过直接对小模型做 RL。**同策略 KD**（GKD、使用反向 KL 的 MiniLLM）解决了暴露偏差。**蒸馏缩放定律**（2024–2025）刻画了蒸馏何时优于从零训练（在教师强而学生算力有限时帮助最大）。前沿实验室把**蒸馏流水线**和小型/快速模型层级产品化为核心产品。

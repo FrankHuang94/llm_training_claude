@@ -5,13 +5,13 @@
 > **关键论文：** DeepSeek-AI 2024 DeepSeek-V3（[arXiv:2412.19437](https://arxiv.org/abs/2412.19437)）· DeepSeek-AI 2025 DeepSeek-R1（[arXiv:2501.12948](https://arxiv.org/abs/2501.12948)）· DeepSeek-AI 2024 DeepSeek-V2（MLA）（[arXiv:2405.04434](https://arxiv.org/abs/2405.04434)）· Shao et al. 2024 DeepSeekMath/GRPO（[arXiv:2402.03300](https://arxiv.org/abs/2402.03300)）· DeepSeek-AI 2025 DeepSeek-V3.2（DSA）（[arXiv:2512.02556](https://arxiv.org/abs/2512.02556)）
 
 ## 概述
-DeepSeek 是一家中国实验室（脱胎于量化基金幻方 High-Flyer），在 2024 年末至 2025 年成为业界最大的颠覆者：它发布的**开放权重（open weights）**模型以**极低的训练成本**达到或接近前沿（GPT-4o / o1）水平，并公开了详尽的方法。**DeepSeek-V3**（671B 混合专家（MoE），据报道最终训练成本约 560 万美元）和 **DeepSeek-R1**（可与 o1 匹敌的开放推理模型）引发了"DeepSeek 时刻"（2025年1月）。此后 DeepSeek 不再那么追求重磅发布，而是专注于**百万 token 上下文的注意力效率**：混合思考（V3.1）、可学习稀疏注意力（sparse attention）（**DSA**，V3.2），以及 **DeepSeek-V4** 中的压缩稀疏注意力（2026年4月；总参数 1.6T / 激活 49B，1M 上下文，MIT）。在**出口管制（export controls）带来的硬件约束**下，它仍是"效率胜过算力"的标杆，尽管到 2026 年末它已与 Kimi、Qwen、GLM、腾讯、百度和美团共享中国开放权重前沿——其中几家如今正基于它的 DSA 和 mHC 设计进行构建——且它在2026年11月没有发布新模型。
+DeepSeek 是一家中国实验室（脱胎于量化基金幻方 High-Flyer），在 2024 年末至 2025 年成为业界最大的颠覆者：它发布的**开放权重（open weights）** 模型以**极低的训练成本**达到或接近前沿（GPT-4o / o1）水平，并公开了详尽的方法。**DeepSeek-V3**（671B 混合专家（MoE），据报道最终训练成本约 560 万美元）和 **DeepSeek-R1**（可与 o1 匹敌的开放推理模型）引发了"DeepSeek 时刻"（2025年1月）。此后 DeepSeek 不再那么追求重磅发布，而是专注于**百万 token 上下文的注意力效率**：混合思考（V3.1）、可学习稀疏注意力（sparse attention）（**DSA**，V3.2），以及 **DeepSeek-V4** 中的压缩稀疏注意力（2026年4月；总参数 1.6T / 激活 49B，1M 上下文，MIT）。在**出口管制（export controls）带来的硬件约束**下，它仍是"效率胜过算力"的标杆，尽管到 2026 年末它已与 Kimi、Qwen、GLM、腾讯、百度和美团共享中国开放权重前沿——其中几家如今正基于它的 DSA 和 mHC 设计进行构建——且它在2026年11月没有发布新模型。
 
 ## 模型谱系与关键创新
 - **DeepSeek LLM / Coder / Math（2023–2024）：** 强大的开放基座/代码/数学模型；**DeepSeekMath** 提出了 **GRPO**（见 [GRPO 与 RLVR](../03_posttraining/06_GRPO_and_RLVR.md)）。
 - **DeepSeek-V2（2024）：** **多头潜在注意力（Multi-head Latent Attention，MLA）**——低秩 KV 压缩——外加 **DeepSeekMoE**（细粒度 + 共享专家）。
-- **DeepSeek-V3（2024）：** 671B 参数的 **MoE**（激活 37B），以 **FP8** 训练约 14.8T token，采用 **DualPipe**、**无辅助损失负载均衡（load balancing）**和**多 token 预测（MTP）**。
-- **DeepSeek-R1 / R1-Zero（2025-01）：** 通过**带可验证奖励的纯强化学习（GRPO）**训练的开放**推理**模型；R1-Zero 表明推理能力*可在无 SFT 的情况下从强化学习中涌现*；并蒸馏到较小的稠密模型（dense model）中。
+- **DeepSeek-V3（2024）：** 671B 参数的 **MoE**（激活 37B），以 **FP8** 训练约 14.8T token，采用 **DualPipe**、**无辅助损失负载均衡（load balancing）** 和**多 token 预测（MTP）**。
+- **DeepSeek-R1 / R1-Zero（2025-01）：** 通过**带可验证奖励的纯强化学习（GRPO）** 训练的开放**推理**模型；R1-Zero 表明推理能力*可在无 SFT 的情况下从强化学习中涌现*；并蒸馏到较小的稠密模型（dense model）中。
 - **NSA（2025-02）：** 原生稀疏注意力（Native Sparse Attention）——硬件对齐、可训练的稀疏注意力，包含压缩/选择/滑动三路分支（ACL 2025 最佳论文）。
 - **DeepSeek-V3.1（2025-08-21，MIT）：** 一个**带 Think / Non-Think 两种模式的混合模型**（取代独立的 R1 产品线）；**UE8M0 FP8** 缩放格式（仅指数、2 的幂次块缩放因子），"为下一代国产芯片量身定制"。
 - **DeepSeek-V3.2-Exp（2025-09-29）→ V3.2 / V3.2-Speciale（2025-12-01）：** **DeepSeek 稀疏注意力（DSA）**——一个 FP8 "闪电索引器（lightning indexer）"为历史 token 打分，MLA 只关注 top-k；训练配置与 V3.1-Terminus 对齐以隔离 DSA 的影响（质量大致持平），API 价格降低 50% 以上。Speciale 声称在 IMO、CMO、ICPC 世界总决赛和 IOI 2025 上达到金牌水平。

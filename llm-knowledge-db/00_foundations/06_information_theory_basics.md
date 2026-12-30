@@ -16,7 +16,7 @@ It is the theoretical minimum expected code length (in bits if $\log_2$) to enco
 $$H(p,q)=-\sum_x p(x)\log q(x) = H(p)+D_{KL}(p\ \Vert\ q)$$
 where $p$ is data and $q$ the model. Since $H(p)$ is fixed, minimizing cross-entropy minimizes $D_{KL}(p\Vert q)$ — pushing the model toward the data distribution. Per-token next-token loss is exactly this cross-entropy.
 
-**KL divergence.** $D_{KL}(p\Vert q)=\sum_x p(x)\log\frac{p(x)}{q(x)}\ge0$, zero iff $p=q$. It is asymmetric and not a metric. KL appears everywhere in post-training: the RLHF reward includes $-\beta\ D_{KL}(\pi_\theta\Vert\pi_{ref})$ to keep the policy near the reference (see [RLHF](../03_posttraining/03_RLHF.md)); DPO's optimum is a KL-regularized reward maximizer; PPO/TRPO use KL trust regions. **Forward vs reverse KL** matters: reverse KL ($D_{KL}(q\Vert p)$) is mode-seeking (the RL/variational case), forward KL is mode-covering (the MLE case) — this explains why RLHF can reduce diversity.
+**KL divergence.** $D_{KL}(p\Vert q)=\sum_x p(x)\log\frac{p(x)}{q(x)}\ge0$, zero iff $p=q$. It is asymmetric and not a metric. KL appears everywhere in post-training: the RLHF reward includes $-\beta\ D_{KL}(\pi_\theta\Vert\pi_{ref})$ to keep the policy near the reference (see [RLHF](../03_posttraining/03_RLHF.md)); DPO's optimum is a KL-regularized reward maximizer; PPO/TRPO use KL trust regions. **Forward vs reverse KL** matters: reverse KL, $D_{KL}(q\Vert p)$, is mode-seeking (the RL/variational case), forward KL is mode-covering (the MLE case) — this explains why RLHF can reduce diversity.
 
 **Perplexity.** The standard LM metric, the exponentiated per-token cross-entropy:
 $$\text{PPL}=\exp\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$

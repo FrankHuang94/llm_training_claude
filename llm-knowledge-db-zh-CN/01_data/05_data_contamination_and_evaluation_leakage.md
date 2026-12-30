@@ -36,7 +36,7 @@
 - **DeepSeek/Qwen** 报告了去污染情况，不过开放权重（open weights）模型更容易被独立审计。
 
 ## 最新进展（2023–2026年12月）
-社区转向**实时/动态基准**（LiveBench、LiveCodeBench 每月更新；Chatbot Arena 使用新鲜的人类投票）、**私有/隐藏测试集**（FrontierMath，以及 SWE-bench Verified 这类经人工验证的子集——后者已被停用，见下文）和**统计性污染检验**（Oren et al.）。GSM1k（Apple，2024）从零重建了 GSM8K 风格的题目，揭示了若干模型存在可测量的过拟合。对**由合成数据驱动的间接污染**以及竞争激烈的开放模型发布中**"刷榜"**的担忧日益增加。
+社区转向**实时/动态基准**（LiveBench、LiveCodeBench 每月更新；Chatbot Arena 使用新鲜的人类投票）、**私有/隐藏测试集**（FrontierMath，以及 SWE-bench Verified 这类经人工验证的子集——后者已被停用，见下文）和**统计性污染检验**（Oren et al.）。GSM1k（Apple，2024）从零重建了 GSM8K 风格的题目，揭示了若干模型存在可测量的过拟合。对**由合成数据驱动的间接污染**以及竞争激烈的开放模型发布中 **"刷榜"** 的担忧日益增加。
 
 **2025年中 → 2026年11月更新：**
 - **SWE-bench Verified 被停用（2026-02-23）。** OpenAI 的审计发现，在被审计的困难问题中 ≥59.4% 的测试存在缺陷、会拒绝正确解答，18.8% 测试了 issue 中并未要求的功能，并且 GPT-5.2、Claude Opus 4.5 和 Gemini 3 Flash 都表现出在训练中见过解答的迹象。经人工过滤的"verified"子集也无法幸免：公开的 GitHub 来源使污染成为源自代码仓库的基准的默认状态。

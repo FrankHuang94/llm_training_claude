@@ -37,9 +37,9 @@
 
 ## 各实验室观点
 - **Google** 记录了 PaLM 中的损失尖峰和跳过批次的恢复方法；推广了 z-loss 和 μP 风格的缩放。
-- **Meta（OPT）**公开了一份坦诚记录不稳定性与人工干预的训练日志——一份奠基性参考。
+- **Meta（OPT）** 公开了一份坦诚记录不稳定性与人工干预的训练日志——一份奠基性参考。
 - **DeepMind/Microsoft** 推进了用于超参数迁移的 μP/μTransfer。
-- **月之暗面（Moonshot）**提出了 QK-Clip（MuonClip），并报告一次 15.5T token、1T 参数的训练零损失尖峰；据报道 Kimi K3 的报告把 2.8T 规模下的稳定性归功于"SiTU-GLU"和"Quantile Balancing"。
+- **月之暗面（Moonshot）** 提出了 QK-Clip（MuonClip），并报告一次 15.5T token、1T 参数的训练零损失尖峰；据报道 Kimi K3 的报告把 2.8T 规模下的稳定性归功于"SiTU-GLU"和"Quantile Balancing"。
 - **Qwen** 落地了输出门控注意力（Qwen3-Next）；**DeepSeek** 提出流形约束超连接（mHC）来稳定加宽的残差流。
 - **OpenAI/Anthropic** 不公开配方，但显然在稳定性工具和监控上投入巨大；Anthropic 曾撰文强调可复现、确定性基础设施的重要性。
 

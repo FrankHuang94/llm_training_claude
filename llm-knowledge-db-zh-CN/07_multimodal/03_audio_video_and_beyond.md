@@ -5,7 +5,7 @@
 > **关键论文：** Radford et al. 2022 Whisper（[arXiv:2212.04356](https://arxiv.org/abs/2212.04356)）· Rubenstein et al. 2023 AudioPaLM（[arXiv:2306.12925](https://arxiv.org/abs/2306.12925)）· Défossez et al. 2024 Moshi（[arXiv:2410.00037](https://arxiv.org/abs/2410.00037)）· Zhang et al. 2023 Video-LLaMA（[arXiv:2306.02858](https://arxiv.org/abs/2306.02858)）· Wiedemer et al. 2025 Video Models Are Zero-Shot Learners and Reasoners（[arXiv:2509.20328](https://arxiv.org/abs/2509.20328)）
 
 ## 概述
-除图像之外，前沿模型越来越多地处理**音频**（语音与一般声音）、**视频**（时间维度上的视觉流）以及其他模态（3D、深度、传感器数据）。这些模态推动着两条前沿：**规模**（视频和音频会产生海量 token）和**实时交互**（自然语音助手所需的低延迟语音）。这一趋势与视觉如出一辙：*理解*靠预训练编码器 + LLM 连接器，*生成*靠离散神经编解码器，二者正汇聚于**原生任意到任意（any-to-any）**模型（GPT-4o 语音、Gemini 视频、Qwen3-Omni）。音频和视频也关联到**世界模型（world model）**问题——对时间动态建模（见 [世界模型](../09_emerging_frontiers/02_world_models.md)）；2025–26 年，视频生成器开始表现得像零样本视觉推理者和交互式世界模拟器（Veo 3、Genie 3），而联合音视频生成也成为标配（Veo 3、Sora 2）。
+除图像之外，前沿模型越来越多地处理**音频**（语音与一般声音）、**视频**（时间维度上的视觉流）以及其他模态（3D、深度、传感器数据）。这些模态推动着两条前沿：**规模**（视频和音频会产生海量 token）和**实时交互**（自然语音助手所需的低延迟语音）。这一趋势与视觉如出一辙：*理解*靠预训练编码器 + LLM 连接器，*生成*靠离散神经编解码器，二者正汇聚于**原生任意到任意（any-to-any）** 模型（GPT-4o 语音、Gemini 视频、Qwen3-Omni）。音频和视频也关联到**世界模型（world model）** 问题——对时间动态建模（见 [世界模型](../09_emerging_frontiers/02_world_models.md)）；2025–26 年，视频生成器开始表现得像零样本视觉推理者和交互式世界模拟器（Veo 3、Genie 3），而联合音视频生成也成为标配（Veo 3、Sora 2）。
 
 ## 核心概念
 **音频理解。** **Whisper**（OpenAI）是标志性的语音模型：一个编码器-解码器 Transformer，在 68 万小时弱监督网络音频上训练，用于鲁棒的多语言语音识别（ASR）和翻译，证明了**规模 + 弱监督**胜过精心整理的语音数据集。为与 LLM 集成，音频编码器（Whisper/Conformer）通过连接器把特征送入 LLM（即 LLaVA 的音频版）。

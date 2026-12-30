@@ -5,7 +5,7 @@
 > **关键论文：** Jia et al. 2021 ALIGN（[arXiv:2102.05918](https://arxiv.org/abs/2102.05918)）· Schuhmann et al. 2022 LAION-5B（[arXiv:2210.08402](https://arxiv.org/abs/2210.08402)）· Google 2023 Gemini（[arXiv:2312.11805](https://arxiv.org/abs/2312.11805)）· Team Chameleon 2024 (early-fusion)（[arXiv:2405.09818](https://arxiv.org/abs/2405.09818)）· Assran et al. 2025 V-JEPA 2（[arXiv:2506.09985](https://arxiv.org/abs/2506.09985)）
 
 ## 概述
-多模态预训练（multimodal pretraining）是模型首次大规模学习多种模态联合结构的阶段。大体有两种思路：**后期融合 / 连接器**方法，先预训练单模态编码器（CLIP 式）再把它们拼接起来（见 [VLM](00_vision_language_models.md)）；以及**早期融合 / 原生**方法，在**图文等交错的多模态 token 流上从零训练**单个 Transformer（Gemini、Chameleon）。向原生多模态预训练的转变——把图像、音频和视频都当作更多的 token——是 2024–2026 年最具决定性的架构趋势之一，使**任意到任意（any-to-any）**的理解与生成成为可能；到 2026 年，它已扩展到万亿参数级的开放 MoE（Kimi K3），以及报告无模态性能退化的全模态模型（Qwen3-Omni）。第三条非生成式路线——对视频进行**自监督潜在预测**（V-JEPA 2）——为规划和机器人学预训练感知能力。燃料是网络规模的配对数据（图文、视频-文本、音频-文本）以及海量无标注视频。
+多模态预训练（multimodal pretraining）是模型首次大规模学习多种模态联合结构的阶段。大体有两种思路：**后期融合 / 连接器**方法，先预训练单模态编码器（CLIP 式）再把它们拼接起来（见 [VLM](00_vision_language_models.md)）；以及**早期融合 / 原生**方法，在**图文等交错的多模态 token 流上从零训练**单个 Transformer（Gemini、Chameleon）。向原生多模态预训练的转变——把图像、音频和视频都当作更多的 token——是 2024–2026 年最具决定性的架构趋势之一，使**任意到任意（any-to-any）** 的理解与生成成为可能；到 2026 年，它已扩展到万亿参数级的开放 MoE（Kimi K3），以及报告无模态性能退化的全模态模型（Qwen3-Omni）。第三条非生成式路线——对视频进行**自监督潜在预测**（V-JEPA 2）——为规划和机器人学预训练感知能力。燃料是网络规模的配对数据（图文、视频-文本、音频-文本）以及海量无标注视频。
 
 ## 核心概念
 **数据来源。**
@@ -15,7 +15,7 @@
 
 **对非文本模态进行分词（tokenization）。** 要把一个模态送入 Transformer，就需要 *token*：
 - **连续嵌入**（ViT 图块、音频编码器特征）通过连接器输入——保留信息，用于*理解*。
-- 通过 **VQ-VAE / VQ-GAN / 分词器（tokenizer）**得到的**离散 token**（例如图像 → 码本索引，音频 → SoundStream/EnCodec 编码）——让模型能用同样的下一个 token 目标自回归地*生成*该模态（Chameleon、音频语言模型）。
+- 通过 **VQ-VAE / VQ-GAN / 分词器（tokenizer）** 得到的**离散 token**（例如图像 → 码本索引，音频 → SoundStream/EnCodec 编码）——让模型能用同样的下一个 token 目标自回归地*生成*该模态（Chameleon、音频语言模型）。
 
 **融合策略。**
 - **后期融合（连接器）：** 独立编码器 + 投影/交叉注意力；模块化，复用强大的单模态预训练，更易构建。

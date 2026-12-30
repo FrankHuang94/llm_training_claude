@@ -5,14 +5,14 @@
 > **关键论文：** Elhage et al. 2021 Mathematical Framework for Transformer Circuits · Olsson et al. 2022 In-context Learning & Induction Heads（[arXiv:2209.11895](https://arxiv.org/abs/2209.11895)）· Elhage et al. 2022 Toy Models of Superposition（[arXiv:2209.10652](https://arxiv.org/abs/2209.10652)）· Bricken et al. / Templeton et al. 2024 Scaling Monosemanticity (Anthropic) · Chen et al. 2025 Persona Vectors（[arXiv:2507.21509](https://arxiv.org/abs/2507.21509)）
 
 ## 概述
-机制可解释性（mechanistic interpretability，MI）旨在逆向工程神经网络的*内部计算*——从把模型当作黑箱，转向理解它们所实现的算法，并以特征与回路来表述。对于对齐而言，MI 提供了行为评测无法提供的东西：一种**检查模型实际在做什么**的方法（并可能检测出仅凭行为会遗漏的欺骗、隐藏目标或不安全推理）。Anthropic 把 MI 作为研究支柱；利用**稀疏自编码器（SAE）**从前沿模型中提取可解释特征，是 2023–24 年的突破。自 2025 年以来，该领域出现了**务实转向**：SAE 得到了转码器/归因图、线性探针和引导向量的补充（在某些任务上甚至被超越），而可解释性如今被*实际投入运营*——用于部署前审计和生产环境的安全分类器。这是 Anthropic 风格面试的旗舰话题。
+机制可解释性（mechanistic interpretability，MI）旨在逆向工程神经网络的*内部计算*——从把模型当作黑箱，转向理解它们所实现的算法，并以特征与回路来表述。对于对齐而言，MI 提供了行为评测无法提供的东西：一种**检查模型实际在做什么**的方法（并可能检测出仅凭行为会遗漏的欺骗、隐藏目标或不安全推理）。Anthropic 把 MI 作为研究支柱；利用**稀疏自编码器（SAE）** 从前沿模型中提取可解释特征，是 2023–24 年的突破。自 2025 年以来，该领域出现了**务实转向**：SAE 得到了转码器/归因图、线性探针和引导向量的补充（在某些任务上甚至被超越），而可解释性如今被*实际投入运营*——用于部署前审计和生产环境的安全分类器。这是 Anthropic 风格面试的旗舰话题。
 
 ## 核心概念
 **特征与回路。** "回路（circuits）"研究计划把网络视为由**特征（features）**（激活空间中表示概念的方向）通过**回路**（实现某种计算的权重子图）连接而成。目标是识别人类可理解的特征以及利用这些特征进行计算的回路。
 
 **叠加（superposition）。** Elhage et al.（2022）：网络通过把特征编码为激活空间中*近乎正交的方向*，表示的**特征数多于神经元数**，导致单个神经元是**多义的（polysemantic）**（对多个无关概念都有响应）。叠加是只看单个神经元会产生误导的原因，也是 MI 必须克服的核心障碍。它源于特征的稀疏性以及网络对近正交性的利用（Johnson–Lindenstrauss）。
 
-**稀疏自编码器（SAE）/ 字典学习。** 为了解除叠加，训练一个 SAE，把激活映射到一个**更高维、稀疏**的空间，其中每个维度（理想情况下）都是一个**单义的（monosemantic）**特征。Anthropic 的 "Towards Monosemanticity"（2023）和 "Scaling Monosemanticity"（2024，基于 Claude 3 Sonnet）提取了数百万个可解释特征（例如"金门大桥"特征、代码安全特征、与欺骗相关的特征），并表明这些特征可以被**钳制（clamp）**以引导行为——有力证明了这种分解是因果性的，而非仅仅是相关性的。
+**稀疏自编码器（SAE）/ 字典学习。** 为了解除叠加，训练一个 SAE，把激活映射到一个**更高维、稀疏**的空间，其中每个维度（理想情况下）都是一个**单义的（monosemantic）** 特征。Anthropic 的 "Towards Monosemanticity"（2023）和 "Scaling Monosemanticity"（2024，基于 Claude 3 Sonnet）提取了数百万个可解释特征（例如"金门大桥"特征、代码安全特征、与欺骗相关的特征），并表明这些特征可以被**钳制（clamp）** 以引导行为——有力证明了这种分解是因果性的，而非仅仅是相关性的。
 
 **转码器（transcoder）与归因图。** （跨层）**转码器**不重建某一层的激活，而是用稀疏特征逼近一个 MLP 的*输入→输出*映射，从而得到一个"替代模型"，其特征到特征的边可以针对单个提示被追踪为**归因图（attribution graph）**——这是 Anthropic "Biology of an LLM" 以及开源 `circuit-tracer` 的基础。
 

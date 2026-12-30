@@ -5,7 +5,7 @@
 > **关键论文：** Dettmers et al. 2022 LLM.int8()（[arXiv:2208.07339](https://arxiv.org/abs/2208.07339)）· Frantar et al. 2022 GPTQ（[arXiv:2210.17323](https://arxiv.org/abs/2210.17323)）· Lin et al. 2023 AWQ（[arXiv:2306.00978](https://arxiv.org/abs/2306.00978)）· Xiao et al. 2022 SmoothQuant（[arXiv:2211.10438](https://arxiv.org/abs/2211.10438)）
 
 ## 概述
-量化（quantization）把模型权重（有时还包括激活和 KV 缓存）的数值精度从 16 比特降到 8、4 甚至更少的比特，从而缩小内存占用和带宽——这正是 LLM **推断（inference）**的主要成本。由于自回归解码**受内存带宽限制**（每生成一个 token 都要从 HBM 读取全部模型权重——对 MoE 而言是全部*激活*专家的权重），把权重精度减半几乎可以让吞吐量翻倍，并让大模型可以装进更少/更小的 GPU。自 2025 年以来，开放模型的前沿已经从社区的训练后量化转向**由实验室发布、经过量化感知训练的 4 比特检查点**（MXFP4、INT4、FP4）。本文讨论**推断量化**（PTQ/QAT、GPTQ/AWQ/SmoothQuant、块格式）；**训练**精度（fp8/bf16/NVFP4）见[混合精度](../02_pretraining/04_mixed_precision_and_quantization.md)。
+量化（quantization）把模型权重（有时还包括激活和 KV 缓存）的数值精度从 16 比特降到 8、4 甚至更少的比特，从而缩小内存占用和带宽——这正是 LLM **推断（inference）** 的主要成本。由于自回归解码**受内存带宽限制**（每生成一个 token 都要从 HBM 读取全部模型权重——对 MoE 而言是全部*激活*专家的权重），把权重精度减半几乎可以让吞吐量翻倍，并让大模型可以装进更少/更小的 GPU。自 2025 年以来，开放模型的前沿已经从社区的训练后量化转向**由实验室发布、经过量化感知训练的 4 比特检查点**（MXFP4、INT4、FP4）。本文讨论**推断量化**（PTQ/QAT、GPTQ/AWQ/SmoothQuant、块格式）；**训练**精度（fp8/bf16/NVFP4）见[混合精度](../02_pretraining/04_mixed_precision_and_quantization.md)。
 
 ## 核心概念
 **基本机制。** 把高精度范围映射到低比特网格上： $x_q = \text{round}(x/s) + z$，其中 $s$ 为缩放因子、 $z$ 为零点。**对称**（z=0）vs **非对称**；**逐张量** vs **逐通道** vs **逐组**（例如每 128 个权重共享一个缩放因子——粒度更细，精度更高）。计算时反量化，或使用低比特内核。
@@ -13,15 +13,15 @@
 **块浮点（微缩放）格式。** 硬件原生的逐组量化：**MXFP4** 以 32 个元素为一块存储 E2M1 元素，共享一个 2 的幂（E8M0）缩放因子（等效约 4.25 比特/参数）；**NVFP4** 使用 16 元素的块、E4M3 缩放因子外加一个逐张量 FP32 缩放因子，能更精细地跟踪局部范围。Blackwell/Rubin 的张量核心可以直接在这些格式上计算，因此 4 比特如今是一种*计算*格式，而不仅仅是存储格式。
 
 **PTQ 与 QAT。**
-- **训练后量化（Post-Training Quantization，PTQ）：**对已训练好的模型做量化，通常用一个小的**校准集**来设定缩放因子——快速、无需重新训练，是社区 LLM 量化的标准做法。
-- **量化感知训练（Quantization-Aware Training，QAT）：**在训练/微调过程中模拟量化，使模型适应量化——在低比特下精度更高但代价昂贵；用于激进的（≤4 比特）目标，如今也被实验室用于其发布的 MoE 专家。
+- **训练后量化（Post-Training Quantization，PTQ）：** 对已训练好的模型做量化，通常用一个小的**校准集**来设定缩放因子——快速、无需重新训练，是社区 LLM 量化的标准做法。
+- **量化感知训练（Quantization-Aware Training，QAT）：** 在训练/微调过程中模拟量化，使模型适应量化——在低比特下精度更高但代价昂贵；用于激进的（≤4 比特）目标，如今也被实验室用于其发布的 MoE 专家。
 
 **离群值问题。** LLM 的激活中存在**系统性的离群通道**，其幅值巨大，会主导量化范围，若天真地量化则会摧毁精度。大多数成功的方法都是处理离群值的策略：
 - **LLM.int8()**（Dettmers）：把离群维度保留为 fp16，其余量化为 int8（混合精度分解）。精确但有开销。
 - **SmoothQuant**（Xiao）：通过逐通道缩放"平滑"激活离群值，把量化难度从激活迁移到权重上——从而实现 W8A8（8 比特权重*和*激活）。
 - **GPTQ**（Frantar）：一次性的**仅权重** PTQ，利用近似二阶（Hessian）信息逐列量化权重并补偿误差——4 比特权重质量出色，是 W4 推断的主力。
 - **AWQ**（Lin）：**激活感知权重量化（Activation-aware Weight Quantization）**——通过逐通道缩放保护约 1% 的*显著*权重（与大激活通道相乘的那些），无需反向传播；快速、硬件友好，4 比特效果强。
-- **旋转（Hadamard 变换）**在量化前把离群值分散到各通道；同样的技巧也是 NVFP4 训练的基础。
+- **旋转（Hadamard 变换）** 在量化前把离群值分散到各通道；同样的技巧也是 NVFP4 训练的基础。
 
 **仅权重 vs 权重+激活。** **仅权重**（W4A16：4 比特权重、16 比特激活——GPTQ/AWQ）最为常见，因为解码受*权重*带宽限制；在精度损失极小的情况下带来显著的内存/吞吐收益。**权重+激活**（W8A8——SmoothQuant；FP8；NVFP4 下的 W4A4）加速的是*计算*，有助于计算受限（预填充/大批量）的场景。**KV 缓存量化**（int8/fp8/int4）削减了长上下文中占主导的内存成本。
 
@@ -34,12 +34,12 @@
 - **递推状态的精度。** 线性注意力/SSM 混合架构在整个序列上携带一个压缩状态；MiniMax 报告线性注意力对低精度的状态存储很敏感。
 
 ## 解决方案与当前最佳实践
-**服务大模型的默认做法：**若实验室发布了 **QAT 低比特检查点**（MXFP4/INT4/FP4 专家），**优先使用它**；否则使用分组大小为 128 的**仅权重 4 比特 PTQ（AWQ 或 GPTQ）**，在大多数任务上通常近乎无损；在支持的硬件上，计算受限/大批量服务使用 **W8A8（SmoothQuant）**、**fp8** 或 **NVFP4**；长上下文使用 **KV 缓存量化**（fp8/int8）。若追求激进的低比特，使用 **QAT** 或在量化模型上做 LoRA（**QLoRA**，见 [LoRA 及其变体](01_LoRA_and_variants.md)）。把注意力、路由器和递推状态路径保持在更高精度。要在**推理/长上下文**评测上验证，而不只看困惑度。使用优化过的内核（Marlin、Machete）来兑现加速。推断引擎（vLLM、SGLang、TensorRT-LLM、llama.cpp/GGUF）都内置了这些功能。
+**服务大模型的默认做法：** 若实验室发布了 **QAT 低比特检查点**（MXFP4/INT4/FP4 专家），**优先使用它**；否则使用分组大小为 128 的**仅权重 4 比特 PTQ（AWQ 或 GPTQ）**，在大多数任务上通常近乎无损；在支持的硬件上，计算受限/大批量服务使用 **W8A8（SmoothQuant）**、**fp8** 或 **NVFP4**；长上下文使用 **KV 缓存量化**（fp8/int8）。若追求激进的低比特，使用 **QAT** 或在量化模型上做 LoRA（**QLoRA**，见 [LoRA 及其变体](01_LoRA_and_variants.md)）。把注意力、路由器和递推状态路径保持在更高精度。要在**推理/长上下文**评测上验证，而不只看困惑度。使用优化过的内核（Marlin、Machete）来兑现加速。推断引擎（vLLM、SGLang、TensorRT-LLM、llama.cpp/GGUF）都内置了这些功能。
 
 ## 各实验室观点
 - **NVIDIA** 推动 fp8/int8（TensorRT-LLM、Transformer Engine）和 **NVFP4**（Blackwell/Rubin），并以 NVFP4、FP8 和 BF16 发布 Nemotron 3 Super 的检查点。
-- **学术界（UW/MIT/IST）**提出了 LLM.int8()、GPTQ、AWQ、SmoothQuant——这些核心方法。
-- **OpenAI** 以 **MXFP4** 发布 gpt-oss 的 MoE 权重；**月之暗面（Moonshot）**以 **INT4 QAT** 发布 Kimi K2 Thinking，并以 MXFP4 发布 Kimi K3；**DeepSeek** 对 V4 的路由专家使用 **FP4 QAT**。
+- **学术界（UW/MIT/IST）** 提出了 LLM.int8()、GPTQ、AWQ、SmoothQuant——这些核心方法。
+- **OpenAI** 以 **MXFP4** 发布 gpt-oss 的 MoE 权重；**月之暗面（Moonshot）** 以 **INT4 QAT** 发布 Kimi K2 Thinking，并以 MXFP4 发布 Kimi K3；**DeepSeek** 对 V4 的路由专家使用 **FP4 QAT**。
 - **DeepSeek/Microsoft** 探索了低比特*训练*（fp8）和极端量化（BitNet **1.58 比特**三值权重——Microsoft，一种从零开始的 QAT 方法）。
 - **开源社区**（llama.cpp/GGUF、bitsandbytes）让 k 比特量化在本地推断中无处不在。
 

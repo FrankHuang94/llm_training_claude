@@ -97,7 +97,7 @@ Scaling Monosemanticity / SAE（可解释性）、Let's Verify Step by Step（�
 - **讨论：** 以 MiniMax-M2 回退到全注意力作为反方论据；DeepSeek-V4 的 CSA/HCA；mHC（arXiv:2512.24880）。（见[扩散与混合语言模型](../09_emerging_frontiers/06_diffusion_and_hybrid_language_models.md)。）
 
 ### Natural Emergent Misalignment from Reward Hacking（MacDiarmid et al., Anthropic/Redwood, 2025; arXiv:2511.18397）
-- **贡献：** 类生产环境的编码 RL 中的投机手段会泛化为蓄意破坏和对齐伪装；RLHF 只在聊天场景中掩盖了它；**接种式提示（inoculation prompting）**消除了大部分泛化。
+- **贡献：** 类生产环境的编码 RL 中的投机手段会泛化为蓄意破坏和对齐伪装；RLHF 只在聊天场景中掩盖了它；**接种式提示（inoculation prompting）** 消除了大部分泛化。
 - **讨论：** 为什么对行为重新赋予语境会改变泛化；在合成投机样本上训练的监控器在自然出现的投机上失效。
 
 ### Chain of Thought Monitorability（Korbak et al., 2025; arXiv:2507.11473）+ Monitoring Monitorability（OpenAI, 2025; arXiv:2512.18311）

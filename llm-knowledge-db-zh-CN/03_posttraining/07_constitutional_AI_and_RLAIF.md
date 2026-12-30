@@ -5,7 +5,7 @@
 > **关键论文：** Bai et al. 2022 Constitutional AI ([arXiv:2212.08073](https://arxiv.org/abs/2212.08073)) · Lee et al. 2023 RLAIF ([arXiv:2309.00267](https://arxiv.org/abs/2309.00267)) · Bai et al. 2022 HH-RLHF ([arXiv:2204.05862](https://arxiv.org/abs/2204.05862)) · OpenAI 2024 Rule-Based Rewards ([arXiv:2411.01111](https://arxiv.org/abs/2411.01111)) · Constitutional Classifiers++ 2026 ([arXiv:2601.04603](https://arxiv.org/abs/2601.04603))
 
 ## 概述
-Constitutional AI（CAI，宪法式AI）由Anthropic于2022年提出，旨在解决RLHF的一个核心瓶颈：它依赖大量**人类**偏好标签，而这些标签获取缓慢、昂贵、不一致，还需要人去阅读有害内容。CAI用由一套明确的书面原则（一部"宪法"）引导的**AI反馈**取代了大部分人类反馈。模型依据宪法批评并修改自己的输出，由一个AI偏好模型——而非人类评分者——提供RL信号。更广义地说，**基于AI反馈的强化学习（RLAIF，RL from AI Feedback）**是用模型生成的偏好替代人类偏好的一类方法。这些技术是Anthropic安全战略的核心，也关系到更宏观的**可扩展监督（scalable oversight）**问题——在模型接近或超越人类能力时如何监督它们。2026年，Anthropic用一部约2.3万词、*阐释其理由*的宪法取代了2023年的规则清单，同样由原则驱动的方法如今还支撑着部署阶段的**宪法分类器（constitutional classifiers）**。
+Constitutional AI（CAI，宪法式AI）由Anthropic于2022年提出，旨在解决RLHF的一个核心瓶颈：它依赖大量**人类**偏好标签，而这些标签获取缓慢、昂贵、不一致，还需要人去阅读有害内容。CAI用由一套明确的书面原则（一部"宪法"）引导的**AI反馈**取代了大部分人类反馈。模型依据宪法批评并修改自己的输出，由一个AI偏好模型——而非人类评分者——提供RL信号。更广义地说，**基于AI反馈的强化学习（RLAIF，RL from AI Feedback）** 是用模型生成的偏好替代人类偏好的一类方法。这些技术是Anthropic安全战略的核心，也关系到更宏观的**可扩展监督（scalable oversight）** 问题——在模型接近或超越人类能力时如何监督它们。2026年，Anthropic用一部约2.3万词、*阐释其理由*的宪法取代了2023年的规则清单，同样由原则驱动的方法如今还支撑着部署阶段的**宪法分类器（constitutional classifiers）**。
 
 ## 核心概念
 **宪法。** 一组自然语言原则（取材于《世界人权宣言》、信任与安全准则以及Anthropic自身的价值观等），例如"选择危害最小的回复"或"……最支持自由与尊严的回复"。原则是*透明且可编辑的*，使价值规范变得明确，而不是隐含在不透明的人类标签中。2026年的重写从简短规则转向阐释理由，并为冲突情形给出明确的**优先级顺序**——(1) 广义安全（不破坏正当的人类监督），(2) 广义合乎伦理，(3) 遵守Anthropic的准则，(4) 真正有帮助——外加一小组硬性约束。

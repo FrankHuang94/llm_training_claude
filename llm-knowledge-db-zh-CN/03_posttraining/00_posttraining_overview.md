@@ -35,7 +35,7 @@
 
 ## 各实验室观点
 - **OpenAI：** 发明了InstructGPT/RLHF-PPO；o系列以及GPT-5/GPT-6系列加入了大规模推理与长时程RL；GPT-6 Astra的提升被归因于大规模预训练加上面向长时程任务的RL。在诚实性"自白（confessions）"和CoT可监控性方面有研究。
-- **Anthropic：** Constitutional AI / RLAIF；完全重写的宪法（2026-01）被用于多个训练阶段；在生产训练中使用**接种提示（inoculation prompting）**来抑制奖励投机的泛化。
+- **Anthropic：** Constitutional AI / RLAIF；完全重写的宪法（2026-01）被用于多个训练阶段；在生产训练中使用**接种提示（inoculation prompting）** 来抑制奖励投机的泛化。
 - **Google DeepMind：** RLHF + RLAIF（Sparrow、Gemini）；在可验证推理上实力强——Gemini Deep Think以自然语言拿下了IMO 2025金牌。
 - **Meta：** 在Llama 2/3中公开记录了迭代式RLHF（拒绝采样+PPO/DPO）；是ScaleRL（可预测的RL计算缩放）的合著方；其2026年的Muse模型为闭源，后训练细节未公开。
 - **DeepSeek：** 开创了**GRPO**和纯RL推理（R1-Zero/R1）；之后推出混合思考/非思考模型（V3.1 → V4），并训练LLM证明验证器作为奖励（DeepSeekMath-V2）。

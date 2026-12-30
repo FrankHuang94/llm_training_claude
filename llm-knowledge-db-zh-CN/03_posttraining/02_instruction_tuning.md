@@ -12,7 +12,7 @@
 
 **留出任务评测。** 关键方法论：把任务聚类，整*簇*留出，在其余任务上做指令微调，然后在留出的簇上做**零样本**评测。在那里的提升证明的是真正的泛化，而非记忆。
 
-**缩放发现（Chung et al. 2022）。** 有三个维度能改善指令微调：**(1) 更多任务**（扩展到1.8k个任务），**(2) 更大的模型**，以及**(3) 加入思维链（chain of thought，CoT）**数据（CoT指令微调释放了推理泛化能力）。Flan-PaLM/Flan-T5在零样本和CoT上都取得了大幅提升；关键在于，指令微调+CoT数据保持乃至提升了推理能力，而非损害它。
+**缩放发现（Chung et al. 2022）。** 有三个维度能改善指令微调：**(1) 更多任务**（扩展到1.8k个任务），**(2) 更大的模型**，以及 **(3) 加入思维链（chain of thought，CoT）** 数据（CoT指令微调释放了推理泛化能力）。Flan-PaLM/Flan-T5在零样本和CoT上都取得了大幅提升；关键在于，指令微调+CoT数据保持乃至提升了推理能力，而非损害它。
 
 **数据集。** FLAN集合、T0的P3（Public Pool of Prompts）、Super-NaturalInstructions（1.6k个任务，社区编写）、OpenAssistant（人类对话）、Dolly、ShareGPT（真实ChatGPT日志），以及合成指令集（Self-Instruct、Evol-Instruct）。现代数据配比（data mixture）混合了任务指令、对话、推理、智能体式（agentic）/工具使用（tool use）以及安全数据。
 

@@ -5,12 +5,12 @@
 > **关键论文：** Touvron et al. 2023 LLaMA（[arXiv:2302.13971](https://arxiv.org/abs/2302.13971)）· Touvron et al. 2023 Llama 2（[arXiv:2307.09288](https://arxiv.org/abs/2307.09288)）· Grattafiori et al. 2024 Llama 3（[arXiv:2407.21783](https://arxiv.org/abs/2407.21783)）· Zhang et al. 2022 OPT（[arXiv:2205.01068](https://arxiv.org/abs/2205.01068)）
 
 ## 概述
-Meta AI（FAIR + 应用型 GenAI 部门，2025 年中重组为 **Meta 超级智能实验室（Meta Superintelligence Labs，MSL）**）直到 Llama 4 为止，一直是**开放权重（open weights）**前沿模型的主导力量。**LLaMA** 系列让强大的基座模型变得人人可得，实际上创造了开放 LLM 生态——其架构选择（RMSNorm + RoPE + SwiGLU）成为社区标准，并催生了成千上万的衍生模型。Meta 最初的押注是：**开放**能带来生态主导、吸引人才、通过公众审视实现安全，并使模型层商品化。**2026年4月，这一押注在前沿层面发生了改变**：MSL 的首个模型 **Muse Spark** 以**闭源权重**发布，随后是同样闭源的 **Muse Wonder** 前沿模型（2026年10月）。此后 Meta 发布了比其前沿落后一代的开放权重模型——**Muse Glimmer**（约 30B，Apache 2.0，2026年8月）和 **Muse Spark Open**（总参数 816B / 激活 42B，2026-10-15，自定义许可）——同时让 Muse Wonder 和新推出的小模型 **Muse Ember**（2026年11月）保持闭源；开放权重前沿仍由中国实验室引领，gpt-oss、Gemma、Mistral 和 Amazon 是西方的替代选择。Meta 仍然主导着业界主要框架 **PyTorch**。
+Meta AI（FAIR + 应用型 GenAI 部门，2025 年中重组为 **Meta 超级智能实验室（Meta Superintelligence Labs，MSL）**）直到 Llama 4 为止，一直是**开放权重（open weights）** 前沿模型的主导力量。**LLaMA** 系列让强大的基座模型变得人人可得，实际上创造了开放 LLM 生态——其架构选择（RMSNorm + RoPE + SwiGLU）成为社区标准，并催生了成千上万的衍生模型。Meta 最初的押注是：**开放**能带来生态主导、吸引人才、通过公众审视实现安全，并使模型层商品化。**2026年4月，这一押注在前沿层面发生了改变**：MSL 的首个模型 **Muse Spark** 以**闭源权重**发布，随后是同样闭源的 **Muse Wonder** 前沿模型（2026年10月）。此后 Meta 发布了比其前沿落后一代的开放权重模型——**Muse Glimmer**（约 30B，Apache 2.0，2026年8月）和 **Muse Spark Open**（总参数 816B / 激活 42B，2026-10-15，自定义许可）——同时让 Muse Wonder 和新推出的小模型 **Muse Ember**（2026年11月）保持闭源；开放权重前沿仍由中国实验室引领，gpt-oss、Gemma、Mistral 和 Amazon 是西方的替代选择。Meta 仍然主导着业界主要框架 **PyTorch**。
 
 ## 模型谱系与关键创新
 - **OPT（2022）：** 对 GPT-3 的早期开放复现，附带坦诚的训练**日志**（记录了不稳定问题）——透明度的里程碑。
 - **LLaMA 1（2023）：** 高效、**过度训练**的较小模型（推断最优范式）；确立了开放配方（RMSNorm/RoPE/SwiGLU）。泄露/发布的权重点燃了开放生态（Alpaca、Vicuna 等）。
-- **Llama 2（2023）：** **附带商业许可**的开放模型；公开记录了 **RLHF + 拒绝采样（rejection sampling）**流水线、Ghost Attention 和安全措施（Llama Guard）。
+- **Llama 2（2023）：** **附带商业许可**的开放模型；公开记录了 **RLHF + 拒绝采样（rejection sampling）** 流水线、Ghost Attention 和安全措施（Llama Guard）。
 - **Llama 3 / 3.1 / 3.2 / 3.3（2024）：** 扩展到 **405B**，约 15T token，128K 上下文，多语言/代码/数学能力强；3.2 新增**视觉**（交叉注意力适配器（adapter））和小型端侧模型；技术报告详尽且公开。
 - **Llama 4（2025-04）：Scout / Maverick / Behemoth**——Meta 转向**混合专家（MoE）**（17B 激活；Scout 16 个专家、10M token 上下文，Maverick 128 个专家），并采用原生早期融合多模态；Behemoth 发布时只做了预览而未发布。与 DeepSeek/Qwen 相比反响不一；而且在测试了约 27 个私有变体之后，其 LMArena 参赛版本是一个与正式发布模型不同的"实验"变体。
 - **Muse Spark（2026-04-08）：** MSL 的首个模型，也是 **Muse** 家族的第一个；**闭源权重**，向合作伙伴提供私有预览 API。Meta 声称其推理能力达到或超过 Llama-4-Maverick 水平而所用算力远少，在多模态理解和健康领域最强。
@@ -26,13 +26,13 @@ Meta AI（FAIR + 应用型 GenAI 部门，2025 年中重组为 **Meta 超级智�
 - 截至 Llama 3 的**公开、详尽的技术报告**，以及开放的安全工具（**Purple Llama / Llama Guard**）；Muse 系列迄今未附带同等水平的报告。
 
 ## 已发表研究重点
-开放基础模型与详尽报告、高效架构、多语言与语音、多模态（Chameleon、ImageBind、SAM）、自监督世界模型（JEPA 系列）、大规模数据整理/去重（deduplication）、训练稳定性（OPT）、无分词器建模（Byte Latent Transformer），以及广泛的 FAIR 基础研究组合。Meta 研究人员联署了 2025 年关于**思维链（CoT）可监控性**的跨实验室立场论文（arXiv:2507.11473）。重心已从 FAIR 的开放发表文化转向 MSL 以产品为导向、较少公开的前沿工作。其2026年10月更新的**超级智能扩展框架（Superintelligence Scaling Framework）**要求在每次强化学习运行之前进行遏制评估（containment assessment）（经审核的沙箱、奖励投机（reward gaming）检查、防篡改的输出与 CoT 实时日志、可叫停运行的自动监控器），要求开放权重风险评估考虑发布后的修改（通过微调（fine-tuning）去除拒答、预填充、重采样），并新增一个董事会 AI 委员会来审查框架变更。
+开放基础模型与详尽报告、高效架构、多语言与语音、多模态（Chameleon、ImageBind、SAM）、自监督世界模型（JEPA 系列）、大规模数据整理/去重（deduplication）、训练稳定性（OPT）、无分词器建模（Byte Latent Transformer），以及广泛的 FAIR 基础研究组合。Meta 研究人员联署了 2025 年关于**思维链（CoT）可监控性**的跨实验室立场论文（arXiv:2507.11473）。重心已从 FAIR 的开放发表文化转向 MSL 以产品为导向、较少公开的前沿工作。其2026年10月更新的**超级智能扩展框架（Superintelligence Scaling Framework）** 要求在每次强化学习运行之前进行遏制评估（containment assessment）（经审核的沙箱、奖励投机（reward gaming）检查、防篡改的输出与 CoT 实时日志、可叫停运行的自动监控器），要求开放权重风险评估考虑发布后的修改（通过微调（fine-tuning）去除拒答、预填充、重采样），并新增一个董事会 AI 委员会来审查框架变更。
 
 ## 算力与基础设施
 超大规模 GPU 集群（Llama 3 在 **1.6 万块 H100** 上训练，并详细披露了容错方案；目标是到 2024 年底拥有 35 万块以上的 H100 等效算力），如今以**吉瓦**规模签约：先是扩大与 NVIDIA 的合作，数日后又签下**最多 6 GW 的 AMD GPU**（2026-02-24）。Meta 的 Open Rack Wide 规范是 AMD **Helios** MI450 机架设计的基础。Epoch（2026年12月）估计 **Prometheus** 园区当前 IT 功率约为 676 MW，**Hyperion** 计划于 2029 年达到约 2,064 MW（规划中第二大的 AI 园区）；NVIDIA 表示 Meta 正在扩大 Vera Rubin / Spectrum-X / BlueField-4 的部署，AMD 也把 Meta 列为早期 Helios 机架用户之一（2026 年第三季度）。Meta 推动着业界通用的 **PyTorch**、FSDP 和开放训练栈；并与 Instagram/WhatsApp/Facebook 以及设备（Ray-Ban Meta）垂直整合。
 
 ## 公开战略方向
-2024 年的口号是"**开源 AI 是前进之路**"（Zuckerberg）。自 2025 年中起，公开目标变为通过 MSL 实现**"超级智能"**，辅以激进招聘和吉瓦级算力，开放则变为**选择性**的：前沿 Muse 模型闭源，开放落后一代的模型（Glimmer、Spark Open），并借助 Muse Wonder 训练专用产品模型。Meta 还拒绝签署欧盟 GPAI 行为准则（2025），这与其对前沿严格监管的怀疑态度一致。AI 已整合进 Meta 的各类应用、广告和硬件（智能眼镜、助手）。
+2024 年的口号是"**开源 AI 是前进之路**"（Zuckerberg）。自 2025 年中起，公开目标变为通过 MSL 实现 **"超级智能"**，辅以激进招聘和吉瓦级算力，开放则变为**选择性**的：前沿 Muse 模型闭源，开放落后一代的模型（Glimmer、Spark Open），并借助 Muse Wonder 训练专用产品模型。Meta 还拒绝签署欧盟 GPAI 行为准则（2025），这与其对前沿严格监管的怀疑态度一致。AI 已整合进 Meta 的各类应用、广告和硬件（智能眼镜、助手）。
 
 ## 已知优势与劣势
 - **优势：** 巨大的分发渠道与算力、PyTorch 主导权、制定架构标准的历史积累、多模态与健康领域的优势（Muse Spark）、2025 年招聘后的人才密度、快速进步的闭源前沿产品线（Muse Wonder 在竞技场中接近顶端）、重新开始的开放权重发布（Spark Open、Glimmer），以及低价、长输出的小模型（Ember）。

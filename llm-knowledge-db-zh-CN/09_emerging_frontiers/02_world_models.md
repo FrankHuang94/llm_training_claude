@@ -5,7 +5,7 @@
 > **关键论文：** Ha & Schmidhuber 2018 World Models ([arXiv:1803.10122](https://arxiv.org/abs/1803.10122)) · OpenAI 2024 Sora (Video Generation as World Simulators) · Bruce et al. 2024 Genie ([arXiv:2402.15391](https://arxiv.org/abs/2402.15391)) · LeCun 2022 A Path Towards Autonomous Machine Intelligence (JEPA) · Assran et al. 2025 V-JEPA 2 ([arXiv:2506.09985](https://arxiv.org/abs/2506.09985))
 
 ## 概述
-**世界模型（world model）**是一种关于环境如何演化的内部预测模型——它使智能体能够*想象*行动的后果，并在不于真实世界中行动的情况下进行规划。这一概念（Ha & Schmidhuber 2018）是基于模型的强化学习（RL）的核心，并越来越多地出现在关于大语言模型（LLM）和视频模型的争论中。这一前沿由两个大问题驱动：（1）大型生成式视频模型（Sora、Veo、Genie）是否是学到了物理与动力学的**隐式世界模型**？（2）**LLM** 本身是世界模型，还是仅仅是缺乏具身理解的统计模式匹配器？Yann LeCun 的 **JEPA** 计划是专门为构建世界模型而设计的最著名的替代架构。这是一个概念上深刻、争议激烈的领域。
+**世界模型（world model）** 是一种关于环境如何演化的内部预测模型——它使智能体能够*想象*行动的后果，并在不于真实世界中行动的情况下进行规划。这一概念（Ha & Schmidhuber 2018）是基于模型的强化学习（RL）的核心，并越来越多地出现在关于大语言模型（LLM）和视频模型的争论中。这一前沿由两个大问题驱动：（1）大型生成式视频模型（Sora、Veo、Genie）是否是学到了物理与动力学的**隐式世界模型**？（2）**LLM** 本身是世界模型，还是仅仅是缺乏具身理解的统计模式匹配器？Yann LeCun 的 **JEPA** 计划是专门为构建世界模型而设计的最著名的替代架构。这是一个概念上深刻、争议激烈的领域。
 
 ## 核心概念
 **经典世界模型（Ha & Schmidhuber）。** 学习观测的压缩潜在表示（一个 VAE）+ 一个预测潜变量在给定动作下如何演化的动力学模型（一个 RNN）；然后智能体（"控制器"）在这个学到的"梦境"中规划/行动——甚至可以**完全在想象的世界里**训练。这确立了基于模型的 RL 范式（后续有 Dreamer、MuZero）。

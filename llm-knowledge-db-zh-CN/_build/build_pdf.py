@@ -41,9 +41,11 @@ SEGMENT_RE = re.compile(r"(`[^`\n]*`|\$\$.*?\$\$|\$[^$\n]*\$)", re.S)
 
 def cjk_quotes(md: str) -> str:
     """Typography for print: ASCII "..." pairs in prose become Chinese curly quotes (pandoc's smart quotes
-    pick the wrong direction next to CJK characters), and the space that GitHub needs before an inline
-    formula is dropped after full-width punctuation. Code, math, fenced and raw blocks are left alone."""
+    pick the wrong direction next to CJK characters), and spaces that only GitHub needs, next to full-width
+    marks before a formula or around bold text, are dropped. Code, math, fenced and raw blocks are left alone."""
     md = re.sub(r"([，。：；、？！（《“”])[ ]+(?=\$[^$])", r"\1", md)
+    md = re.sub(r"([）》”\"。！？%])\*\* (?=[\u4e00-\u9fff])", r"\1**", md)
+    md = re.sub(r"(?<=[\u4e00-\u9fff]) \*\*(?=[（《“\"])", "**", md)
     out, in_fence = [], False
     for line in md.splitlines():
         if FENCE_RE.match(line):

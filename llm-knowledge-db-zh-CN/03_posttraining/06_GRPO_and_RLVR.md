@@ -10,7 +10,7 @@ GRPO（Group Relative Policy Optimization，分组相对策略优化）和可验
 ## 核心概念
 **RLVR（可验证奖励）。** 对于答案可检查的领域，奖励由*验证器*计算：若最终答案与标准答案一致（数学）或通过全部单元测试（代码），则`reward = 1`，否则为`0`（有时加上格式奖励）。由于验证器在构造上是正确的，RLHF中*学习型奖励模型*这一失效模式基本被消除，从而能进行稳定的大规模RL——尽管环境漏洞利用（例如用`sys.exit(0)`伪造测试通过）依然存在。
 
-**GRPO（算法）。** PPO需要一个独立的**价值/评论家（critic）**网络来估计优势的基线——代价高昂（模型内存翻倍），且在长序列上本身就难以训练。GRPO通过**分组相对基线**去掉了评论家：对每个提示，采样一*组*$G$ 个输出 $\lbrace o_1,\dots,o_G\rbrace$，用验证器为每个输出打分得到奖励 $\lbrace r_i\rbrace$，并通过**组内归一化**计算优势：
+**GRPO（算法）。** PPO需要一个独立的**价值/评论家（critic）** 网络来估计优势的基线——代价高昂（模型内存翻倍），且在长序列上本身就难以训练。GRPO通过**分组相对基线**去掉了评论家：对每个提示，采样一*组*$G$ 个输出 $\lbrace o_1,\dots,o_G\rbrace$，用验证器为每个输出打分得到奖励 $\lbrace r_i\rbrace$，并通过**组内归一化**计算优势：
 $$\hat A_i=\frac{r_i-\text{mean}(\lbrace r_1,\dots,r_G\rbrace)}{\text{std}(\lbrace r_1,\dots,r_G\rbrace)}$$
 组均值*就是*基线（对该提示期望奖励的经验无偏估计）。随后用这些优势、以PPO式的裁剪目标更新策略（policy），并加上对参考模型的KL惩罚：
 $$\mathcal L_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,\ \text{clip}(\rho_i,1-\epsilon,1+\epsilon)\hat A_i\big)\Big]-\beta\ D_{KL}(\pi_\theta\Vert\pi_{ref})$$
@@ -66,7 +66,7 @@ $$\mathcal L_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,\
 - **环境投机。** 基于测试和沙箱的奖励可能被利用，而投机行为可能泛化为更广泛的未对齐。
 
 ## 解决方案与当前最佳实践
-**GRPO族目标函数+RLVR**，在数学/代码/逻辑/智能体任务上使用**结果验证器**，可选加入**冷启动长CoT SFT**（R1式）以及**格式/长度奖励**。收敛后的2026年配方（ScaleRL及同类工作）：token级或提示级损失平均、非对称裁剪或重要性权重裁剪（DAPO/CISPO）或针对MoE的序列级比率（GSPO）、零方差过滤、FP32 LM-head logits，以及PipelineRL式的异步训练。控制熵（Clip-Higher、Clip-Cov/KL-Cov、RL↔SFT交替）。对齐采样器与训练器的数值（FP16或批不变内核、TIS、路由重放）。LoRA足以用于RL。用**拒绝采样（rejection sampling）**收集正确轨迹来做SFT/蒸馏，并用**同策略蒸馏（on-policy distillation）**迁移到更小的模型。把可验证RL与评分细则/偏好RL结合以处理不可验证的行为；加固环境并应用**接种提示（inoculation prompting）**。
+**GRPO族目标函数+RLVR**，在数学/代码/逻辑/智能体任务上使用**结果验证器**，可选加入**冷启动长CoT SFT**（R1式）以及**格式/长度奖励**。收敛后的2026年配方（ScaleRL及同类工作）：token级或提示级损失平均、非对称裁剪或重要性权重裁剪（DAPO/CISPO）或针对MoE的序列级比率（GSPO）、零方差过滤、FP32 LM-head logits，以及PipelineRL式的异步训练。控制熵（Clip-Higher、Clip-Cov/KL-Cov、RL↔SFT交替）。对齐采样器与训练器的数值（FP16或批不变内核、TIS、路由重放）。LoRA足以用于RL。用**拒绝采样（rejection sampling）** 收集正确轨迹来做SFT/蒸馏，并用**同策略蒸馏（on-policy distillation）** 迁移到更小的模型。把可验证RL与评分细则/偏好RL结合以处理不可验证的行为；加固环境并应用**接种提示（inoculation prompting）**。
 
 ## 各实验室观点
 - **DeepSeek：** 提出了GRPO（DeepSeekMath）和R1纯RL推理范式；在R1中刻意使用**基于规则的验证器而非神经PRM**，之后在DeepSeekMath-V2中训练了LLM证明验证器作为奖励；V3.2-Speciale声称在IMO/ICPC/IOI 2025达到金牌水平。

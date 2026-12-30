@@ -25,7 +25,7 @@
 - **故障/训练不足的 token。** 罕见 token（例如爬取得来的用户名 `SolidGoldMagikarp`）出现在词表中，却几乎不出现在训练数据中，从而产生怪异行为。
 
 ## 解决方案与当前最佳实践
-在**与配比一致**的语料上训练**字节级 BPE（tiktoken）**或 **Unigram（SentencePiece）**；根据模型规模和多语言程度选择 64K–256K 的词表；**拆分数字**；预留充足的特殊 token，包括 FIM 和对话控制 token；**逐语言审计繁殖率**，并通过过滤分词器训练数据来剪除/避免故障 token。Dagan et al.（2024）表明分词器选择会可测量地影响推断成本和准确率，并建议在冻结之前做考虑压缩率的评测（evaluation）。在关键之处让大词表的 LM 头保持高精度（ScaleRL 在强化学习（RL）中以 FP32 计算 LM 头的 logits；NVFP4 配方会把敏感层保留在 BF16）。
+在**与配比一致**的语料上训练**字节级 BPE（tiktoken）** 或 **Unigram（SentencePiece）**；根据模型规模和多语言程度选择 64K–256K 的词表；**拆分数字**；预留充足的特殊 token，包括 FIM 和对话控制 token；**逐语言审计繁殖率**，并通过过滤分词器训练数据来剪除/避免故障 token。Dagan et al.（2024）表明分词器选择会可测量地影响推断成本和准确率，并建议在冻结之前做考虑压缩率的评测（evaluation）。在关键之处让大词表的 LM 头保持高精度（ScaleRL 在强化学习（RL）中以 FP32 计算 LM 头的 logits；NVFP4 配方会把敏感层保留在 BF16）。
 
 ## 各实验室观点
 - **OpenAI** 推出了 `tiktoken`；GPT-4o 的分词器相比 GPT-4 的 `cl100k` 显著提升了非英语效率。

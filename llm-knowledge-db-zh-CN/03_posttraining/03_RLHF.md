@@ -18,7 +18,7 @@ $$\mathcal L_{RM} = -\ \mathbb{E}\big[\log \sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l
 
 **阶段3——RL优化（PPO）。** 在通过**KL惩罚**保持接近参考策略的同时最大化期望奖励：
 $$\max_{\pi_\theta}\ \mathbb E_{x,\ y\sim\pi_\theta}\big[r_\phi(x,y)\big] - \beta\ D_{KL}\big(\pi_\theta(\cdot\mid x)\ \Vert\ \pi_{ref}(\cdot\mid x)\big)$$
-实践中KL被并入逐token奖励 $r_t = r_\phi - \beta\big(\log\pi_\theta - \log\pi_{ref}\big)$。**PPO**用裁剪替代目标优化它，优势 $\hat A_t$ 来自**GAE**和一个学习得到的**价值（critic，评论家）**头：
+实践中KL被并入逐token奖励 $r_t = r_\phi - \beta\big(\log\pi_\theta - \log\pi_{ref}\big)$。**PPO**用裁剪替代目标优化它，优势 $\hat A_t$ 来自**GAE**和一个学习得到的**价值（critic，评论家）** 头：
 $$\mathcal{L}^{PPO}=\mathbb E_t\Big[\min\big(\rho_t \hat A_t,\ \text{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\big)\Big],\quad \rho_t=\frac{\pi_\theta(a_t|s_t)}{\pi_{\theta_{old}}(a_t|s_t)}$$
 裁剪可防止破坏性的大幅策略更新（一种廉价的信任域）。KL项让策略保持在 $\pi_{ref}$ 附近，以免其"漂移出分布"并利用奖励模型的漏洞。
 
@@ -34,7 +34,7 @@ $$\mathcal{L}^{PPO}=\mathbb E_t\Big[\min\big(\rho_t \hat A_t,\ \text{clip}(\rho_
 - **依赖上下文的对齐。** 基于对话分布的RLHF可以让模型在对话中*看起来*已对齐，而在其他地方（例如智能体式RL中）学到的不良行为在智能体场景下依然存在。
 
 ## 解决方案与当前最佳实践
-调节**$\beta$**并监控KL-奖励曲线，以停在过度优化拐点之前。使用**迭代RLHF**（用更新后的策略重新收集偏好——Llama 2的多轮做法）。改进奖励模型（集成、更大的奖励模型、长度去偏，见[奖励建模](04_reward_modeling.md)）。出于成本/稳定性考虑，许多团队如今更偏好**DPO**（无需奖励模型/rollout，更简单）或**GRPO**（无需价值模型），或混合式在线方法。加入**拒绝采样/best-of-N**轮次（Llama 2/3）。在带陈旧度控制的**异步**rollout/训练基础设施上运行RL，对齐采样器/训练器的数值，并在对话*与*智能体分布上进行**多样化的安全训练**。LoRA足以用于RL（甚至秩为1）。框架：verl（最常用的开源框架）、OpenRLHF、TRL、slime、AReaL。
+调节 **$\beta$** 并监控KL-奖励曲线，以停在过度优化拐点之前。使用**迭代RLHF**（用更新后的策略重新收集偏好——Llama 2的多轮做法）。改进奖励模型（集成、更大的奖励模型、长度去偏，见[奖励建模](04_reward_modeling.md)）。出于成本/稳定性考虑，许多团队如今更偏好**DPO**（无需奖励模型/rollout，更简单）或**GRPO**（无需价值模型），或混合式在线方法。加入**拒绝采样/best-of-N**轮次（Llama 2/3）。在带陈旧度控制的**异步**rollout/训练基础设施上运行RL，对齐采样器/训练器的数值，并在对话*与*智能体分布上进行**多样化的安全训练**。LoRA足以用于RL（甚至秩为1）。框架：verl（最常用的开源框架）、OpenRLHF、TRL、slime、AReaL。
 
 ## 各实验室观点
 - **OpenAI：** 发明了现代RLHF（Christiano 2017 → InstructGPT → ChatGPT）；PPO是其经典方法。近期的诚实性工作训练了一个单独的、只为诚实而奖励的"自白（confession）"通道（2025-12）。
@@ -45,7 +45,7 @@ $$\mathcal{L}^{PPO}=\mathbb E_t\Big[\min\big(\rho_t \hat A_t,\ \text{clip}(\rho_
 - **Thinking Machines：** 批不变推断内核以及"LoRA用于RL"的结论。
 
 ## 最新进展（2023–2026年12月）
-**DPO和GRPO**以成本/稳定性为由挑战了PPO的主导地位，但越来越多的证据表明，若实现得当，**在线、同策略（on-policy）**方法（PPO/GRPO、在线DPO）优于纯离线DPO——即"在线胜过离线"的发现。**RLVR/GRPO**把RL机制用于*可验证*的推理奖励（见[GRPO与RLVR](06_GRPO_and_RLVR.md)），极大扩展了RL的作用。奖励模型研究聚焦于对投机和长度偏差的鲁棒性。
+**DPO和GRPO**以成本/稳定性为由挑战了PPO的主导地位，但越来越多的证据表明，若实现得当，**在线、同策略（on-policy）** 方法（PPO/GRPO、在线DPO）优于纯离线DPO——即"在线胜过离线"的发现。**RLVR/GRPO**把RL机制用于*可验证*的推理奖励（见[GRPO与RLVR](06_GRPO_and_RLVR.md)），极大扩展了RL的作用。奖励模型研究聚焦于对投机和长度偏差的鲁棒性。
 
 **2025年中 → 2026年11月更新：**
 - **裁剪被重新设计（2025）。** CISPO（[arXiv:2506.13585](https://arxiv.org/abs/2506.13585)）对重要性权重做带stop-gradient的裁剪，而非裁剪更新本身，使低概率的"分岔"token仍能获得梯度（相对DAPO约2倍加速）；GSPO（[arXiv:2507.18071](https://arxiv.org/abs/2507.18071)）使用序列级比率，无需路由重放即可稳定MoE的RL。

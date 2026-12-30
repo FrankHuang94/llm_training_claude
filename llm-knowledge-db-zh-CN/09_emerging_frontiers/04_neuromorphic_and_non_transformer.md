@@ -18,7 +18,7 @@ Transformer 的 $O(n^2)$ 注意力和庞大的 KV 缓存，促使人们寻找质
 - **RWKV：** 一种 RNN/Transformer 混合体，将线性注意力重新表述以支持并行训练和循环推断；"可扩展的 RNN"，RWKV-7 加入了表达力强的动态状态。
 - **RetNet：** "保留（retention）"机制，具有并行（训练）、循环（推断）和分块三种形式。
 - **Hyena：** 用长隐式卷积 + 门控替代注意力（次二次复杂度）。
-- 它们的共同目标是 $O(n)$ 推断；近期变体（**DeltaNet、Gated DeltaNet**）加入 delta 规则/门控更新以增强联想召回，与 TTT 相互重叠（见[测试时训练](03_test_time_training.md)）。**Kimi Delta Attention（KDA）**用通道级（而非头级）门控改进了 Gated DeltaNet——概念上，标量的逐头衰减 $\alpha_t$ 变成逐通道的对角阵 $\mathrm{Diag}(\alpha_t)$——从而更精细地控制每个状态维度遗忘什么。
+- 它们的共同目标是 $O(n)$ 推断；近期变体（**DeltaNet、Gated DeltaNet**）加入 delta 规则/门控更新以增强联想召回，与 TTT 相互重叠（见[测试时训练](03_test_time_training.md)）。**Kimi Delta Attention（KDA）** 用通道级（而非头级）门控改进了 Gated DeltaNet——概念上，标量的逐头衰减 $\alpha_t$ 变成逐通道的对角阵 $\mathrm{Diag}(\alpha_t)$——从而更精细地控制每个状态维度遗忘什么。
 
 **Mamba-3。** 以推断为先的重新设计：指数-梯形离散化、**复数值**状态转移（恢复了实数、非负衰减所缺乏的状态追踪能力），以及在 GPU 上提高解码算术强度的 **MIMO** 更新。
 
@@ -46,7 +46,7 @@ Transformer 的 $O(n^2)$ 注意力和庞大的 KV 缓存，促使人们寻找质
 - **美国前沿实验室（OpenAI/Anthropic/Google/Meta）：** 闭源模型的架构未公开；公开信号以注意力为中心（gpt-oss 的滑动窗口 + sink），其中 Google 发表的循环记忆研究最多（Titans/ATLAS/HOPE）。
 
 ## 最新进展（2023–2026年12月）
-**Mamba（2023）**复兴了这一领域；**Mamba-2/SSD** 在理论上统一了 SSM 与注意力。**混合架构**（Jamba、Zamba、Nemotron-H、Samba）成为务实的最佳平衡点并达到生产规模。**表达性循环状态**（Gated DeltaNet、RWKV-7、Titans）使 SSM 与**测试时学习/快速权重**之间的界限变得模糊。共识逐渐清晰：**是混合，而非纯粹替代**——注意力负责召回，SSM 负责效率——尽管最优配比以及纯 SSM 能否在前沿完全匹敌注意力仍是开放问题。
+**Mamba（2023）** 复兴了这一领域；**Mamba-2/SSD** 在理论上统一了 SSM 与注意力。**混合架构**（Jamba、Zamba、Nemotron-H、Samba）成为务实的最佳平衡点并达到生产规模。**表达性循环状态**（Gated DeltaNet、RWKV-7、Titans）使 SSM 与**测试时学习/快速权重**之间的界限变得模糊。共识逐渐清晰：**是混合，而非纯粹替代**——注意力负责召回，SSM 负责效率——尽管最优配比以及纯 SSM 能否在前沿完全匹敌注意力仍是开放问题。
 
 **2025 年中 → 2026 年 11 月更新：**
 - **Nemotron Nano 2（2025-08）→ Nemotron 3（2025-12/2026-03）。** 62 层 = 28 个 Mamba-2 + 28 个 FFN + 仅 6 个注意力层；以 FP8 训练 20T token；在推理负载上吞吐量最高为 Qwen3-8B 的 6.3×（[arXiv:2508.14444](https://arxiv.org/abs/2508.14444)）。Nemotron 3 将 Mamba-2 与 MoE 交错（[arXiv:2512.20856](https://arxiv.org/abs/2512.20856)）；Super（120B-A12B）以 NVFP4 在约 25T token 上预训练（[arXiv:2604.12374](https://arxiv.org/abs/2604.12374)）。
