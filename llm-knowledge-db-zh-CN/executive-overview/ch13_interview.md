@@ -114,7 +114,7 @@
 **答：** 改不了的隐藏测试、不联网、检测 `sys.exit(0)` 与测试修改、接种式提示（inoculation prompting）、监控轨迹。
 
 **问：** 解释 METR 时间跨度。\
-**答：** 成功率对 $\log t$ 做逻辑斯蒂拟合，$t_{50}=\exp(-\alpha/\beta)$；2023 年后约 4.3 个月翻倍，TH2 测得 GPT-6 Astra 约 40 小时（CI 13–2645 小时）。
+**答：** 成功率对 $\log t$ 做逻辑斯蒂拟合，$t_{50}=\exp(\alpha/\beta)$；2023 年后约 4.3 个月翻倍，加入 TH2 后 GPT-6 Astra 约 40 小时（CI 13–2645 小时）。
 
 **深入阅读：** `04_reasoning_and_agents/02_inference_time_scaling.md`、`04_reasoning_and_agents/06_agentic_coding_and_computer_use.md`
 

@@ -123,10 +123,11 @@ S.text(xa - 12, RY(ci[1]) + 12, "GPT-6 Astra", 16, 700, "end", FORCE, halo=True)
 S.text(xa - 12, RY(ci[1]) + 33, tr(f"{h50:.0f} h，95% CI {ci[0]:.0f}–{ci[1]:,.0f} h", f"{h50:.0f} h, 95% CI {ci[0]:.0f}–{ci[1]:,.0f} h"), 16, 600, "end", FORCE, halo=True)
 S.text(RX(date(2024, 5, 10)), RY(36), tr(f"趋势：每 {D:.1f} 个月翻倍", f"doubles every {D:.1f} months"), 16, 700, "start", BLUE[3], halo=True)
 S.text(RX(date(2024, 6, 25)), RY(TREND[1] / 60) + 4, "GPT-4o", 16, 400, "start", SOFT, halo=True)
-S.text(RX(date(2025, 8, 7)) + 9, RY(180.559 / 60) + 18, "GPT-5", 16, 400, "start", SOFT, halo=True)
+S.text(RX(date(2025, 8, 7)) - 9, RY(180.559 / 60) - 6, "GPT-5", 16, 400, "end", SOFT, halo=True)
 f12, s12 = after(12, D), after(12, D_OLD)
-S.dot(RX(plus(12)), RY(f12), 4.5, BLUE[2])
-S.dot(RX(plus(12)), RY(s12), 4, "#fff", GRAY[2], 1.8)
+for v, col in ((f12, BLUE[2]), (s12, GRAY[2])):              # end of an extrapolation: a diamond, not a model's dot
+    x, y = RX(plus(12)), RY(v)
+    S.raw(f'<path d="M{x:.1f} {y-6:.1f}L{x+6:.1f} {y:.1f}L{x:.1f} {y+6:.1f}L{x-6:.1f} {y:.1f}Z" fill="{col}" stroke="#fff" stroke-width="1"/>')
 
 ty = ry0 + rh + 82
 S.text(524, ty, tr(f"再过一年：趋势线到 {f12:.0f} h（约 {f12/WEEK:.0f} 个工作周）；", f"One year on, the trend reaches {f12:.0f} h (about {f12/WEEK:.0f} work weeks);"), 16, 600)

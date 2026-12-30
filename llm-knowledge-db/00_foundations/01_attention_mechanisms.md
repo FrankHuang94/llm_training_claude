@@ -18,7 +18,7 @@ This cuts memory from $O(n^2)$ to $O(n)$ and gives 2–4× speedups. **FlashAtte
 
 **Grouped-Query Attention (GQA).** Interpolates: $g$ KV heads shared among groups of query heads ($1 < g < h$). GQA recovers nearly all MHA quality at a fraction of the KV cache (LLaMA-2 70B, LLaMA-3, Mistral use it). The KV cache size is $2\cdot g\cdot d_k\cdot n\cdot \text{layers}$, so reducing $g$ from $h$ to e.g. 8 is a large saving.
 
-**Figure 1-1. What has to stay in memory for every token?** Query heads are never cached. What fills memory is the K and V vectors that every layer keeps for every token. GQA and MQA let many query heads share one K/V pair, and MLA stores a single small latent instead, which at 128K context means tens of times less memory.
+**Figure 1-1. What has to stay in memory for every token?** Query heads are never cached. What fills memory is the K and V vectors that every layer keeps for every token. GQA and MQA let many query heads share one K/V pair, and MLA stores a single small latent instead. Against plain multi-head attention the cache shrinks 8× with 8-group GQA, 28× with MLA and 64× with MQA.
 
 ![Figure 1-1: KV cache of one model under four attention types](../figures/kv_cache.svg)
 
@@ -41,7 +41,7 @@ This cuts memory from $O(n^2)$ to $O(n)$ and gives 2–4× speedups. **FlashAtte
 $$S_t=\alpha_t\ S_{t-1}\big(I-\beta_t k_tk_t^\top\big)+\beta_t\ v_tk_t^\top,\qquad o_t=S_tq_t$$
 where $\alpha_t$ is a decay gate and $\beta_t$ a write strength — an online regression step that replaces the value stored under key $k_t$; with L2-normalized keys and a decay $\alpha_t<1$ the state stays bounded. Kimi Delta Attention (KDA) makes the decay channel-wise rather than head-wise.
 
-**Figure 1-2. Writing twice to the same key: additive rule vs delta rule.** The additive rule can only pile up, so after a second write to the same key the old and new values are mixed. The delta rule first erases what is stored under the key and then writes, so a read returns exactly the latest value and the state stops growing.
+**Figure 1-2. Writing twice to the same key: additive rule vs delta rule.** The additive rule can only pile up, so after a second write to the same key the old and new values are mixed. The delta rule first erases what is stored under the key and then writes. At full write strength (β=1) a read then returns exactly the latest value, and with ordinary keys the state settles at a fixed size instead of growing.
 
 ![Figure 1-2: additive linear attention and the delta rule](../figures/delta_rule.svg)
 
@@ -51,7 +51,7 @@ where $\alpha_t$ is a decay gate and $\beta_t$ a write strength — an online re
 | Black frame | The column written in this step | ①②③ write to $k_1$, $k_2$, $k_1$ |
 | Dashed gray frame (③a) | The delta rule clears the old value under $k_1$: $S(I-k_1k_1^\top)$ | the additive rule has no such step |
 | Column o in ④ | The value read with $q=k_1$; the gray column is the right answer $v_1'$ | additive reads (3,2,1,0) = $v_1+v_1'$ ✗; delta reads (2,0,1,−1) ✓ |
-| Lower left curves | 16 dimensions, 200 random writes: error when reading back the latest value | additive climbs to about 3 ($\approx\sqrt{t/d}$); delta is 0 at β=1 and about 0.57 at β=0.5 |
+| Lower left curves | 16 dimensions, 200 random writes: error when reading back the latest value | additive climbs to about 3.4 ($\approx\sqrt{t/d}$); delta is 0 at β=1 and about 0.57 at β=0.5 |
 | Lower right curves and dashed lines | Size of the state $\lVert S\rVert_F$ and its equilibrium $\sqrt{\beta d/(2-\beta)}$ | additive $\approx\sqrt t$, 14.4 at t=200; delta settles at about 4 (β=1) and 2.3 (β=0.5) |
 
 *Basis:* Documented: the update $S_t=\alpha_tS_{t-1}(I-\beta_tk_tk_t^\top)+\beta_tv_tk_t^\top$ and the read-out $o=Sq$ (Gated DeltaNet). Simplified: the top uses d=4, orthonormal keys, whole-number values and α=β=1; the bottom uses d=16, random unit-length keys and values, α=1 and seed 7. Everything is computed, nothing is measured on a model. Inferred: the equilibrium is the expected value for isotropic unit keys and matches the simulation; the blow-up without key normalization and the $\sqrt t$ growth under adversarial keys come from the same script. Source: Yang et al. 2024 (arXiv:2412.06464).
@@ -71,7 +71,7 @@ where $\alpha_t$ is a decay gate and $\beta_t$ a write strength — an online re
 | 3:1 hybrid | Only 1 layer in 4 is full attention with a KV cache that grows with n | a quarter of the KV is left, so at most 75% less (n→∞) |
 | Bars | Keys read, and cache kept, per new token at 128K context | 131,072 / ≈4,096 / 2,048 / 0; top-k reads little but keeps all KV plus indexer keys |
 
-*Basis:* Documented: Mistral 7B's $w=4096$ and $L\cdot w$ reach; the $O(n^2)$ indexer and k = 2,048 of DeepSeek-V3.2's DSA (Tencent Hy4 uses the same k); Kimi Linear's 3:1 ratio with up to 75% less KV. Simplified: T=24, w=6, k=6 and the keys picked in (c) are illustrative (seeded); the window is the token itself plus the w before it, as in the Mistral paper; the linear layers' fixed state is ignored for large n. Sources: arXiv:2310.06825; arXiv:2512.02556; arXiv:2510.26692.
+*Basis:* Documented: Mistral 7B's $w=4096$ and $L\cdot w$ reach; the $O(n^2)$ indexer and k = 2,048 of DeepSeek-V3.2's DSA (Tencent Hy4 uses the same k); Kimi Linear's 3:1 ratio with up to 75% less KV. Simplified: T=24, w=6, k=6 and the keys picked in (c) are illustrative (seeded); the window is the token itself plus the w before it, as in Mistral 7B's text and reference code (its Figure 1 counts the token itself among the w); the linear layers' fixed state is ignored for large n. Sources: arXiv:2310.06825; arXiv:2512.02556; arXiv:2510.26692.
 
 ## Key Challenges
 - **KV-cache memory at inference.** Grows linearly with context × batch × layers; often the binding constraint for serving long-context models.

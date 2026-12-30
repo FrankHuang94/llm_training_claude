@@ -16,7 +16,7 @@ Frontier safety frameworks are the self-imposed policies by which labs map **mea
 
 **Capability shaping in training.** Choosing what goes into pretraining data and the RL environment mix (e.g., omitting cyber-exploitation tasks, or capping AI R&D skills such as accelerator-kernel optimization) so a general model never acquires a dangerous skill, rather than suppressing it with refusals after the fact.
 
-**Figure 6-1. One set of weights, two levels of safeguards: who gets what?** Fable 5.2 and Mythos 5.2 are the same model. Fable is open to everyone and sits behind classifiers: blocked cyber requests are answered by Opus 4.8, blocked biology requests by Opus 5. Mythos is open only to organizations in a verification program, with some cyber and biology safeguards lifted. A few AI R&D topics fall back to Opus 5 on both, and the cap on AI R&D skills is trained into the weights, so both carry it.
+**Figure 6-1. One set of weights, two levels of safeguards: who gets what?** Fable 5.2 and Mythos 5.2 are the same model. Fable is open to everyone and sits behind classifiers: blocked cyber requests are answered by Opus 4.8, blocked biology requests by Opus 5. Mythos is directly available only to organizations in a verification program, with some cyber and biology safeguards lifted. A few AI R&D topics fall back to Opus 5 on both, and the cap on AI R&D skills is trained into the weights, so both carry it.
 
 ![Figure 6-1: how requests to Fable 5.2 and Mythos 5.2 are routed](../figures/tiered_release.svg)
 

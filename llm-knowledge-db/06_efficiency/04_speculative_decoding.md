@@ -15,7 +15,7 @@ Autoregressive decoding is fundamentally **sequential and memory-bandwidth-bound
 
 **Why it's exact (rejection sampling).** For draft distribution $q$ and target $p$, accept token $x$ with probability $\min(1, p(x)/q(x))$; on rejection, sample from the normalized residual $(p-q)_+$. This **modified rejection sampling** provably produces samples from $p$ — the speedup is "free" (lossless) in expectation. Expected accepted tokens per step depends on how well $q$ approximates $p$ (the **acceptance rate**); the more aligned the draft, the bigger the speedup. Greedy decoding is the special case of accepting while draft==target argmax.
 
-**Figure 7-2. Speculative decoding: how many tokens does one target pass gain?** One pass of the target model checks γ drafted tokens, keeps those before the first rejection and adds one of its own. Draft k counts only if the first k all pass, so longer drafts add less and less, up to $1/(1-\alpha)$. The gain is not "acceptance rate × draft length".
+**Figure 7-2. Speculative decoding: how many tokens does one target pass gain?** One pass of the target model checks γ drafted tokens, keeps those before the first rejection and adds one of its own. Draft k counts only if the first k all pass, so each extra draft adds less and less, and the total per pass never exceeds $1/(1-\alpha)$. The gain is not "acceptance rate × draft length".
 
 ![Figure 7-2: tokens gained per verification pass in speculative decoding](../figures/speculative.svg)
 
@@ -27,7 +27,7 @@ Autoregressive decoding is fundamentally **sequential and memory-bandwidth-bound
 | "+k" under the columns | Tokens gained by that pass | 20 in 6 passes: 3.33 on average (expected 3.36) |
 | Lower chart, solid lines | Expected tokens per pass, $E=\frac{1-\alpha^{\gamma+1}}{1-\alpha}$ | 3.36 for α = 0.8, γ = 4; 2.47 for α = 0.6, γ = 8 |
 | Lower chart, dashed lines | The common shortcut "acceptance rate × draft length" = α·γ | grows without limit: 4.8 for α = 0.6, γ = 8, which is 1.9× too high |
-| Dotted lines | The limit $1/(1-\alpha)$ | 2.5, 5 and 10 for α = 0.6, 0.8 and 0.9 |
+| Dotted lines | The limit $1/(1-\alpha)$ | 2.5 for α = 0.6, 5 for α = 0.8; for α = 0.9 it is 10, the top edge of the chart |
 
 *Basis:* Documented: acceptance with $\min(1,p/q)$, resampling from $(p-q)_+$, the formula for E, and the wall-clock speedup $\frac{1-\alpha^{\gamma+1}}{(1-\alpha)(\gamma c+1)}$, where $c$ is the draft-to-target ratio of time per pass. Simplified: every draft is accepted independently with the same probability α; the top panel leaves out the draft model's own time; the α values are illustrative. Source: Leviathan et al. 2023 (arXiv:2211.17192).
 

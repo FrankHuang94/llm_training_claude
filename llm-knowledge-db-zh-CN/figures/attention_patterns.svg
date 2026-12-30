@@ -240,7 +240,7 @@
 <text x="730" y="756" font-size="17" font-weight="500" text-anchor="start" fill="#20262D">全部 131,072 条 KV</text>
 <text x="196" y="799" font-size="17" font-weight="600" text-anchor="end" fill="#20262D">滑动窗口</text>
 <rect x="210" y="778" width="470" height="28" rx="2" fill="#FBFCFD" stroke="#E3E7EB" stroke-width="1" />
-<rect x="210" y="778" width="14.7" height="28" rx="1" fill="#1B7040" stroke="#1B7040" stroke-width="1" />
+<rect x="210" y="778" width="14.7" height="28" rx="1" fill="#3BAE69" stroke="#1B7040" stroke-width="1" />
 <text x="240" y="798" font-size="17" font-weight="600" text-anchor="start" fill="#20262D">≈4,096（w，Mistral 7B）</text>
 <text x="730" y="798" font-size="17" font-weight="500" text-anchor="start" fill="#20262D">窗口内 ≈4,096 条</text>
 <text x="196" y="841" font-size="17" font-weight="600" text-anchor="end" fill="#20262D">top-k 稀疏</text>
@@ -254,5 +254,5 @@
 <rect x="210" y="874" width="470" height="28" rx="2" fill="#FBFCFD" stroke="#E3E7EB" stroke-width="1" />
 <text x="240" y="894" font-size="17" font-weight="600" text-anchor="start" fill="#20262D">0：只读状态 S</text>
 <text x="730" y="894" font-size="17" font-weight="500" text-anchor="start" fill="#20262D">S，大小与 n 无关</text>
-<text x="28" y="960" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">T=24、w=6、k=6 与 (c) 选中的键为示意（随机种子生成）。窗口按 Mistral 7B 论文 = 自身 + 前 w 个；4,096 与 4,097 之差在这里可忽略。</text>
+<text x="28" y="960" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">T=24、w=6、k=6 与 (c) 选中的键为示意（随机种子生成）。窗口 = 自身 + 前 w 个（同 Mistral 参考实现）；4,096 与 4,097 之差在这里可忽略。</text>
 <text x="28" y="982" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">线性注意力的状态 S 实为每个头 d_v×d_k；n 很大时，线性层的固定状态可忽略，因此 3:1 混合的 KV 约为全注意力的 1/4。</text></svg>

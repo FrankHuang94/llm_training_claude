@@ -16,7 +16,7 @@ The group mean *is* the baseline (an empirical, unbiased estimate of expected re
 $$\mathcal L_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,\ \text{clip}(\rho_i,1-\epsilon,1+\epsilon)\hat A_i\big)\Big]-\beta\ D_{KL}(\pi_\theta\Vert\pi_{ref})$$
 This is cheaper (no value net), naturally suited to outcome rewards (advantage shared across all tokens of a sample), and stable.
 
-**Figure 4-1. What do PPO, DPO and GRPO each keep in memory, and where does GRPO's baseline come from?** Memory goes mainly to models in training. PPO trains two, the policy and the value model, for 36 bytes per parameter in all. GRPO drops the value model and uses the mean score of 8 answers to the same question as its baseline, which halves the memory. But if all 8 answers are right, every advantage is 0 and the group teaches nothing.
+**Figure 4-1. What do PPO, DPO and GRPO each keep in memory, and where does GRPO's baseline come from?** Memory goes mainly to models in training. PPO trains two, the policy and the value model, for 36 bytes per parameter in all. GRPO drops the value model and uses the mean score of 8 answers to the same question as its baseline; with a program as verifier in place of the reward model, memory halves. But if all 8 answers are right, every advantage is 0 and the group teaches nothing.
 
 ![Figure 4-1: memory of PPO, DPO and GRPO, and GRPO's group baseline](../figures/rl_memory.svg)
 
@@ -40,7 +40,7 @@ This is cheaper (no value net), naturally suited to outcome rewards (advantage s
 
 | In the drawing | Meaning | Key numbers |
 |---|---|---|
-| A: orange curves | The factor in front of ∇log π, against the ratio ρ | ρ inside the clip range for PPO and DAPO, min(ρ, 1.28) for CISPO |
+| A: orange curves | The factor in front of ∇log π, against the ratio ρ | ρ until the token is clipped for PPO and DAPO; min(ρ, 1.28) for CISPO |
 | A: red areas | Clipped: the gradient is 0 | for A>0: ρ>1.2 (PPO), ρ>1.28 (DAPO); for A<0: ρ<0.8 |
 | A: right column | For A<0, DAPO is identical to PPO | DAPO only raises the upper bound; for A<0 PPO has no cap |
 | B: rare token | π_old = 0.02: where the gradient stops | 0.024 (+20%) and 0.0256 (+28%); CISPO does not stop (arrow length illustrative) |
@@ -48,7 +48,7 @@ This is cheaper (no value net), naturally suited to outcome rewards (advantage s
 | C: 100 bars | Token-level ratios with one outlier of 3.0 | clipped (A>0), or given 3× the weight (A<0) |
 | C: wide bar | GSPO's sequence ratio, a geometric mean | $3^{1/100}$ = 1.011; clip range 0.9997–1.0004 |
 
-*Basis:* Documented: PPO's clipped objective; DAPO's 0.2/0.28; CISPO's clipped weight with stopped gradient and no lower bound; GSPO's sequence ratio with 3e-4/4e-4, and its report that about two orders of magnitude more tokens are clipped than in GRPO while training is still more efficient. Simplified: one token's factor in front of ∇log π, for an advantage of size 1; ρ only leaves 1 when a batch of rollouts is reused for several steps. Inferred: CISPO's cap of 0.28 is illustrative, because MiniMax-M1 does not state its value. Sources: Schulman et al. 2017 (arXiv:1707.06347); Yu et al. 2025 (arXiv:2503.14476); MiniMax 2025 (arXiv:2506.13585); Qwen Team 2025 (arXiv:2507.18071).
+*Basis:* Documented: PPO's clipped objective; DAPO's 0.2/0.28; CISPO's clipped weight with stopped gradient and no lower bound; GSPO's sequence ratio with 3e-4/4e-4, and its report that about two orders of magnitude more tokens are clipped than in GRPO while training is still more efficient. Simplified: one token's factor in front of ∇log π, for an advantage of size 1; ρ only leaves 1 when a batch of rollouts is reused for several steps. Inferred: CISPO's cap of 1.28 is illustrative, because MiniMax-M1 does not state its value. Sources: Schulman et al. 2017 (arXiv:1707.06347); Yu et al. 2025 (arXiv:2503.14476); MiniMax 2025 (arXiv:2506.13585); Qwen Team 2025 (arXiv:2507.18071).
 
 **R1-Zero vs R1.** **R1-Zero** applied GRPO+RLVR directly to a base model with *no SFT* — and long CoT, reflection, and self-correction *emerged* purely from RL, demonstrating reasoning can be learned without demonstrations (though output readability/language-mixing suffered). **R1** added a small **cold-start long-CoT SFT** before RL (and a final RLHF stage for general alignment) to fix readability and broaden capability — the production recipe.
 

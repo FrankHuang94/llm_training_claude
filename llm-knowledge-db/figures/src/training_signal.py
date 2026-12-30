@@ -125,7 +125,7 @@ side(y4 + 10, [(tr("谁写的：学生自己", "written by: the student"), 600, 
 
 # ---------------- cost line
 S.raw(f'<path d="M0 772H{W}" stroke="#CBD2D9" stroke-width="1.5"/>')
-S.text(28, 802, tr("代价（Qwen3-8B）：OPD 1,800 GPU 时、AIME'24 74.4 分；RL 17,920 GPU 时、67.6 分", "Cost on Qwen3-8B: OPD 1,800 GPU-hours, AIME'24 score 74.4; RL 17,920 GPU-hours, 67.6"), 17, 700)
+S.text(28, 802, tr("代价（Qwen3-8B）：OPD 1,800 GPU 时、AIME'24 74.4 分；RL 17,920 GPU 时、67.6 分", "Cost on Qwen3-8B: on-policy distillation 1,800 GPU-hours, AIME'24 74.4; RL 17,920 GPU-hours, 67.6"), 17, 700)
 S.foot(tr("示意：题目、token 与概率为假设；教师打分 = log π教师 − log π学生，由假设概率算出。代价取自 Qwen3 技术报告表 21（arXiv:2505.09388）。",
           "Assumed question, tokens and probabilities; score = log π_teacher − log π_student. Cost: Qwen3 report (arXiv:2505.09388), Table 21."), H - 18)
 

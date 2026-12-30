@@ -42,7 +42,7 @@
 <text x="864" y="265" font-size="16" font-weight="500" text-anchor="start" fill="#8A5A2B">更好 y_w</text>
 <rect x="856" y="273" width="124" height="21" rx="3" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
 <text x="864" y="288" font-size="16" font-weight="500" text-anchor="start" fill="#8A5A2B">更差 y_l</text>
-<text x="856" y="240" font-size="17" font-weight="700" text-anchor="start" fill="#8A5A2B">离线偏好对</text>
+<text x="980" y="240" font-size="17" font-weight="700" text-anchor="end" fill="#8A5A2B">离线偏好对</text>
 <text x="28" y="367" font-size="22" font-weight="700" text-anchor="start" fill="#20262D">GRPO</text>
 <text x="28" y="390" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">18 B/参数</text>
 <text x="28" y="410" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">7B：126 GB</text>
@@ -65,7 +65,7 @@
 <circle cx="871" cy="355" r="2" fill="#6B7580"/>
 <circle cx="878" cy="355" r="2" fill="#6B7580"/>
 <text x="864" y="383" font-size="16" font-family="DejaVu Sans Mono, monospace" fill="#20262D">ans==42→1/0</text>
-<text x="856" y="340" font-size="17" font-weight="700" text-anchor="start" fill="#56606B">验证器（程序）</text>
+<text x="986" y="340" font-size="17" font-weight="700" text-anchor="end" fill="#56606B">验证器（程序）</text>
 <rect x="28" y="434" width="18" height="18" rx="3" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1" />
 <text x="54" y="448" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">权重 2 B（bf16）</text>
 <rect x="213.7" y="434" width="18" height="18" rx="3" fill="#F2902F" stroke="#A85400" stroke-width="1" />

@@ -107,9 +107,9 @@
 <text x="811.6" y="175.7" font-size="16" font-weight="600" text-anchor="end" fill="#C81E2B" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">40 h, 95% CI 13–2,645 h</text>
 <text x="594.6" y="274.2" font-size="16" font-weight="700" text-anchor="start" fill="#1F57B8" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">doubles every 3.6 months</text>
 <text x="607" y="449.3" font-size="16" font-weight="400" text-anchor="start" fill="#46505B" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">GPT-4o</text>
-<text x="726.5" y="368.2" font-size="16" font-weight="400" text-anchor="start" fill="#46505B" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">GPT-5</text>
-<circle cx="922.4" cy="212.1" r="4.5" fill="#1F4F9E" stroke="#fff" stroke-width="1.5"/>
-<circle cx="922.4" cy="246.2" r="4" fill="#fff" stroke="#6B7580" stroke-width="1.8"/>
+<text x="708.5" y="344.2" font-size="16" font-weight="400" text-anchor="end" fill="#46505B" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">GPT-5</text>
+<path d="M922.4 206.1L928.4 212.1L922.4 218.1L916.4 212.1Z" fill="#1F4F9E" stroke="#fff" stroke-width="1"/>
+<path d="M922.4 240.2L928.4 246.2L922.4 252.2L916.4 246.2Z" fill="#6B7580" stroke="#fff" stroke-width="1"/>
 <text x="524" y="542" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">One year on, the trend reaches 274 h (about 7 work weeks);</text>
 <text x="524" y="566" font-size="16" font-weight="500" text-anchor="start" fill="#20262D">at the older 7-month doubling (gray) about 90 h.</text>
 <text x="524" y="590" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">Band: 95% CI of the doubling time, 2.08–4.94 months. The</text>

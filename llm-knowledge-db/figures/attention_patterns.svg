@@ -240,7 +240,7 @@
 <text x="730" y="756" font-size="17" font-weight="500" text-anchor="start" fill="#20262D">KV of all 131,072 tokens</text>
 <text x="196" y="799" font-size="17" font-weight="600" text-anchor="end" fill="#20262D">sliding window</text>
 <rect x="210" y="778" width="470" height="28" rx="2" fill="#FBFCFD" stroke="#E3E7EB" stroke-width="1" />
-<rect x="210" y="778" width="14.7" height="28" rx="1" fill="#1B7040" stroke="#1B7040" stroke-width="1" />
+<rect x="210" y="778" width="14.7" height="28" rx="1" fill="#3BAE69" stroke="#1B7040" stroke-width="1" />
 <text x="240" y="798" font-size="17" font-weight="600" text-anchor="start" fill="#20262D">≈4,096 (w, Mistral 7B)</text>
 <text x="730" y="798" font-size="17" font-weight="500" text-anchor="start" fill="#20262D">KV of the last ≈4,096</text>
 <text x="196" y="841" font-size="17" font-weight="600" text-anchor="end" fill="#20262D">top-k sparse</text>
@@ -254,5 +254,5 @@
 <rect x="210" y="874" width="470" height="28" rx="2" fill="#FBFCFD" stroke="#E3E7EB" stroke-width="1" />
 <text x="240" y="894" font-size="17" font-weight="600" text-anchor="start" fill="#20262D">0: reads only the state S</text>
 <text x="730" y="894" font-size="17" font-weight="500" text-anchor="start" fill="#20262D">S, the same size for any n</text>
-<text x="28" y="960" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">T=24, w=6, k=6 and the keys picked in (c) are illustrative (seeded). Window = itself + the w before it, as in the Mistral 7B paper.</text>
+<text x="28" y="960" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">T=24, w=6, k=6 and the keys picked in (c) are illustrative (seeded). Window = itself + the w before it (Mistral's reference code).</text>
 <text x="28" y="982" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">The state S is really d_v×d_k per head. For large n it is negligible, so a 3:1 hybrid keeps about 1/4 of the KV of full attention.</text></svg>

@@ -16,7 +16,7 @@ $$\hat A_i=\frac{r_i-\text{mean}(\lbrace r_1,\dots,r_G\rbrace)}{\text{std}(\lbra
 $$\mathcal L_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,\ \text{clip}(\rho_i,1-\epsilon,1+\epsilon)\hat A_i\big)\Big]-\beta\ D_{KL}(\pi_\theta\Vert\pi_{ref})$$
 这更便宜（没有价值网络），天然适合结果奖励（优势在一个样本的所有token间共享），而且稳定。
 
-**图 4-1　PPO、DPO、GRPO 各要把什么放进显存，GRPO 的"基线"从哪来？**　显存主要花在"要训练的模型"上。PPO 训练策略和价值两个模型，每参数共 36 字节。GRPO 去掉价值模型，改用同一道题 8 个回答的平均分作基线，显存减半。可一旦 8 个回答全对，优势全为 0，这一组就什么也学不到。
+**图 4-1　PPO、DPO、GRPO 各要把什么放进显存，GRPO 的"基线"从哪来？**　显存主要花在"要训练的模型"上。PPO 训练策略和价值两个模型，每参数共 36 字节。GRPO 去掉价值模型，改用同一道题 8 个回答的平均分作基线；再以程序验证器代替奖励模型，显存就减半。可一旦 8 个回答全对，优势全为 0，这一组就什么也学不到。
 
 ![图 4-1 PPO、DPO、GRPO 的显存与 GRPO 的组内基线](../figures/rl_memory.svg)
 
@@ -40,7 +40,7 @@ $$\mathcal L_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,\
 
 | 图中元素 | 含义 | 关键数字/说明 |
 |---|---|---|
-| A：橙色曲线 | ∇log π 前的系数随比率 ρ 的变化 | PPO、DAPO 在裁剪区内为 ρ，CISPO 为 min(ρ, 1.28) |
+| A：橙色曲线 | ∇log π 前的系数随比率 ρ 的变化 | PPO、DAPO 在被裁掉之前为 ρ，CISPO 为 min(ρ, 1.28) |
 | A：红色区域 | 被裁掉，梯度为 0 | A>0：ρ>1.2（PPO）、ρ>1.28（DAPO）；A<0：ρ<0.8 |
 | A：右列 | A<0 时 DAPO 与 PPO 完全相同 | DAPO 只放宽上界；A<0 时 PPO 没有上限 |
 | B：稀有 token | π旧 = 0.02：涨到哪里梯度停 | 0.024（+20%）与 0.0256（+28%）；CISPO 不停（箭头长度为示意） |
@@ -48,7 +48,7 @@ $$\mathcal L_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,\
 | C：100 根柱 | token 级比率，其中一个离群值为 3.0 | 被裁掉（A>0），或独占 3 倍权重（A<0） |
 | C：宽条 | GSPO 的序列比率，即几何平均 | $3^{1/100}$ = 1.011；裁剪区 0.9997–1.0004 |
 
-*依据：* 已记载：PPO 的裁剪目标；DAPO 的 0.2/0.28；CISPO 裁剪权重、截断其梯度且不设下界；GSPO 的序列比率与 3e-4/4e-4，以及论文所述"被裁的 token 比 GRPO 多约两个数量级，训练效率仍更高"。简化：只画单个 token 在 ∇log π 前的系数，优势大小取 1；只有同一批 rollout 用于多步更新时 ρ 才偏离 1。推断：CISPO 的上界 0.28 为示意，MiniMax-M1 未公布数值。来源：Schulman et al. 2017（arXiv:1707.06347）；Yu et al. 2025（arXiv:2503.14476）；MiniMax 2025（arXiv:2506.13585）；Qwen Team 2025（arXiv:2507.18071）。
+*依据：* 已记载：PPO 的裁剪目标；DAPO 的 0.2/0.28；CISPO 裁剪权重、截断其梯度且不设下界；GSPO 的序列比率与 3e-4/4e-4，以及论文所述"被裁的 token 比 GRPO 多约两个数量级，训练效率仍更高"。简化：只画单个 token 在 ∇log π 前的系数，优势大小取 1；只有同一批 rollout 用于多步更新时 ρ 才偏离 1。推断：CISPO 的封顶 1.28 为示意，MiniMax-M1 未公布数值。来源：Schulman et al. 2017（arXiv:1707.06347）；Yu et al. 2025（arXiv:2503.14476）；MiniMax 2025（arXiv:2506.13585）；Qwen Team 2025（arXiv:2507.18071）。
 
 **R1-Zero与R1。** **R1-Zero**在*没有SFT*的情况下直接对基座模型应用GRPO+RLVR——长CoT、反思和自我纠错纯粹从RL中*涌现*出来，证明推理可以在没有示范的情况下学会（尽管输出可读性/语言混杂受到影响）。**R1**在RL之前加入了少量**冷启动长CoT SFT**（并在最后加入面向通用对齐的RLHF阶段），以修复可读性并拓宽能力——这是生产配方。
 

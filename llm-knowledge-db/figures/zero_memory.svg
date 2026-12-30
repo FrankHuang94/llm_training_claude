@@ -39,7 +39,7 @@
 <text x="827" y="258" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">(no activations)</text>
 <path d="M0 314L1000 314" stroke="#CBD2D9" stroke-width="1.5" fill="none"/>
 <text x="28" y="352" font-size="21" font-weight="700" text-anchor="start" fill="#20262D">② What each GPU stores (64 GPUs in the example, 4 drawn)</text>
-<text x="28" y="380" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">Columns = the 16 bytes above, rows = the parameters cut into 4 shards. Filled = stored here; empty = fetched when needed.</text>
+<text x="28" y="380" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">Columns = the 16 bytes above, rows = the parameters cut into 4 shards. Filled = stored here; empty = kept on another GPU.</text>
 <text x="244" y="422" font-size="17" font-weight="600" text-anchor="middle" fill="#20262D">GPU 1</text>
 <text x="384" y="422" font-size="17" font-weight="600" text-anchor="middle" fill="#20262D">GPU 2</text>
 <text x="524" y="422" font-size="17" font-weight="600" text-anchor="middle" fill="#20262D">GPU 3</text>
@@ -308,9 +308,10 @@
 <rect x="714.5" y="467" width="6" height="11.2" rx="1" fill="#D5C5F4" stroke="#4E2F99" stroke-width="0.7" />
 <rect x="714.5" y="480" width="6" height="11.2" rx="1" fill="#D5C5F4" stroke="#4E2F99" stroke-width="0.7" />
 <rect x="714.5" y="493" width="6" height="11.2" rx="1" fill="#D5C5F4" stroke="#4E2F99" stroke-width="0.7" />
-<rect x="748" y="450" width="18.8" height="16" rx="1" fill="#4A86E8" stroke="#1F4F9E" stroke-width="0.8" />
-<rect x="766.8" y="450" width="18.8" height="16" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="0.8" />
-<rect x="785.5" y="450" width="112.5" height="16" rx="1" fill="#D5C5F4" stroke="#4E2F99" stroke-width="0.8" />
+<rect x="748" y="450" width="18.8" height="16" rx="0" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="766.8" y="450" width="18.8" height="16" rx="0" fill="#F2902F" stroke="none" stroke-width="0" />
+<rect x="785.5" y="450" width="112.5" height="16" rx="0" fill="#D5C5F4" stroke="none" stroke-width="0" />
+<rect x="748" y="450" width="150" height="16" rx="1" fill="none" stroke="#4E2F99" stroke-width="0.8" />
 <text x="906" y="464" font-size="18" font-weight="700" text-anchor="start" fill="#20262D">120 GB</text>
 <text x="748" y="488" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">16Ψ</text>
 <path d="M855.4 443L855.4 473" stroke="#C81E2B" stroke-width="2.2" fill="none"/>
@@ -579,9 +580,10 @@
 <rect x="714.5" y="565" width="6" height="11.2" rx="1" fill="#fff" stroke="#C9D0D7" stroke-width="0.7" />
 <rect x="714.5" y="578" width="6" height="11.2" rx="1" fill="#fff" stroke="#C9D0D7" stroke-width="0.7" />
 <rect x="714.5" y="591" width="6" height="11.2" rx="1" fill="#D5C5F4" stroke="#4E2F99" stroke-width="0.7" />
-<rect x="748" y="548" width="18.8" height="16" rx="1" fill="#4A86E8" stroke="#1F4F9E" stroke-width="0.8" />
-<rect x="766.8" y="548" width="18.8" height="16" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="0.8" />
-<rect x="785.5" y="548" width="1.8" height="16" rx="1" fill="#D5C5F4" stroke="#4E2F99" stroke-width="0.8" />
+<rect x="748" y="548" width="18.8" height="16" rx="0" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="766.8" y="548" width="18.8" height="16" rx="0" fill="#F2902F" stroke="none" stroke-width="0" />
+<rect x="785.5" y="548" width="1.8" height="16" rx="0" fill="#D5C5F4" stroke="none" stroke-width="0" />
+<rect x="748" y="548" width="39.3" height="16" rx="1" fill="none" stroke="#4E2F99" stroke-width="0.8" />
 <text x="795.3" y="562" font-size="18" font-weight="700" text-anchor="start" fill="#20262D">31.4 GB</text>
 <text x="748" y="586" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">4Ψ + 12Ψ/N</text>
 <text x="748" y="610" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">traffic 2Ψ, same as DP</text>
@@ -848,10 +850,11 @@
 <rect x="714.5" y="663" width="6" height="11.2" rx="1" fill="#fff" stroke="#C9D0D7" stroke-width="0.7" />
 <rect x="714.5" y="676" width="6" height="11.2" rx="1" fill="#fff" stroke="#C9D0D7" stroke-width="0.7" />
 <rect x="714.5" y="689" width="6" height="11.2" rx="1" fill="#D5C5F4" stroke="#4E2F99" stroke-width="0.7" />
-<rect x="748" y="646" width="18.8" height="16" rx="1" fill="#4A86E8" stroke="#1F4F9E" stroke-width="0.8" />
-<rect x="766.8" y="646" width="1.6" height="16" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="0.8" />
-<rect x="768.4" y="646" width="1.8" height="16" rx="1" fill="#D5C5F4" stroke="#4E2F99" stroke-width="0.8" />
-<text x="778.1" y="660" font-size="18" font-weight="700" text-anchor="start" fill="#20262D">16.6 GB</text>
+<rect x="748" y="646" width="18.8" height="16" rx="0" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="766.8" y="646" width="0.3" height="16" rx="0" fill="#F2902F" stroke="none" stroke-width="0" />
+<rect x="767" y="646" width="1.8" height="16" rx="0" fill="#D5C5F4" stroke="none" stroke-width="0" />
+<rect x="748" y="646" width="20.8" height="16" rx="1" fill="none" stroke="#4E2F99" stroke-width="0.8" />
+<text x="776.8" y="660" font-size="18" font-weight="700" text-anchor="start" fill="#20262D">16.6 GB</text>
 <text x="748" y="684" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">2Ψ + 14Ψ/N</text>
 <text x="748" y="708" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">traffic 2Ψ, same as DP</text>
 <text x="28" y="757" font-size="19" font-weight="700" text-anchor="start" fill="#20262D">ZeRO-3 / FSDP</text>
@@ -1117,10 +1120,11 @@
 <rect x="714.5" y="761" width="6" height="11.2" rx="1" fill="#fff" stroke="#C9D0D7" stroke-width="0.7" />
 <rect x="714.5" y="774" width="6" height="11.2" rx="1" fill="#fff" stroke="#C9D0D7" stroke-width="0.7" />
 <rect x="714.5" y="787" width="6" height="11.2" rx="1" fill="#D5C5F4" stroke="#4E2F99" stroke-width="0.7" />
-<rect x="748" y="744" width="1.6" height="16" rx="1" fill="#4A86E8" stroke="#1F4F9E" stroke-width="0.8" />
-<rect x="749.6" y="744" width="1.6" height="16" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="0.8" />
-<rect x="751.2" y="744" width="1.8" height="16" rx="1" fill="#D5C5F4" stroke="#4E2F99" stroke-width="0.8" />
-<text x="761" y="758" font-size="18" font-weight="700" text-anchor="start" fill="#20262D">1.9 GB</text>
+<rect x="748" y="744" width="0.3" height="16" rx="0" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="748.3" y="744" width="0.3" height="16" rx="0" fill="#F2902F" stroke="none" stroke-width="0" />
+<rect x="748.6" y="744" width="1.8" height="16" rx="0" fill="#D5C5F4" stroke="none" stroke-width="0" />
+<rect x="748" y="744" width="2.3" height="16" rx="1" fill="none" stroke="#4E2F99" stroke-width="0.8" />
+<text x="758.3" y="758" font-size="18" font-weight="700" text-anchor="start" fill="#20262D">1.9 GB</text>
 <text x="748" y="782" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">16Ψ/N</text>
 <text x="748" y="806" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">traffic 3Ψ (≈1.5×)</text>
 <text x="28" y="844" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">Grids drawn for 4 GPUs, memory computed for 64. Model states only: no activations or buffers. GB = 10⁹ bytes; an 80 GB card</text>

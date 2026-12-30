@@ -176,8 +176,8 @@ S.text(28, fy, tr(f"常写的 (p−1)/m = {P-1}/{M} = {100*(P-1)/M:.1f}% 是“�
        tr(17, 16), 600, fill=FORCE)
 S.text(28, fy + 27, tr(f"1F1B 不缩短气泡，只把 GPU 1 的在存激活从 m = {M} 份降到 p = {P} 份。",
                        f"1F1B does not shrink the bubble; it cuts the activations GPU 1 holds from m = {M} to p = {P}."), 17, 400)
-S.text(28, fy + 54, tr(f"交错 v = {V} 块：气泡降到 (p−1)/(v·m) = {100*(P-1)/(V*M):.2f}%，代价是段间通信 ×{V}，激活略增（{RUNS[2]['peak']:g} 份）。",
-                       f"Interleaving with v = {V} chunks: bubble (p−1)/(v·m) = {100*(P-1)/(V*M):.2f}%, at {V}× the traffic between stages and slightly more activations."), 17 if LANG == "zh" else 16, 400)
+S.text(28, fy + 54, tr(f"交错 v = {V} 块：气泡降到 (p−1)/(v·m) = {100*(P-1)/(V*M):.2f}%，代价是段间通信约 ×{V}，激活略增（{RUNS[2]['peak']:g} 份）。",
+                       f"Interleaving with v = {V} chunks: bubble (p−1)/(v·m) = {100*(P-1)/(V*M):.2f}%, for about {V}× the inter-stage traffic and more activations."), 17 if LANG == "zh" else 16, 400)
 S.foot(tr("模拟所得：固定顺序列表调度，忽略通信时间；前向:反向 = 1:2 为示意；交错按 Megatron-LM 的顺序。",
           "Simulated with a fixed-order list schedule that ignores communication time; the interleaved order is Megatron-LM's."), H - 40)
 S.foot(tr("“份” = 一个微批次流过整段层留下的激活。来源：Huang et al. 2019（GPipe）；Narayanan et al. 2021（1F1B、交错）。",

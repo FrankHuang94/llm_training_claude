@@ -157,5 +157,5 @@
 <text x="760" y="614" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">signal: 1 score per answer</text>
 <text x="760" y="638" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">right/wrong: ≤ 1 bit each</text>
 <path d="M0 772H1000" stroke="#CBD2D9" stroke-width="1.5"/>
-<text x="28" y="802" font-size="17" font-weight="700" text-anchor="start" fill="#20262D">Cost on Qwen3-8B: OPD 1,800 GPU-hours, AIME'24 score 74.4; RL 17,920 GPU-hours, 67.6</text>
+<text x="28" y="802" font-size="17" font-weight="700" text-anchor="start" fill="#20262D">Cost on Qwen3-8B: on-policy distillation 1,800 GPU-hours, AIME'24 74.4; RL 17,920 GPU-hours, 67.6</text>
 <text x="28" y="844" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">Assumed question, tokens and probabilities; score = log π_teacher − log π_student. Cost: Qwen3 report (arXiv:2505.09388), Table 21.</text></svg>

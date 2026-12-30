@@ -453,6 +453,6 @@
 <text x="763.9" y="816" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">light: 2nd chunk</text>
 <text x="28" y="854" font-size="16" font-weight="600" text-anchor="start" fill="#C81E2B">The usual (p−1)/m = 3/8 = 37.5% is idle ÷ useful compute; as a share of the step it is (p−1)/(m+p−1) = 27.3%.</text>
 <text x="28" y="881" font-size="17" font-weight="400" text-anchor="start" fill="#20262D">1F1B does not shrink the bubble; it cuts the activations GPU 1 holds from m = 8 to p = 4.</text>
-<text x="28" y="908" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">Interleaving with v = 2 chunks: bubble (p−1)/(v·m) = 18.75%, at 2× the traffic between stages and slightly more activations.</text>
+<text x="28" y="908" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">Interleaving with v = 2 chunks: bubble (p−1)/(v·m) = 18.75%, for about 2× the inter-stage traffic and more activations.</text>
 <text x="28" y="950" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">Simulated with a fixed-order list schedule that ignores communication time; the interleaved order is Megatron-LM's.</text>
 <text x="28" y="972" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">Activations: GPU 1, in units of one micro-batch through its whole stage. Sources: Huang et al. 2019; Narayanan et al. 2021.</text></svg>

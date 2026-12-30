@@ -1,8 +1,8 @@
 """How four kinds of attention "look at" the past: one causal sequence of 24 tokens, which keys does each read?
 Every count printed on the picture is computed below.
   Full causal attention: query i reads keys 1..i.
-  Sliding window (SWA): query i reads itself and the w keys before it (positions i-w..i, Mistral 7B paper and
-    reference code), so each layer reaches w further back and L layers reach L*w (Mistral 7B: w = 4,096).
+  Sliding window (SWA): query i reads itself and the w keys before it (positions i-w..i: text and reference
+    code of Mistral 7B, whose Figure 1 instead counts the token itself among the w), so each layer reaches w further back and L layers reach L*w (Mistral 7B: w = 4,096).
   Learned top-k sparse (DSA-like): a light indexer scores every past key, then the main attention reads only the
     k best. The scores here are seeded random numbers plus a bonus for three "important" tokens (illustrative).
     k = 2,048 is what DeepSeek-V3.2 uses (arXiv:2512.02556: "select 2048 key-value tokens for each query token").
@@ -170,7 +170,7 @@ for r, (lab, nread, nidx, txt, cache) in enumerate(rowsB):
     S.text(bx - 14, yy + 21, lab, 17, 600, "end")
     S.rect(bx, yy, bw, 28, "#FBFCFD", stroke="#E3E7EB", sw=1, rx=2)
     if nread:
-        S.rect(bx, yy, max(bw * nread / N_CTX, 2.5), 28, GREEN[1] if nread == N_CTX else GREEN[2], stroke=GREEN[2], sw=1, rx=1)
+        S.rect(bx, yy, max(bw * nread / N_CTX, 2.5), 28, GREEN[2] if nread == K_DSA else GREEN[1], stroke=GREEN[2], sw=1, rx=1)
     if nread == N_CTX:
         S.text(bx + bw - 10, yy + 20, txt, 17, 600, "end")
     else:
@@ -181,8 +181,8 @@ for r, (lab, nread, nidx, txt, cache) in enumerate(rowsB):
         S.text(bx + 30, yy + 48, tr(f"另：索引器给全部 {N_CTX:,} 个键打分（少头、FP8，很便宜）", f"+ indexer scores all {N_CTX:,} keys (few heads, FP8)"),
                16, 500, fill=TEAL[3])
 
-S.foot(tr("T=24、w=6、k=6 与 (c) 选中的键为示意（随机种子生成）。窗口按 Mistral 7B 论文 = 自身 + 前 w 个；4,096 与 4,097 之差在这里可忽略。",
-          "T=24, w=6, k=6 and the keys picked in (c) are illustrative (seeded). Window = itself + the w before it, as in the Mistral 7B paper."), H - 40)
+S.foot(tr("T=24、w=6、k=6 与 (c) 选中的键为示意（随机种子生成）。窗口 = 自身 + 前 w 个（同 Mistral 参考实现）；4,096 与 4,097 之差在这里可忽略。",
+          "T=24, w=6, k=6 and the keys picked in (c) are illustrative (seeded). Window = itself + the w before it (Mistral's reference code)."), H - 40)
 S.foot(tr("线性注意力的状态 S 实为每个头 d_v×d_k；n 很大时，线性层的固定状态可忽略，因此 3:1 混合的 KV 约为全注意力的 1/4。",
           "The state S is really d_v×d_k per head. For large n it is negligible, so a 3:1 hybrid keeps about 1/4 of the KV of full attention."))
 

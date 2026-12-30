@@ -29,7 +29,7 @@ Frontier models have hundreds of billions to trillions of parameters (open-weigh
 | Light cells | The second chunk of layers on each GPU when interleaved | half a stage each: forward 0.5, backward 1 slot |
 | Red line of text | What the usual $(p-1)/m$ measures | idle ÷ useful compute = 37.5%; as a share of the step, $(p-1)/(m+p-1)$ = 27.3% |
 
-*Basis:* Documented: the rules of GPipe, 1F1B (PipeDream-Flush) and interleaved 1F1B; interleaving cuts the bubble to $(p-1)/(vm)$ at v times the communication. Simplified: a fixed-order list schedule that ignores communication time, with an illustrative 1:2 forward-to-backward ratio. Inferred: the interleaved peak of 5.5 comes from simulating Megatron-LM's order (10 warm-up chunks plus 1 on the first GPU). Sources: Huang et al. 2019 (arXiv:1811.06965); Narayanan et al. 2021 (arXiv:2104.04473).
+*Basis:* Documented: the rules of GPipe, 1F1B (PipeDream-Flush) and interleaved 1F1B; interleaving cuts the bubble to $(p-1)/(vm)$ at about v times the communication. Simplified: a fixed-order list schedule that ignores communication time, with an illustrative 1:2 forward-to-backward ratio. Inferred: the interleaved peak of 5.5 comes from simulating Megatron-LM's order (10 warm-up chunks plus 1 on the first GPU). Sources: Huang et al. 2019 (arXiv:1811.06965); Narayanan et al. 2021 (arXiv:2104.04473).
 
 **Sequence/Context Parallelism (SP).** Shard along the sequence dimension (and the parts of attention/LayerNorm not covered by TP), crucial for long context; **Ring Attention** is a form of context parallelism.
 
@@ -43,7 +43,7 @@ Frontier models have hundreds of billions to trillions of parameters (open-weigh
 |---|---|---|
 | 16 byte cells at the top | Everything stored for one parameter during training | weights 2 + gradients 2 + fp32 master weights 4 + Adam $m$ 4 + $v$ 4 = 16 B; 1.12 TB for a 70B model |
 | Purple bracket (K = 12) | Optimizer state, including the fp32 master weights | 75% of the total, so ZeRO-1 splits it first |
-| 16×4 grid per GPU | Columns = the 16 bytes, rows = 4 shards of the parameters; filled = stored here, empty = fetched when needed | drawn for 4 GPUs: 64 cells for data parallelism, 28/22/16 for ZeRO-1/2/3 |
+| 16×4 grid per GPU | Columns = the 16 bytes, rows = 4 shards of the parameters; filled = stored here, empty = kept on another GPU (ZeRO-3 gathers the missing weights just before use) | drawn for 4 GPUs: 64 cells for data parallelism, 28/22/16 for ZeRO-1/2/3 |
 | Colored bars | Memory per GPU, to scale, for Ψ = 7.5B and N = 64 | 120 / 31.4 / 16.6 / 1.9 GB |
 | Formulas | Bytes per GPU | $16\Psi$, $4\Psi+12\Psi/N$, $2\Psi+14\Psi/N$, $16\Psi/N$ |
 | Traffic | Elements each GPU sends per step | $2\Psi$ for data parallelism, ZeRO-1 and ZeRO-2; $3\Psi$ for ZeRO-3 (about 1.5×: weights are gathered once forward, once backward) |

@@ -5,7 +5,8 @@ Both rows are computed with the Gated DeltaNet update (Yang et al. 2024, arXiv:2
 Top: d_k = d_v = 4, keys = standard basis (orthonormal) so every key owns one column; alpha = beta = 1.
 Bottom: d = 16, 200 writes of seeded random unit-norm keys (not orthogonal) and unit-norm values;
 recall error of the latest write ||S_t k_t - v_t|| and the Frobenius norm of S_t.
-Equilibrium for isotropic unit keys, unit values, alpha = 1:  E||S||_F^2 -> beta*d/(2-beta)."""
+Equilibrium for isotropic unit keys, unit values, alpha = 1:  E||S||_F^2 -> beta*d/(2-beta).
+Without key normalization the size varies widely between runs, so the text quotes the median of 2,000 runs."""
 import math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit"))
@@ -51,7 +52,14 @@ def run(beta=None, alpha=1.0, keys=K):
 
 R = {"add": run(None), "d1": run(1.0), "d5": run(0.5)}
 eq = {b: math.sqrt(b * d / (2 - b)) for b in (1.0, 0.5)}
-_, fro_raw = run(0.5, keys=rng.normal(size=(T, d)))       # keys NOT normalized
+raw20 = []                                                # keys NOT normalized: ||S||_F after 20 writes, 2,000 runs
+for s in range(2000):
+    r_, S_ = np.random.default_rng(10_000 + s), np.zeros((d, d))
+    for _ in range(20):
+        k_, v_ = r_.normal(size=d), r_.normal(size=d)
+        S_ = S_ - 0.5 * np.outer(S_ @ k_, k_) + 0.5 * np.outer(v_ / np.linalg.norm(v_), k_)
+    raw20.append(np.linalg.norm(S_))
+raw20 = float(np.median(raw20))
 Sa = np.zeros((d, d)); adv = []                           # adversarial keys, alpha = beta = 1
 for t in range(T):
     U, s, Vt = np.linalg.svd(Sa)
@@ -150,7 +158,7 @@ for x0, title, y0v, y1v, ticks, idx in panels:
     for key in ("add", "d5", "d1"):
         S.curve([(X(t + 1), Y(min(y1v, v))) for t, v in enumerate(R[key][idx])], cols[key], 2.2)
     if idx == 0:
-        S.text(X(8), Y(4.4), tr("加性：越写越错", "additive: worse with every write"), 16, 700, "start", FORCE, halo=True)
+        S.text(X(8), Y(4.4), tr("加性：误差越积越大", "additive: the error keeps growing"), 16, 700, "start", FORCE, halo=True)
         S.text(x0 + cw + 8, Y(R["d5"][0][150:].mean()) + 2, tr(f"β=0.5：{R['d5'][0][100:].mean():.2f}", f"β=0.5: {R['d5'][0][100:].mean():.2f}"), 16, 600, fill=C["teacher"][3])
         S.text(x0 + cw + 8, Y(0) + 5, tr("β=1：0", "β=1: 0"), 16, 600, fill=GREEN[3])
     else:
@@ -158,8 +166,8 @@ for x0, title, y0v, y1v, ticks, idx in panels:
         S.text(X(196), Y(eq[1.0]) - 12, tr(f"delta β=1：稳定在 ≈{eq[1.0]:.0f} = √d", f"delta β=1: settles at ≈{eq[1.0]:.0f} = √d"), 16, 600, "end", GREEN[3], halo=True)
         S.text(X(196), Y(eq[0.5]) + 24, tr(f"β=0.5：≈{eq[0.5]:.1f}", f"β=0.5: ≈{eq[0.5]:.1f}"), 16, 600, "end", C["teacher"][3], halo=True)
 
-e10 = math.floor(math.log10(fro_raw[19]))
-raw = f"{fro_raw[19] / 10**e10:.0f}×{pow10(e10)}"
+e10 = math.floor(math.log10(raw20))
+raw = f"{raw20 / 10**e10:.0f}×{pow10(e10)}"
 S.text(28, 950, tr(f"有界的条件：键要 L2 归一化（不归一化时 β=0.5、20 步后 ‖S‖ ≈ {raw}）；α = 1 时，刻意挑选的键仍能让 ‖S‖ 按 √t 涨，",
                    f"To stay bounded: L2-normalize the keys (else ‖S‖ ≈ {raw} after 20 writes at β=0.5) and decay with α < 1,"), 16, 500)
 S.text(28, 972, tr("严格有界要靠衰减 α < 1（此时 ‖S‖ ≤ β·max‖v‖ /(1−α)）。虚线为平衡值 √(βd/(2−β))。随机种子 7，计算所得。",

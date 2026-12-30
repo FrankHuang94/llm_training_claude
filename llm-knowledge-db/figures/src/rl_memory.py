@@ -93,7 +93,7 @@ for (name, slots), y in zip(METHODS, rows_y):
         for k, t in enumerate(tr(("更好 y_w", "更差 y_l"), ("better y_w", "worse y_l"))):
             S.rect(rx, y + k * 23, 124, 21, tan[0], tan[2], 1, 3)
             S.text(rx + 8, y + 15 + k * 23, t, 16, 500, fill=tan[3])
-        S.text(rx + tr(0, 12), y - 10, tr("离线偏好对", "offline pairs"), 17, 700, fill=tan[3])
+        S.text(rx + 124, y - 10, tr("离线偏好对", "offline pairs"), 17, 700, "end", tan[3])
     else:  # rule-based verifier: a small program, not a model
         S.rect(rx, y, 130, bh, "#F6F8FA", gray[2], 1.2, 4)
         S.rect(rx, y, 130, 10, gray[0], gray[2], 1, 2)
@@ -101,7 +101,7 @@ for (name, slots), y in zip(METHODS, rows_y):
             S.raw(f'<circle cx="{rx + 8 + 7 * k}" cy="{y + 5}" r="2" fill="{gray[2]}"/>')
         S.raw(f'<text x="{rx + 8}" y="{y + 33}" font-size="16" font-family="DejaVu Sans Mono, monospace" '
               f'fill="{INK}">ans==42→1/0</text>')
-        S.text(rx + tr(0, 12), y - 10, tr("验证器（程序）", "verifier (code)"), 17, 700, fill=gray[3])
+        S.text(rx + 130, y - 10, tr("验证器（程序）", "verifier"), 17, 700, "end", gray[3])
 
 # legend
 ly = 448

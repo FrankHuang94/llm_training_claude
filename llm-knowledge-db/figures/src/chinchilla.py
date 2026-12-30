@@ -4,7 +4,8 @@ L(N,D) = E + A/N^a + B/D^b with 6ND = C, for two published parameter sets:
          0.34 and 0.28; the values used here are the unrounded ones in a comment of its arXiv TeX source. Check: they put
          the optimum at Gopher's budget (5.76e23 FLOPs) at 40B parameters, the number the paper states. With the rounded
          exponents the same formula gives 32B there, and 41B / 98 tokens per parameter at 1e24.
-  REFIT  Besiroglu et al. 2024 (Epoch AI, arXiv:2404.10102), Table 1: same data and form, optimizer run to convergence.
+  REFIT  Besiroglu et al. 2024 (Epoch AI, arXiv:2404.10102), Table 1: same form, fitted to convergence on 240 runs that
+         they read off the paper's Figure 4 (the paper used more than 400).
 The 20-tokens-per-parameter rule (Approaches 1 and 2 of the paper) is drawn for comparison."""
 import math, os, sys
 import numpy as np

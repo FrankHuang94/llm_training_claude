@@ -79,8 +79,8 @@ S.text(row_end + 18, ry + 82, tr("（不含激活）", "(no activations)"), 16, 
 by = 340
 S.line(0, by - 26, W, by - 26, "#CBD2D9", 1.5)
 S.text(28, by + 12, tr("② 数据并行时每张卡存什么（实际 64 张，图中只画 4 张）", "② What each GPU stores (64 GPUs in the example, 4 drawn)"), 21, 700)
-S.text(28, by + 40, tr("方格：16 列 = 上面的 16 个字节，4 行 = 参数平均分成 4 段。实心 = 本卡保存；空心 = 不存，用时向别的卡要。",
-                       "Columns = the 16 bytes above, rows = the parameters cut into 4 shards. Filled = stored here; empty = fetched when needed."),
+S.text(28, by + 40, tr("方格：16 列 = 上面的 16 个字节，4 行 = 参数平均分成 4 段。实心 = 本卡保存；空心 = 存在别的卡上。",
+                       "Columns = the 16 bytes above, rows = the parameters cut into 4 shards. Filled = stored here; empty = kept on another GPU."),
        16, 400, fill=SOFT)
 gx0, cardw, cardgap = 178, 132, 8
 gw, gh = 7.2, 13             # one grid cell
@@ -112,8 +112,9 @@ for i, (name, sub, split, _, ftxt, comm, ctxt) in enumerate(STRATS):
     xb = mx0                    # memory bar, stacked by role, to scale
     for role, part in zip(("weights", "signal", "optim"), parts[i]):
         wpx = part / GB * scale
-        S.rect(xb, y + 8, max(wpx, 1.6), 16, C[role][1] if role != "optim" else C[role][0], stroke=C[role][2], sw=0.8, rx=1)
-        xb += max(wpx, 1.6)
+        S.rect(xb, y + 8, wpx, 16, C[role][1] if role != "optim" else C[role][0], stroke="none", sw=0, rx=0)
+        xb += wpx
+    S.rect(mx0, y + 8, xb - mx0, 16, "none", stroke=C["optim"][2], sw=0.8, rx=1)
     v = mem[i] / GB
     S.text(xb + 8, y + 22, f"{v:.1f} GB" if v < 100 else f"{v:.0f} GB", 18, 700)
     S.text(mx0, y + 46, ftxt, 16, 500, fill=SOFT)

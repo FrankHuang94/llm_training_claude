@@ -42,15 +42,15 @@ S = Fig(W, H, "clp", tr("裁剪决定谁还能学：PPO、DAPO、CISPO 与 GSPO"
         tr("A：三种目标函数下，一个 token 的梯度权重随概率比 ρ 的变化，分优势为正和为负两种情况；红色区域表示梯度为 0。B：概率 0.02 的稀有 token 与 0.9 的常见 token 在一轮更新中最多能涨到多少。C：GSPO 把 100 个 token 的比率合成一个序列比率。",
            "A: gradient weight of one token against the probability ratio ρ under three objectives, for positive and negative advantage; red areas have zero gradient. B: how far a rare token (probability 0.02) and a common one (0.9) can rise in one round. C: GSPO merges the ratios of 100 tokens into one sequence ratio."))
 S.heading(tr("裁剪决定谁还能学：PPO、DAPO、CISPO 与 GSPO", "Clipping decides who can still learn: PPO, DAPO, CISPO, GSPO"),
-          tr("ρ = π新/π旧：这一轮更新把某个 token 的概率放大了几倍。越出裁剪区，PPO 就不再给它梯度。",
-             "ρ = π_new/π_old: how far this round moved a token's probability. Outside the clip range PPO gives no gradient."))
+          tr("ρ = π新/π旧：这一轮更新把某个 token 的概率放大了几倍。被推过裁剪界之后，PPO 就不再给它梯度。",
+             "ρ = π_new/π_old: how far this round moved a token's probability. Once pushed past the clip bound, it gets no gradient."))
 org, gray, blue = C["signal"], C["idle"], C["weights"]
 
 # ================= A: small multiples
 S.text(28, 112, tr("A　每个 token 的梯度权重（∇log π 前的系数，取 |A| = 1）", "A. Gradient weight of one token (the factor in front of ∇log π, with |A| = 1)"), 19, 700)
 cols = [(150, 1, tr("A > 0：想把这个 token 推高", "A > 0: push this token up")), (590, -1, tr("A < 0：想把它压低", "A < 0: push it down"))]
 CW, CH, RHO0, RHO1, WMAX = 390, 86, 0.5, 1.6, 1.7
-rows = [("PPO", "ε = 0.2", 160), ("DAPO", "ε 0.2 / 0.28", 280), ("CISPO", tr("上界 0.28 示意", "cap illustrative"), 400)]
+rows = [("PPO", "ε = 0.2", 160), ("DAPO", "ε 0.2 / 0.28", 280), ("CISPO", tr("封顶为示意", "cap illustrative"), 400)]
 X = lambda x0, r: x0 + CW * (r - RHO0) / (RHO1 - RHO0)
 for x0, sg, t in cols:
     S.text(x0, 144, t, 17, 700)
@@ -185,8 +185,8 @@ S.text(cx0, 876, tr(f"论文的序列裁剪区只有 {1-GSPO_LO:.4f}–{1+GSPO_H
 S.text(cx0, 900, tr("整条一起留或一起裁（此例 A>0 整条裁掉）", "whole answer is kept or cut (here cut if A > 0)"), 16, 500)
 S.text(cx0, 924, tr("被裁 token 比 GRPO 多两个数量级，训练效率仍更高", "~100× more clipped than GRPO, still more efficient"), 16, 500, fill=SOFT)
 
-S.foot(tr("计算所得，不是训练记录。DAPO 的 0.2/0.28 与 GSPO 的 3e-4/4e-4 取自各自论文；CISPO 上界 0.28 为示意，MiniMax-M1",
-          "Computed, not a training log. DAPO's 0.2/0.28 and GSPO's 3e-4/4e-4 are from their papers. CISPO's cap 0.28 is illustrative:"), H - 42)
+S.foot(tr("计算所得，不是训练记录。DAPO 的 0.2/0.28 与 GSPO 的 3e-4/4e-4 取自各自论文；CISPO 的封顶 1.28 为示意，MiniMax-M1",
+          "Computed, not a training log. DAPO's 0.2/0.28 and GSPO's 3e-4/4e-4 are from their papers. CISPO's cap of 1.28 is illustrative:"), H - 42)
 S.foot(tr("不设下界、只调上界。ρ 只在同一批 rollout 上多步更新时偏离 1；稀有 token 每轮最多涨 ×(1+ε)，下一轮再以新概率为基准。",
           "MiniMax-M1 has no lower bound and tunes only the upper one. ρ leaves 1 only when a batch of rollouts is reused for several steps."))
 
