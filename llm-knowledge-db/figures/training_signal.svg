@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 862" role="img" aria-label="One question and one 10-token answer. SFT learns from tokens the teacher wrote, so one slip at inference leads into prefixes the student never practiced. In on-policy distillation the student writes and the teacher scores every token, penalizing only the slip. In RL the student also writes but gets a single score, spread over all tokens." font-family="Inter, Helvetica, Arial, Liberation Sans, Roboto, Noto Sans, sans-serif"><title>Where the training signal comes from: SFT, on-policy distillation, RL</title><defs></defs><rect width="1000" height="862" fill="#fff"/><text x="28" y="40" font-size="25" font-weight="700" text-anchor="start" fill="#20262D">Where the signal comes from: SFT, on-policy distillation, RL</text>
+<text x="28" y="70" font-size="17" font-weight="400" text-anchor="start" fill="#46505B">One question, 3×4+5=?, one 10-token answer; the student miscopies 4 as 5 at token 3 (illustrative).</text>
+<path d="M748 100L748 764" stroke="#CBD2D9" stroke-width="1.2" fill="none"/>
+<text x="28" y="112" font-size="20" font-weight="700" text-anchor="start" fill="#20262D">① SFT (offline distillation): copy what the teacher wrote</text>
+<text x="28" y="151" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">training</text>
+<rect x="110" y="128" width="82" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="151" y="151" font-size="16" font-weight="600" text-anchor="middle" fill="#8A5A2B">3×4+5=?</text>
+<rect x="204" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="225" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">3</text>
+<rect x="252" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="273" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">×</text>
+<rect x="300" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="321" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">4</text>
+<rect x="348" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="369" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">=</text>
+<rect x="396" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="417" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">12</text>
+<rect x="444" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="465" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">+</text>
+<rect x="492" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="513" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">5</text>
+<rect x="540" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="561" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">=</text>
+<rect x="588" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="609" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">17</text>
+<rect x="636" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="657" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">.</text>
+<path d="M225 164L225 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M273 164L273 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M321 164L321 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M369 164L369 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M417 164L417 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M465 164L465 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M513 164L513 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M561 164L561 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M609 164L609 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M657 164L657 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M225 172L657 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<text x="204" y="194" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">10 teacher tokens, each a target to copy, on the teacher's own prefix</text>
+<text x="28" y="237" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">inference</text>
+<rect x="110" y="214" width="82" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="151" y="237" font-size="16" font-weight="600" text-anchor="middle" fill="#8A5A2B">3×4+5=?</text>
+<rect x="204" y="214" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="225" y="237" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">3</text>
+<rect x="252" y="214" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="273" y="237" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">×</text>
+<rect x="300" y="214" width="42" height="34" rx="4" fill="#f7dfe1" stroke="#C81E2B" stroke-width="1.6" />
+<text x="321" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#C81E2B">5</text>
+<rect x="348" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="369" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">=</text>
+<rect x="396" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="417" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">15</text>
+<rect x="444" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="465" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">+</text>
+<rect x="492" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="513" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">5</text>
+<rect x="540" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="561" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">=</text>
+<rect x="588" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="609" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">20</text>
+<rect x="636" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="657" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">.</text>
+<text x="204" y="274" font-size="16" font-weight="600" text-anchor="start" fill="#C81E2B">after one slip, every prefix is one it never saw in training → 20</text>
+<text x="204" y="298" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">exposure bias: it never practiced recovering from its own mistakes</text>
+<text x="760" y="138" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">written by: the teacher</text>
+<text x="760" y="162" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">signal: 1 target per token</text>
+<text x="760" y="186" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">off-policy: not its own path</text>
+<path d="M0 316H1000" stroke="#CBD2D9" stroke-width="1.5"/>
+<text x="28" y="346" font-size="20" font-weight="700" text-anchor="start" fill="#20262D">② On-policy distillation: student writes, teacher scores each token</text>
+<text x="28" y="385" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">student</text>
+<rect x="110" y="362" width="82" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="151" y="385" font-size="16" font-weight="600" text-anchor="middle" fill="#8A5A2B">3×4+5=?</text>
+<rect x="204" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="225" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">3</text>
+<rect x="252" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="273" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">×</text>
+<rect x="300" y="362" width="42" height="34" rx="4" fill="#f7dfe1" stroke="#C81E2B" stroke-width="1.6" />
+<text x="321" y="385" font-size="17" font-weight="700" text-anchor="middle" fill="#C81E2B">5</text>
+<rect x="348" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="369" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">=</text>
+<rect x="396" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="417" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">15</text>
+<rect x="444" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="465" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">+</text>
+<rect x="492" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="513" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">5</text>
+<rect x="540" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="561" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">=</text>
+<rect x="588" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="609" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">20</text>
+<rect x="636" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="657" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">.</text>
+<text x="28" y="431" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">teacher's score</text>
+<path d="M198 426L684 426" stroke="#20262D" stroke-width="1.2" fill="none"/>
+<rect x="210" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="258" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="306" y="426" width="30" height="47.9" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="354" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="402" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="450" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="498" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="546" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="594" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="642" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<text x="350" y="469.9" font-size="16" font-weight="700" text-anchor="start" fill="#1A7176">−3.0</text>
+<text x="396" y="450" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">the other 9: +0.01 to +0.11, almost 0</text>
+<text x="204" y="498" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">Scored on the student's own prefix: only the slip is punished</text>
+<text x="760" y="372" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">written by: the student</text>
+<text x="760" y="396" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">signal: 1 score per token</text>
+<text x="760" y="420" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">needs teacher probabilities</text>
+<path d="M0 534H1000" stroke="#CBD2D9" stroke-width="1.5"/>
+<text x="28" y="564" font-size="20" font-weight="700" text-anchor="start" fill="#20262D">③ RL (verifiable reward): the student writes and gets one score</text>
+<text x="28" y="603" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">student</text>
+<rect x="110" y="580" width="82" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="151" y="603" font-size="16" font-weight="600" text-anchor="middle" fill="#8A5A2B">3×4+5=?</text>
+<rect x="204" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="225" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">3</text>
+<rect x="252" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="273" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">×</text>
+<rect x="300" y="580" width="42" height="34" rx="4" fill="#f7dfe1" stroke="#C81E2B" stroke-width="1.6" />
+<text x="321" y="603" font-size="17" font-weight="700" text-anchor="middle" fill="#C81E2B">5</text>
+<rect x="348" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="369" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">=</text>
+<rect x="396" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="417" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">15</text>
+<rect x="444" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="465" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">+</text>
+<rect x="492" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="513" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">5</text>
+<rect x="540" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="561" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">=</text>
+<rect x="588" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="609" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">20</text>
+<rect x="636" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="657" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">.</text>
+<rect x="688" y="580" width="40" height="34" rx="4" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="708" y="603" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">r=0</text>
+<text x="686" y="572" font-size="16" font-weight="600" text-anchor="start" fill="#B45A00">20≠17</text>
+<text x="28" y="660" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">advantage</text>
+<text x="28" y="680" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">per token</text>
+<path d="M708 614L708 636L225 636" fill="none" stroke="#fff" stroke-width="6.2"/><path d="M225 630.6L216 636L225 641.4Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M708 614L708 636L225 636" fill="none" stroke="#A85400" stroke-width="2.2"/><path d="M225 630.6L216 636L225 641.4Z" fill="#A85400"/>
+<path d="M198 648L684 648" stroke="#20262D" stroke-width="1.2" fill="none"/>
+<rect x="210" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="258" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="306" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="354" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="402" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="450" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="498" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="546" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="594" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="642" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="688" y="662.5" font-size="16" font-weight="700" text-anchor="start" fill="#B45A00">−0.77</text>
+<text x="204" y="698" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">3 of the 8 answers in its group are right → Â = −0.77 for all 10 tokens</text>
+<text x="204" y="722" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">correct tokens get pushed down too, until many samples average out</text>
+<text x="760" y="590" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">written by: the student</text>
+<text x="760" y="614" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">signal: 1 score per answer</text>
+<text x="760" y="638" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">right/wrong: ≤ 1 bit each</text>
+<path d="M0 772H1000" stroke="#CBD2D9" stroke-width="1.5"/>
+<text x="28" y="802" font-size="17" font-weight="700" text-anchor="start" fill="#20262D">Cost on Qwen3-8B: OPD 1,800 GPU-hours, AIME'24 score 74.4; RL 17,920 GPU-hours, 67.6</text>
+<text x="28" y="844" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">Assumed question, tokens and probabilities; score = log π_teacher − log π_student. Cost: Qwen3 report (arXiv:2505.09388), Table 21.</text></svg>

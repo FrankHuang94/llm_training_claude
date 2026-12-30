@@ -1,6 +1,6 @@
 # 大语言模型训练知识库（LLM Training Knowledge Database）
 
-> **最后更新：** 2026-12-03
+> **最后更新：** 2026-12-30
 > **用途：** 一套结构化、博士水平的研究参考与技术面试准备资料，覆盖大语言模型训练的完整生命周期——基础、数据、预训练、后训练、推理、对齐、效率、多模态、实验室战略与新兴前沿。
 > **目标读者：** 以 OpenAI、Anthropic、Google DeepMind、Meta AI、DeepSeek、Mistral、xAI 等机构研究/工程岗位为目标的计算机科学五年级博士生。
 > **译本说明：** 本目录为英文原版 [`../llm-knowledge-db/`](../llm-knowledge-db/) 的简体中文参考译本，仅供参考；如有歧义，以英文原版为准。术语译法见 [`GLOSSARY.md`](GLOSSARY.md)。
@@ -112,6 +112,25 @@
 
 ---
 
+## 图解
+13 幅图解紧跟在它们所解释的概念之后。每幅图都由一个小模型算出，或按公开数据绘制，并附有图例说明与来源。
+
+| 图 | 内容 | 主题文件 |
+|---|---|---|
+| [1-1](figures/kv_cache.svg) | 同一模型在 MHA、GQA、MQA、MLA 下的 KV 缓存 | [`00_foundations/01_attention_mechanisms.md`](00_foundations/01_attention_mechanisms.md) |
+| [1-2](figures/delta_rule.svg) | 同一个键写两次：加性规则 vs delta 规则 | [`00_foundations/01_attention_mechanisms.md`](00_foundations/01_attention_mechanisms.md) |
+| [1-3](figures/attention_patterns.svg) | 全注意力、滑动窗口、top-k 稀疏、线性注意力各读哪些过去的键 | [`00_foundations/01_attention_mechanisms.md`](00_foundations/01_attention_mechanisms.md) |
+| [1-4](figures/chinchilla.svg) | 固定算力下模型该多大 | [`00_foundations/04_scaling_laws.md`](00_foundations/04_scaling_laws.md) |
+| [3-1](figures/pipeline_bubble.svg) | GPipe、1F1B 与交错调度下的流水线气泡 | [`02_pretraining/01_distributed_training.md`](02_pretraining/01_distributed_training.md) |
+| [3-2](figures/zero_memory.svg) | 每个参数 16 字节，以及 ZeRO 切掉了什么 | [`02_pretraining/01_distributed_training.md`](02_pretraining/01_distributed_training.md) |
+| [3-3](figures/fp4_blocks.svg) | MXFP4 与 NVFP4 量化同一组 32 个数 | [`02_pretraining/04_mixed_precision_and_quantization.md`](02_pretraining/04_mixed_precision_and_quantization.md) |
+| [4-1](figures/rl_memory.svg) | PPO、DPO、GRPO 的显存占用与 GRPO 的基线 | [`03_posttraining/06_GRPO_and_RLVR.md`](03_posttraining/06_GRPO_and_RLVR.md) |
+| [4-2](figures/clipping.svg) | PPO、DAPO、CISPO、GSPO 的裁剪下哪些 token 还能学 | [`03_posttraining/06_GRPO_and_RLVR.md`](03_posttraining/06_GRPO_and_RLVR.md) |
+| [5-1](figures/metr_horizon.svg) | METR 时间跨度：50% vs 80%，以及 15 个模型的趋势 | [`04_reasoning_and_agents/06_agentic_coding_and_computer_use.md`](04_reasoning_and_agents/06_agentic_coding_and_computer_use.md) |
+| [6-1](figures/tiered_release.svg) | 同一套权重、两档防护 | [`05_alignment_and_safety/06_frontier_safety_frameworks_and_governance.md`](05_alignment_and_safety/06_frontier_safety_frameworks_and_governance.md) |
+| [7-1](figures/training_signal.svg) | SFT、同策略蒸馏与强化学习的训练信号 | [`06_efficiency/03_knowledge_distillation.md`](06_efficiency/03_knowledge_distillation.md) |
+| [7-2](figures/speculative.svg) | 投机解码每次前向前进几个 token | [`06_efficiency/04_speculative_decoding.md`](06_efficiency/04_speculative_decoding.md) |
+
 ## 面试准备推荐阅读顺序
 
 0. **最新动态**（`WHATS_NEW_2026.md`）——如果你读过旧版本，请从这里开始。
@@ -127,4 +146,5 @@
 ## 约定
 - 数学公式采用 LaTeX 风格的行内 `$...$` 与独立 `$$...$$` 记法。
 - 论文引用注明作者、年份，并尽可能给出 arXiv 编号。
-- 内容反映截至 2026 年 12 月初的公开信息（2026-11-04 进行了大规模更新；2026-12-03 进行了增量更新）。每个文件的**最后更新**日期表示其内容最近一次变动的时间——2026 年 11 月没有实质性新闻的文件仍保留 2026-11-04。厂商自报的基准数字均已注明；来源较弱的条目已作审慎表述。
+- 图解由 [`../llm-knowledge-db/figures/src/`](../llm-knowledge-db/figures/src/) 中的脚本生成；运行 `python3 llm-knowledge-db/figures/src/draw_all.py` 可用同一套计算重画中英文两个版本。
+- 内容反映截至 2026 年 12 月初的公开信息（2026-11-04 进行了大规模更新；2026-12-03 进行了增量更新；2026-12-30 加入图解，并对照一手来源核对了相关正文）。每个文件的**最后更新**日期表示其内容最近一次变动的时间——2026 年 11 月没有实质性新闻的文件仍保留 2026-11-04。厂商自报的基准数字均已注明；来源较弱的条目已作审慎表述。

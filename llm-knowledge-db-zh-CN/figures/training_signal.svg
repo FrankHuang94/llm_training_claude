@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 862" role="img" aria-label="同一道题、同一个 10 个 token 的回答。SFT 在教师写的 token 上学，推断时学生一旦抄错就进入没练过的前缀；同策略蒸馏让学生自己写，教师对每个 token 打分，只重罚抄错的那个；强化学习也让学生自己写，但最后只得到一个分数，平摊给所有 token。" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, Noto Sans, sans-serif"><title>训练信号从哪来：SFT、同策略蒸馏、强化学习</title><defs></defs><rect width="1000" height="862" fill="#fff"/><text x="28" y="40" font-size="25" font-weight="700" text-anchor="start" fill="#20262D">训练信号从哪来：SFT、同策略蒸馏、强化学习</text>
+<text x="28" y="70" font-size="17" font-weight="400" text-anchor="start" fill="#46505B">同一道题 3×4+5=?、同一个 10 个 token 的回答；学生在第 3 个 token 把 4 抄成 5（示意）。</text>
+<path d="M756 100L756 764" stroke="#CBD2D9" stroke-width="1.2" fill="none"/>
+<text x="28" y="112" font-size="20" font-weight="700" text-anchor="start" fill="#20262D">① SFT（离线蒸馏）：照抄教师写好的答案</text>
+<text x="28" y="151" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">训练时</text>
+<rect x="110" y="128" width="82" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="151" y="151" font-size="16" font-weight="600" text-anchor="middle" fill="#8A5A2B">3×4+5=?</text>
+<rect x="204" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="225" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">3</text>
+<rect x="252" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="273" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">×</text>
+<rect x="300" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="321" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">4</text>
+<rect x="348" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="369" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">=</text>
+<rect x="396" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="417" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">12</text>
+<rect x="444" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="465" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">+</text>
+<rect x="492" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="513" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">5</text>
+<rect x="540" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="561" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">=</text>
+<rect x="588" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="609" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">17</text>
+<rect x="636" y="128" width="42" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="657" y="151" font-size="17" font-weight="600" text-anchor="middle" fill="#8A5A2B">。</text>
+<path d="M225 164L225 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M273 164L273 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M321 164L321 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M369 164L369 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M417 164L417 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M465 164L465 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M513 164L513 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M561 164L561 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M609 164L609 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M657 164L657 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<path d="M225 172L657 172" stroke="#B5875A" stroke-width="1.6" fill="none"/>
+<text x="204" y="194" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">教师写的 10 个 token，每个都是可抄的标准答案；前缀永远是教师的</text>
+<text x="28" y="237" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">推断时</text>
+<rect x="110" y="214" width="82" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="151" y="237" font-size="16" font-weight="600" text-anchor="middle" fill="#8A5A2B">3×4+5=?</text>
+<rect x="204" y="214" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="225" y="237" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">3</text>
+<rect x="252" y="214" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="273" y="237" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">×</text>
+<rect x="300" y="214" width="42" height="34" rx="4" fill="#f7dfe1" stroke="#C81E2B" stroke-width="1.6" />
+<text x="321" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#C81E2B">5</text>
+<rect x="348" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="369" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">=</text>
+<rect x="396" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="417" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">15</text>
+<rect x="444" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="465" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">+</text>
+<rect x="492" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="513" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">5</text>
+<rect x="540" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="561" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">=</text>
+<rect x="588" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="609" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">20</text>
+<rect x="636" y="214" width="42" height="34" rx="4" fill="#fbeff0" stroke="#C81E2B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="657" y="237" font-size="17" font-weight="700" text-anchor="middle" fill="#20262D">。</text>
+<text x="204" y="274" font-size="16" font-weight="600" text-anchor="start" fill="#C81E2B">学生一抄错，后面全是训练里没见过的前缀 → 一路错到 20</text>
+<text x="204" y="298" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">暴露偏差：从没练过从自己的错误里恢复</text>
+<text x="768" y="138" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">谁写的：教师</text>
+<text x="768" y="162" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">信号：每 token 1 个目标</text>
+<text x="768" y="186" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">异策略：学的不是自己的轨迹</text>
+<path d="M0 316H1000" stroke="#CBD2D9" stroke-width="1.5"/>
+<text x="28" y="346" font-size="20" font-weight="700" text-anchor="start" fill="#20262D">② 同策略蒸馏（OPD）：学生自己写，教师逐 token 打分</text>
+<text x="28" y="385" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">学生写</text>
+<rect x="110" y="362" width="82" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="151" y="385" font-size="16" font-weight="600" text-anchor="middle" fill="#8A5A2B">3×4+5=?</text>
+<rect x="204" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="225" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">3</text>
+<rect x="252" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="273" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">×</text>
+<rect x="300" y="362" width="42" height="34" rx="4" fill="#f7dfe1" stroke="#C81E2B" stroke-width="1.6" />
+<text x="321" y="385" font-size="17" font-weight="700" text-anchor="middle" fill="#C81E2B">5</text>
+<rect x="348" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="369" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">=</text>
+<rect x="396" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="417" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">15</text>
+<rect x="444" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="465" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">+</text>
+<rect x="492" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="513" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">5</text>
+<rect x="540" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="561" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">=</text>
+<rect x="588" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="609" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">20</text>
+<rect x="636" y="362" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="657" y="385" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">。</text>
+<text x="28" y="431" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">教师打分</text>
+<path d="M198 426L684 426" stroke="#20262D" stroke-width="1.2" fill="none"/>
+<rect x="210" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="258" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="306" y="426" width="30" height="47.9" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="354" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="402" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="450" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="498" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="546" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="594" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<rect x="642" y="424" width="30" height="2" rx="1" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<text x="350" y="469.9" font-size="16" font-weight="700" text-anchor="start" fill="#1A7176">−3.0</text>
+<text x="396" y="450" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">其余 9 个在 +0.01～+0.11，近乎 0</text>
+<text x="204" y="498" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">教师在学生自己的前缀上打分：只重罚抄错的 5，后面算对的 15、20 不罚</text>
+<text x="768" y="372" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">谁写的：学生自己</text>
+<text x="768" y="396" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">信号：每 token 1 个打分</text>
+<text x="768" y="420" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">需要教师的逐 token 概率</text>
+<path d="M0 534H1000" stroke="#CBD2D9" stroke-width="1.5"/>
+<text x="28" y="564" font-size="20" font-weight="700" text-anchor="start" fill="#20262D">③ 强化学习（RLVR）：学生自己写，最后只得一个分数</text>
+<text x="28" y="603" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">学生写</text>
+<rect x="110" y="580" width="82" height="34" rx="4" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="151" y="603" font-size="16" font-weight="600" text-anchor="middle" fill="#8A5A2B">3×4+5=?</text>
+<rect x="204" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="225" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">3</text>
+<rect x="252" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="273" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">×</text>
+<rect x="300" y="580" width="42" height="34" rx="4" fill="#f7dfe1" stroke="#C81E2B" stroke-width="1.6" />
+<text x="321" y="603" font-size="17" font-weight="700" text-anchor="middle" fill="#C81E2B">5</text>
+<rect x="348" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="369" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">=</text>
+<rect x="396" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="417" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">15</text>
+<rect x="444" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="465" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">+</text>
+<rect x="492" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="513" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">5</text>
+<rect x="540" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="561" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">=</text>
+<rect x="588" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="609" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">20</text>
+<rect x="636" y="580" width="42" height="34" rx="4" fill="#B4CFFA" stroke="#1F4F9E" stroke-width="1" />
+<text x="657" y="603" font-size="17" font-weight="600" text-anchor="middle" fill="#1F57B8">。</text>
+<rect x="688" y="580" width="40" height="34" rx="4" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="708" y="603" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">r=0</text>
+<text x="686" y="572" font-size="16" font-weight="600" text-anchor="start" fill="#B45A00">20≠17</text>
+<text x="28" y="660" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">每 token</text>
+<text x="28" y="680" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">分到的优势</text>
+<path d="M708 614L708 636L225 636" fill="none" stroke="#fff" stroke-width="6.2"/><path d="M225 630.6L216 636L225 641.4Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M708 614L708 636L225 636" fill="none" stroke="#A85400" stroke-width="2.2"/><path d="M225 630.6L216 636L225 641.4Z" fill="#A85400"/>
+<path d="M198 648L684 648" stroke="#20262D" stroke-width="1.2" fill="none"/>
+<rect x="210" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="258" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="306" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="354" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="402" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="450" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="498" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="546" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="594" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<rect x="642" y="648" width="30" height="15.5" rx="1" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="688" y="662.5" font-size="16" font-weight="700" text-anchor="start" fill="#B45A00">−0.77</text>
+<text x="204" y="698" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">同组 8 条里 3 条对 → 本条 Â = −0.77，平摊给 10 个 token</text>
+<text x="204" y="722" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">写对的 3、×、= 也一起被压低；要靠大量样本平均才分清谁错</text>
+<text x="768" y="590" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">谁写的：学生自己</text>
+<text x="768" y="614" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">信号：整条 1 个分数</text>
+<text x="768" y="638" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">对/错奖励 ≤ 1 bit/条</text>
+<path d="M0 772H1000" stroke="#CBD2D9" stroke-width="1.5"/>
+<text x="28" y="802" font-size="17" font-weight="700" text-anchor="start" fill="#20262D">代价（Qwen3-8B）：OPD 1,800 GPU 时、AIME'24 74.4 分；RL 17,920 GPU 时、67.6 分</text>
+<text x="28" y="844" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">示意：题目、token 与概率为假设；教师打分 = log π教师 − log π学生，由假设概率算出。代价取自 Qwen3 技术报告表 21（arXiv:2505.09388）。</text></svg>

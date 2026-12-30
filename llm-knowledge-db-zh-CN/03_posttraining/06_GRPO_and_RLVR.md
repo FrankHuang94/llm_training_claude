@@ -1,6 +1,6 @@
 # GRPO与RLVR：推理强化学习（GRPO and RLVR (Reasoning RL)）
 
-> **最后更新：** 2026-12-03
+> **最后更新：** 2026-12-30
 > **相关文件：** [RLHF](03_RLHF.md) · [推理模型](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md) · [智能体式编程与计算机操作](../04_reasoning_and_agents/06_agentic_coding_and_computer_use.md) · [DeepSeek路线图](../08_lab_roadmaps/04_deepseek_roadmap.md)
 > **关键论文：** Shao et al. 2024 DeepSeekMath/GRPO ([arXiv:2402.03300](https://arxiv.org/abs/2402.03300)) · DeepSeek-AI 2025 DeepSeek-R1 ([arXiv:2501.12948](https://arxiv.org/abs/2501.12948)) · Lambert et al. 2024 Tülu 3 / RLVR ([arXiv:2411.15124](https://arxiv.org/abs/2411.15124)) · Yu et al. 2025 DAPO ([arXiv:2503.14476](https://arxiv.org/abs/2503.14476)) · ScaleRL 2025 ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786))
 
@@ -16,7 +16,39 @@ $$\hat A_i=\frac{r_i-\text{mean}(\{r_1,\dots,r_G\})}{\text{std}(\{r_1,\dots,r_G\
 $$\mathcal{L}_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,\ \text{clip}(\rho_i,1\!-\!\epsilon,1\!+\!\epsilon)\hat A_i\big)\Big]-\beta\,D_{KL}(\pi_\theta\|\pi_{ref})$$
 这更便宜（没有价值网络），天然适合结果奖励（优势在一个样本的所有token间共享），而且稳定。
 
+**图 4-1　PPO、DPO、GRPO 各要把什么放进显存，GRPO 的"基线"从哪来？**　显存主要花在"要训练的模型"上。PPO 训练策略和价值两个模型，每参数共 36 字节。GRPO 去掉价值模型，改用同一道题 8 个回答的平均分作基线，显存减半。可一旦 8 个回答全对，优势全为 0，这一组就什么也学不到。
+
+![图 4-1 PPO、DPO、GRPO 的显存与 GRPO 的组内基线](../figures/rl_memory.svg)
+
+| 图中元素 | 含义 | 关键数字/说明 |
+|---|---|---|
+| 蓝 + 橙 + 紫的长条 | 训练中的模型：权重、梯度、优化器状态 | 2 + 2 + 12 = 16 字节/参数 |
+| 青色小块 | 冻结的模型（参考、奖励），只存权重 | 2 字节/参数 |
+| 虚线框 | 该方法用不到的模型 | GRPO 省掉价值模型，即 16 字节/参数 |
+| 离线偏好对 / 验证器 | DPO 与 GRPO 的信号从哪来：预先收集的数据，或一段程序 | 都不是常驻显存的神经网络 |
+| 左组：奖励条与虚线 | 8 个回答里 3 个对；组内均值就是基线 | 均值 0.375，标准差 0.484 |
+| 左组：优势柱 | Â = (r − 均值) / 标准差 | 对的 +1.29，错的 −0.77，总和为 0 |
+| 右组：红线 | 8 个全对：标准差为 0，优势也全为 0 | 没有梯度；DAPO 的动态采样会丢弃这样的组 |
+
+*依据：* 已记载：PPO 的四个模型、GRPO 的组内归一化优势、DAPO 丢弃全对与全错的组；每参数 16 字节的账见图 3-2。简化：各模型一样大，不含激活与生成用的 KV 缓存，奖励序列 [1,0,0,1,0,0,0,1] 为假设，标准差取总体标准差（除以 G−1 时为 +1.21/−0.72）。推断：7B 的 GB 数由 36 或 18 字节乘以 70 亿得出，未计并行切分。来源：Shao et al. 2024（arXiv:2402.03300）；Yu et al. 2025（arXiv:2503.14476）。
+
 **2025年的改进。** *Dr. GRPO*去掉了逐回复的长度归一化和标准差除法（两者分别偏向冗长的错误答案和过易/过难的提示）。*DAPO*解耦裁剪（$\epsilon_{low}<\epsilon_{high}$，"Clip-Higher"）以对抗熵坍缩，丢弃全对/全错的组（动态采样，因为此时$\hat A_i\equiv 0$），使用token级损失聚合，并对超长输出做奖励塑形。*CISPO*裁剪的是重要性权重本身并停止其梯度，$\mathcal{L}=\mathbb{E}\big[\text{sg}(\text{clip}(\rho_t,1-\epsilon_{low},1+\epsilon_{high}))\,\hat A_t\log\pi_\theta(a_t)\big]$，从而让罕见的"分岔"token保留梯度。*GSPO*用长度归一化的序列比率$s_i=\big(\pi_\theta(o_i|x)/\pi_{\theta_{old}}(o_i|x)\big)^{1/|o_i|}$取代token级比率，并在序列层面裁剪，消除了使MoE的RL失稳的token级重要性采样噪声。
+
+**图 4-2　裁剪决定哪些 token 还能学**　PPO 的上界对稀有 token 最狠：概率 0.02 的"分叉"词涨到 0.024 就不再有梯度，常见词却能从 0.9 一路涨到 1。DAPO 把上界放宽到 1.28，只是晚一点停。CISPO 给权重封顶，但从不清零。GSPO 把 100 个 token 的比率合成一个，整条回答一起留或一起裁。
+
+![图 4-2 PPO、DAPO、CISPO 与 GSPO 的梯度权重](../figures/clipping.svg)
+
+| 图中元素 | 含义 | 关键数字/说明 |
+|---|---|---|
+| A：橙色曲线 | ∇log π 前的系数随比率 ρ 的变化 | PPO、DAPO 在裁剪区内为 ρ，CISPO 为 min(ρ, 1.28) |
+| A：红色区域 | 被裁掉，梯度为 0 | A>0：ρ>1.2（PPO）、ρ>1.28（DAPO）；A<0：ρ<0.8 |
+| A：右列 | A<0 时 DAPO 与 PPO 完全相同 | DAPO 只放宽上界；A<0 时 PPO 没有上限 |
+| B：稀有 token | π旧 = 0.02：涨到哪里梯度停 | 0.024（+20%）与 0.0256（+28%）；CISPO 不停（箭头长度为示意） |
+| B：常见 token | π旧 = 0.9：只受"概率 ≤ 1"限制 | 裁剪界 1.08 与 1.152 碰不到，所以能涨 0.1 |
+| C：100 根柱 | token 级比率，其中一个离群值为 3.0 | 被裁掉（A>0），或独占 3 倍权重（A<0） |
+| C：宽条 | GSPO 的序列比率，即几何平均 | $3^{1/100}$ = 1.011；裁剪区 0.9997–1.0004 |
+
+*依据：* 已记载：PPO 的裁剪目标；DAPO 的 0.2/0.28；CISPO 裁剪权重、截断其梯度且不设下界；GSPO 的序列比率与 3e-4/4e-4，以及论文所述"被裁的 token 比 GRPO 多约两个数量级，训练效率仍更高"。简化：只画单个 token 在 ∇log π 前的系数，优势大小取 1；只有同一批 rollout 用于多步更新时 ρ 才偏离 1。推断：CISPO 的上界 0.28 为示意，MiniMax-M1 未公布数值。来源：Schulman et al. 2017（arXiv:1707.06347）；Yu et al. 2025（arXiv:2503.14476）；MiniMax 2025（arXiv:2506.13585）；Qwen Team 2025（arXiv:2507.18071）。
 
 **R1-Zero与R1。** **R1-Zero**在*没有SFT*的情况下直接对基座模型应用GRPO+RLVR——长CoT、反思和自我纠错纯粹从RL中*涌现*出来，证明推理可以在没有示范的情况下学会（尽管输出可读性/语言混杂受到影响）。**R1**在RL之前加入了少量**冷启动长CoT SFT**（并在最后加入面向通用对齐的RLHF阶段），以修复可读性并拓宽能力——这是生产配方。
 

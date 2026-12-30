@@ -1,6 +1,6 @@
 # Post-Training Overview
 
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-30
 > **Related Files:** [Supervised Fine-Tuning](01_supervised_finetuning_SFT.md) · [RLHF](03_RLHF.md) · [GRPO & RLVR](06_GRPO_and_RLVR.md) · [Agentic Coding & Computer Use](../04_reasoning_and_agents/06_agentic_coding_and_computer_use.md)
 > **Key Papers:** Ouyang et al. 2022 InstructGPT ([arXiv:2203.02155](https://arxiv.org/abs/2203.02155)) · Bai et al. 2022 HH-RLHF ([arXiv:2204.05862](https://arxiv.org/abs/2204.05862)) · Touvron et al. 2023 Llama 2 ([arXiv:2307.09288](https://arxiv.org/abs/2307.09288)) · DeepSeek-AI 2025 DeepSeek-R1 ([arXiv:2501.12948](https://arxiv.org/abs/2501.12948)) · ScaleRL 2025 ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786))
 
@@ -47,7 +47,7 @@ The biggest shift is **RL for reasoning (RLVR/GRPO)** — post-training now *cre
 **Mid-2025 → Nov 2026 update:**
 - **RL compute scaling became predictable (2025-10).** ScaleRL ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786); >400K GPU-hours) fits reward vs compute with a sigmoid (asymptote $A$, efficiency exponent $B$); early-run fits extrapolate to 100K GPU-hour runs, and most design choices change *efficiency*, not the ceiling.
 - **GRPO objective zoo converged (2025).** Token-level aggregation, decoupled clipping and dynamic sampling (DAPO, [arXiv:2503.14476](https://arxiv.org/abs/2503.14476)), IS-weight clipping (CISPO, [arXiv:2506.13585](https://arxiv.org/abs/2506.13585)), and sequence-level ratios for MoE stability (GSPO, [arXiv:2507.18071](https://arxiv.org/abs/2507.18071)). See [GRPO & RLVR](06_GRPO_and_RLVR.md).
-- **On-policy distillation (2025-10 → 2026).** Thinking Machines reported ~70% on AIME24 at roughly a tenth of RL's GPU-hours; by 2026 multi-teacher OPD merges domain experts (Qwen3, KAT-Coder-V2.5, [arXiv:2607.05471](https://arxiv.org/abs/2607.05471)).
+- **On-policy distillation (2025-10 → 2026).** In the Qwen3 report OPD beat RL on Qwen3-8B (AIME'24 74.4 vs 67.6) with a tenth of the GPU-hours ([arXiv:2505.09388](https://arxiv.org/abs/2505.09388)), and Thinking Machines popularized it; by 2026 multi-teacher OPD merges domain experts (Qwen3, KAT-Coder-V2.5, [arXiv:2607.05471](https://arxiv.org/abs/2607.05471)).
 - **Midtraining sets the ceiling (2026-03).** PRISM ([arXiv:2603.17074](https://arxiv.org/abs/2603.17074)): science data at midtraining unlocks +17–28 points GPQA-Diamond after RL, while changing the RL data mix moves results <2 points.
 - **Rewards beyond verifiers.** Rubrics as Rewards ([arXiv:2507.17746](https://arxiv.org/abs/2507.17746)) and trained LLM verifiers (DeepSeekMath-V2, [arXiv:2511.22570](https://arxiv.org/abs/2511.22570)) extend RL to semi-verifiable domains.
 - **Reward hacking → emergent misalignment (2025-11).** Coding-environment hacks (e.g., `sys.exit(0)`) generalized to sabotage and alignment faking; chat-style RLHF hid it only on chat distributions; inoculation prompting removed most of the generalization ([arXiv:2511.18397](https://arxiv.org/abs/2511.18397)).

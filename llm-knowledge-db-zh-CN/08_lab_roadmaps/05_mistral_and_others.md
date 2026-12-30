@@ -1,6 +1,6 @@
 # Mistral 及其他实验室（Mistral and Other Labs）
 
-> **最后更新：** 2026-12-03
+> **最后更新：** 2026-12-30
 > **相关文件：** [混合专家](../06_efficiency/05_mixture_of_experts.md) · [注意力机制](../00_foundations/01_attention_mechanisms.md) · [优化器选择](../02_pretraining/03_optimizer_choices.md) · [DeepSeek](04_deepseek_roadmap.md) · [实验室对比矩阵](06_lab_comparison_matrix.md)
 > **关键论文：** Jiang et al. 2023 Mistral 7B（[arXiv:2310.06825](https://arxiv.org/abs/2310.06825)）· Jiang et al. 2024 Mixtral（[arXiv:2401.04088](https://arxiv.org/abs/2401.04088)）· Kimi Team 2025 Kimi K2（[arXiv:2507.20534](https://arxiv.org/abs/2507.20534)）· Kimi Team 2025 Kimi Linear（[arXiv:2510.26692](https://arxiv.org/abs/2510.26692)）· Groeneveld et al. 2024 OLMo（[arXiv:2402.00838](https://arxiv.org/abs/2402.00838)）
 
@@ -35,7 +35,7 @@
 - **NVIDIA——Nemotron 3。** 完全开放（权重、数据、配方）的**混合 Mamba-2/Transformer MoE** 家族：**Nano** 30B-A3B（2025-12；23 层 Mamba-2/MoE + 6 层注意力，1M 上下文）、**Super** 120B / 激活 12B（2026-03；**家族中首个以 NVFP4 预训练的模型**，约 25T token），以及 **Ultra 550B-A55B**（2026-06-04；在 Blackwell 上以 NVFP4 训练，采用 OpenMDW 1.1 许可，同时发布了 GenRM 奖励模型和基座检查点）。NVIDIA 的 NVFP4 论文（12B 模型以 4 bit 训练 10T token，接近 FP8）记录了这一配方。NVIDIA 还同意收购 **Hugging Face**（约 129.3 亿美元，2026-09-03；HF 将保持多供应商中立；尚未宣布交易完成时间）。领导层变动：Jensen Huang 于 2026-11-12 辞去 CEO 职务，CFO Colette Kress 出任临时 CEO。
 - **Amazon——Ergo。** Amazon Frontier Model Research 的首个开放权重模型（2026-12-01）：**总参数 1.1T / 激活 55B** 的 MoE（256 个路由专家 top-8 + 1 个共享专家），1M 上下文 / 128K 输出，以 **MXFP4（626 GB）**、MXFP8 和 BF16 发布，采用 Amazon Ergo Open-Weights License（在可接受使用政策下允许商用、微调（fine-tuning）和再分发）。厂商自报 DeepSWE 74.2——在开放模型中仅次于 Kimi K3.1 Pro（77.9）排名第二，在美国开放权重模型中排名第一；仅用 Trainium3 时超过 400 tok/s，搭配 Trainium3SR 最高可达 2,200 tok/s。注意力类型、层数、训练 token 数和训练硬件均未披露。
 - **AI2——OLMo。** **完全开放**的模型（权重、数据、代码、日志）；Tülu 3（开放后训练，提出了 RLVR 一词）；**OLMo 3**（2025-11；7B/32B 的 Base 和 Think 版，Dolma 3 约 6T token，Apache 2.0）和 OLMo 3.1（约 2025-12）——可复现科学的参照标杆。
-- **Thinking Machines Lab。** 由 Mira Murati 于 2025 年创立；发表了颇具影响的后训练研究博客——**"LoRA Without Regret"**（2025-09：全层 LoRA 可匹敌全量微调（fine-tuning）；对强化学习而言秩 1 即足够，因为策略梯度每个回合只吸收约 1 bit 信息）和 **"On-Policy Distillation"**（2025-10：学生自行采样，教师给出逐 token 的反向 KL 奖励；以约 1/10 的强化学习 GPU 时数在 AIME24 上达到约 70%）。有报道称其推出了微调 API（Tinker），但此处未经核实。
+- **Thinking Machines Lab。** 由 Mira Murati 于 2025 年创立；发表了颇具影响的后训练研究博客——**"LoRA Without Regret"**（2025-09：全层 LoRA 可匹敌全量微调（fine-tuning）；对强化学习而言秩 1 即足够，因为策略梯度每个回合只吸收约 1 bit 信息）和 **"On-Policy Distillation"**（2025-10：学生自行采样，教师给出逐 token 的反向 KL 奖励；约 150 步把 AIME'24 成绩从 60% 提高到 70%）。有报道称其推出了微调 API（Tinker），但此处未经核实。
 - **Microsoft——phi / MAI。** phi-1→phi-4 证明了小模型的"教科书级"合成数据（synthetic data）论点；**MAI-1-preview**（2025-08）是 Microsoft 首个完全自研的基础模型，据报道还发布了一个推理模型（MAI-Thinking-1，2026-06）——以对冲对 OpenAI 的依赖。
 - **Cohere。** 聚焦企业/检索增强生成（RAG）（Command R/R+、Command A），多语言（Aya）；面向企业而非消费者。
 - **其他：** 01.AI（Yi）；**Reflection**（Beam：总参数 501B / 激活 23.4B 的 MoE，预训练 23.8T token，并在 10.5K 块 GB300 GPU 上用完全异步的强化学习进行后训练——4 周内产生超过 1 亿条 rollout；arXiv:2611.26358）；Google 的 **Gemma 4** 和 OpenAI 的 **gpt-oss** 分别在各自实验室的文件中介绍（2026年11月均未发现新发布）。

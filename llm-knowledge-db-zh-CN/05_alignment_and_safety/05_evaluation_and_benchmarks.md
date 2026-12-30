@@ -1,6 +1,6 @@
 # 评测与基准（Evaluation and Benchmarks）
 
-> **最后更新：** 2026-12-03
+> **最后更新：** 2026-12-30
 > **相关文件：** [数据污染](../01_data/05_data_contamination_and_evaluation_leakage.md) · [推理模型](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md) · [幻觉](01_hallucination_causes_and_mitigations.md) · [前沿安全框架与治理](06_frontier_safety_frameworks_and_governance.md)
 > **关键论文：** Hendrycks et al. 2020 MMLU（[arXiv:2009.03300](https://arxiv.org/abs/2009.03300)）· Chen et al. 2021 HumanEval（[arXiv:2107.03374](https://arxiv.org/abs/2107.03374)）· Rein et al. 2023 GPQA（[arXiv:2311.12022](https://arxiv.org/abs/2311.12022)）· Chiang et al. 2024 Chatbot Arena（[arXiv:2403.04132](https://arxiv.org/abs/2403.04132)）· Kwa et al. 2025 METR Time Horizons（[arXiv:2503.14499](https://arxiv.org/abs/2503.14499)）
 
@@ -20,7 +20,7 @@
 - **SWE-bench（/Verified/Pro）**——在真实仓库中解决真实 GitHub issue；Verified 曾是 2024–25 年的旗舰基准，但 OpenAI 于 2026-02 停止报告它（测试有缺陷 + 污染），转向 **SWE-bench Pro**；**Terminal-Bench**（命令行任务，版本从 2.0 → 4.1）、**OSWorld**（计算机操作（computer use））、**τ-bench**、**WebArena**、**GAIA** 用于工具/智能体任务。
 - **经济评测**——**GDPval**（由专家评分的职业交付物），如今以 Elo 形式报告（GDPval-AA）。
 
-**时间跨度（METR）。** 在人类完成时间为 $t$ 的任务上拟合 $P(\text{success}\mid t) = \sigma(\alpha + \beta \log t)$（$\beta<0$）；**50% 时间跨度**为 $t_{50} = \exp(-\alpha/\beta)$。沿模型发布日期跟踪 $t_{50}$ 并拟合指数曲线即可得到倍增时间。由于逻辑曲线较平缓，80% 时间跨度要短得多。
+**时间跨度（METR）。** 在人类完成时间为 $t$ 的任务上拟合 $P(\text{success}\mid t) = \sigma(\alpha - \beta \log t)$（$\beta>0$）；**50% 时间跨度**为 $t_{50} = \exp(\alpha/\beta)$。沿模型发布日期跟踪 $t_{50}$ 并拟合指数曲线即可得到倍增时间。由于逻辑曲线较平缓，80% 时间跨度要短得多（METR 2025 年论文中为 4–6 倍，GPT-6 Astra 在 TH1.1 + TH2 合并任务集上约为 8.6 倍）。
 
 **人类偏好评测。**
 - **Chatbot Arena（LMSYS/LMArena）：** 众包的匿名两两对战，通过 **Elo/Bradley-Terry** 聚合为排名。能捕捉真实世界偏好且难以污染，但反映的*风格/讨喜程度*不亚于正确性，并且可能被钻空子（冗长、格式、私有变体测试）。

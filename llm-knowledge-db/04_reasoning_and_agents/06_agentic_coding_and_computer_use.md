@@ -1,6 +1,6 @@
 # Agentic Coding & Computer Use
 
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-30
 > **Related Files:** [Agentic Frameworks](04_agentic_frameworks.md) · [Tool Use & Function Calling](03_tool_use_and_function_calling.md) · [Multi-Agent Systems](05_multi_agent_systems.md) · [GRPO & RLVR](../03_posttraining/06_GRPO_and_RLVR.md) · [Evaluation & Benchmarks](../05_alignment_and_safety/05_evaluation_and_benchmarks.md)
 > **Key Papers:** Jimenez et al. 2023 SWE-bench ([arXiv:2310.06770](https://arxiv.org/abs/2310.06770)) · Xie et al. 2024 OSWorld ([arXiv:2404.07972](https://arxiv.org/abs/2404.07972)) · Kwa et al. 2025 METR Time Horizons ([arXiv:2503.14499](https://arxiv.org/abs/2503.14499)) · ComputerRL 2025 ([arXiv:2508.14040](https://arxiv.org/abs/2508.14040)) · Kimi Team 2026 Kimi K2.5 / PARL ([arXiv:2602.02276](https://arxiv.org/abs/2602.02276)) · MacDiarmid et al. 2025 Reward Hacking → Misalignment ([arXiv:2511.18397](https://arxiv.org/abs/2511.18397))
 
@@ -22,7 +22,22 @@ Agentic coding (an LLM that reads a repository, runs commands, edits files, and 
 
 **Protocols.** **MCP** (model↔tools/data), **A2A** (agent↔agent), **AGENTS.md** (repo instructions), **Agent Skills** (SKILL.md folders with progressive disclosure) — all now under Linux Foundation stewardship (AAIF formed 2025-12).
 
-**Time horizons.** METR fits $P(\text{success}\mid t)=\sigma(\alpha-\beta\log t)$ against the time $t$ skilled humans need; the **50% horizon** $h_{50}$ solves $\alpha=\beta\log h_{50}$. The 80% horizon is much shorter, so $h_{50}$ overstates reliable autonomy.
+**Time horizons.** METR fits $P(\text{success}\mid t)=\sigma(\alpha-\beta\log t)$ against the time $t$ skilled humans need; the **50% horizon** $h_{50}$ solves $\alpha=\beta\log h_{50}$. The 80% horizon, $h_{80}=h_{50}\cdot4^{-1/\beta}$, is much shorter (about 4.7 h against 40 h for GPT-6 Astra under METR's published fit), so $h_{50}$ overstates reliable autonomy.
+
+**Figure 5-1. METR time horizons: 50% vs 80%, and what "doubling" means.** A horizon is read off a curve of success against the time a skilled human needs. That curve is flat, so for GPT-6 Astra the 80% horizon is only about 4.7 hours, against 40 hours at 50%. METR's trend grows tenfold a year, yet the uncertainty about this one model spans a factor of about 200, so the continued line is a scenario, not a forecast.
+
+![Figure 5-1: METR's fit for GPT-6 Astra, and 50% horizons of 15 models](../figures/metr_horizon.svg)
+
+| In the drawing | Meaning | Key numbers |
+|---|---|---|
+| Left, blue curve | METR's published fit for GPT-6 Astra, $P=\sigma(\alpha-\beta\ln t)$ | β = 0.64, $h_{50}$ = 40 h |
+| Two blue dots | Task lengths at 50% and 80% success | $h_{80}=h_{50}\cdot4^{-1/\beta}$ ≈ 4.7 h, 8.6× shorter |
+| Left, dashed curve | A steeper curve through the same $h_{50}$ (β = 2, illustrative) | $h_{80}$ = 20 h, only 2× shorter: the gap depends on the slope alone |
+| Right, dots and thin lines | 50% horizons of 15 models by release date with 95% intervals; filled = frontier at release | from 7 minutes (GPT-4o) to 40 h (GPT-6 Astra) |
+| Right, blue line and band | METR's trend, continued for a year (dashed); band = 95% interval of the doubling time | doubles every 3.6 months (2.08–4.94): 27 h in 2026-09, 274 h a year later; gray = the older 7-month doubling, 90 h |
+| Red bar | 95% interval of GPT-6 Astra | 13–2,645 h, about 200× wide, against 10× growth in a year |
+
+*Basis:* Documented: every point and interval, the fit (intercept 5.0203, slope 0.6445 per ln minute) and the trend are from the figure data of METR's Q4 2026 update, pooled TH1.1 + TH2 suite; the 7-month doubling is from Kwa et al. 2025. Derived: $h_{80}$ follows from that fit, and the same formula reproduces the 80% horizons METR lists for its sub-suites; the trend reaches the suite's longest task, 200 h, in July 2027, as METR also says. Simplified: the dashed curve, and a work week and month of 40 h and 167 h. Sources: METR, Q4 2026 capability update (2026-11-20); arXiv:2503.14499.
 
 ## Key Challenges
 - **Reliability compounding.** Hour-long tasks multiply per-step error; self-verification and recovery dominate success.

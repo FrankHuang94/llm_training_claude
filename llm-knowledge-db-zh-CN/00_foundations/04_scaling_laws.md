@@ -1,6 +1,6 @@
 # 缩放定律（Scaling Laws）
 
-> **最后更新：** 2026-12-03
+> **最后更新：** 2026-12-30
 > **相关文件：** [计算与内存效率](../02_pretraining/05_compute_and_memory_efficiency.md) · [数据配比与课程学习](../01_data/03_data_mixing_and_curriculum.md) · [模型架构变体](05_model_architecture_variants.md)
 > **关键论文：** Kaplan et al. 2020（[arXiv:2001.08361](https://arxiv.org/abs/2001.08361)）· Hoffmann et al. 2022 Chinchilla（[arXiv:2203.15556](https://arxiv.org/abs/2203.15556)）· Schaeffer et al. 2023 "Emergent Abilities a Mirage?"（[arXiv:2304.15004](https://arxiv.org/abs/2304.15004)）· Wei et al. 2022 Emergent Abilities（[arXiv:2206.07682](https://arxiv.org/abs/2206.07682)）
 
@@ -12,9 +12,24 @@
 ## 核心概念
 **幂律形式。** 损失可以分解为一个可约项加上一个不可约的熵下限 $E$：
 $$L(N,D)=E+\frac{A}{N^{\alpha}}+\frac{B}{D^{\beta}}$$
-在 Chinchilla 的拟合中，经验上 $\alpha\approx0.34$，$\beta\approx0.28$。每一项都是幂律；不可约的 $E$ 反映了语言本身的熵。
+在 Chinchilla 的参数化拟合（论文的"方法 3"）中，$\alpha\approx0.34$，$\beta\approx0.28$（取整前为 0.339 与 0.285）。每一项都是幂律；不可约的 $E$ 反映了语言本身的熵。
 
-**计算最优分配。** 训练计算量为 $C\approx 6ND$（前向+反向，每参数每 token 6 FLOPs）。在固定 $C$ 的约束下最小化 $L$，得到最优的 $N^\star\propto C^{a}$、$D^\star\propto C^{b}$，其中 $a\approx b\approx0.5$。著名的经验法则：计算最优点上**每个参数约 20 个 token**。Chinchilla（70B 参数、1.4T token）在*相同*计算量下胜过 Gopher（280B、300B token）——一个小 4 倍但训练更充分的模型。
+**计算最优分配。** 训练计算量为 $C\approx 6ND$（前向+反向，每参数每 token 6 FLOPs）。在固定 $C$ 的约束下最小化 $L$，得到最优的 $N^\star\propto C^{a}$、$D^\star\propto C^{b}$，其中 $a=\frac{\beta}{\alpha+\beta}$、$b=\frac{\alpha}{\alpha+\beta}$。Chinchilla 的两种直接估计给出 $a\approx b\approx0.5$，以及著名的经验法则：计算最优点上**每个参数约 20 个 token**。其参数化拟合却隐含 $a\approx0.46$、在 $10^{24}$ FLOPs 时约 60 token/参数；后来查明主要是优化器过早停止所致，用同样的数据重新拟合后与约 20 一致（Besiroglu et al. 2024）。Chinchilla（70B 参数、1.4T token）在*相同*计算量下胜过 Gopher（280B、300B token）——一个小 4 倍但训练更充分的模型。
+
+**图 1-4　固定算力，模型该多大？**　在固定算力 $C=6ND$ 下，损失随模型大小呈"碗形"，碗底就是计算最优的模型。碗底很平：按 20:1 选的模型大 1.8 倍，损失只高 0.2%。论文自己的参数化拟合要求的 token/参数比约为这条法则的 3 倍；后来用同样的数据重新拟合，结果与法则一致。
+
+![图 1-4 Chinchilla 拟合的等算力曲线](../figures/chinchilla.svg)
+
+| 图中元素 | 含义 | 关键数字/说明 |
+|---|---|---|
+| 四条蓝色曲线 | $10^{21}$–$10^{24}$ FLOPs（由浅到深）下损失随参数量的变化 | 由 $L(N,D)$ 与 $D=C/6N$ 算出，α = 0.339、β = 0.285 |
+| 实心点 | 论文拟合的最优点 | $10^{24}$ 时为 52B 参数、3.2T token |
+| 空心圈 | 按 20 token/参数选的点 | $10^{24}$ 时为 91B 参数、1.8T token |
+| 右图蓝线 | 论文拟合的最优点处的 token/参数 | 随算力上升：$10^{21}$ 时 34，$10^{24}$ 时 62 |
+| 右图青线 | Epoch AI 用同样数据重新拟合后的结果 | 始终在 20 附近：$10^{21}$ 时 22，$10^{24}$ 时 18 |
+| 右图虚线 | 20 token/参数法则 | 恒定不变 |
+
+*依据：* 已记载：公式形式与方法 3 的常数（Hoffmann et al.）、来自方法 1、2 的 20:1 法则，以及重新拟合的结果（Besiroglu et al.，表 1）；后者把差距归因于取整与优化器过早停止。论文把指数印成 0.34 与 0.28，直接代入会在 $10^{24}$ 得到 41B、98 token/参数，所以图中用论文 TeX 源文件里未取整的值；它们也能重现论文"Gopher 的算力对应 40B 模型"的说法。计算所得，非实验数据。来源：arXiv:2203.15556；arXiv:2404.10102。
 
 **Kaplan 与 Chinchilla 的分歧。** Kaplan 的分析出现偏差，因为它 (a) 没有针对每个训练长度调整学习率（learning rate）调度，(b) 对嵌入参数的排除不一致，从而偏向"模型更大、数据更少"。Chinchilla 修正后的方法得出了等比例缩放的结论，并被业界采纳。
 
@@ -57,7 +72,7 @@ $$L(N,D)=E+\frac{A}{N^{\alpha}}+\frac{B}{D^{\beta}}$$
 > 💡 **实验室实际会问的问题：**
 - **"陈述并解释 Chinchilla 缩放定律。"** $L(N,D)$ 的形式、每参数约 20 token，以及"Gopher 训练不足"这一关键结论。
 - **"为什么 Kaplan 与 Chinchilla 结论不同？"** 针对每个训练长度的学习率调度 + 参数计数方式。
-- **"你有 $10^{24}$ FLOPs——模型该多大、数据该多少？"** 用 $C=6ND$ 和 $N\approx D/20$ 求解。
+- **"你有 $10^{24}$ FLOPs——模型该多大、数据该多少？"** 用 $C=6ND$ 和 $N\approx D/20$ 求解：约 91B 参数、1.8T token。
 - **"为什么要把小模型过度训练到超过计算最优点？"** 推断成本主导了全生命周期成本。
 - **"估算一个总参数 1T / 激活参数 32B 的 MoE 在 15.5T token 上的训练 FLOPs。"** $6\cdot N_{\text{active}}\cdot D\approx3\times10^{24}$；注意内存和通信随*总*参数量增长。
 - **"你如何判断一个 RL 配方是否值得扩大规模？"** 用早期的计算量-奖励数据点拟合一条 sigmoid（ScaleRL）；比较渐近线 $A$，而不只是早期斜率。
@@ -69,6 +84,7 @@ $$L(N,D)=E+\frac{A}{N^{\alpha}}+\frac{B}{D^{\beta}}$$
 ## 参考文献
 - Kaplan, J. et al. (2020). *Scaling Laws for Neural Language Models.* arXiv:2001.08361.
 - Hoffmann, J. et al. (2022). *Training Compute-Optimal LLMs (Chinchilla).* arXiv:2203.15556.
+- Besiroglu, T. et al. (2024). *Chinchilla Scaling: A Replication Attempt.* arXiv:2404.10102.
 - Wei, J. et al. (2022). *Emergent Abilities of LLMs.* arXiv:2206.07682.
 - Schaeffer, R. et al. (2023). *Are Emergent Abilities a Mirage?* arXiv:2304.15004.
 - Muennighoff, N. et al. (2023). *Scaling Data-Constrained LMs.* arXiv:2305.16264.

@@ -1,6 +1,6 @@
 # Scaling Laws
 
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-30
 > **Related Files:** [Compute & Memory Efficiency](../02_pretraining/05_compute_and_memory_efficiency.md) · [Data Mixing & Curriculum](../01_data/03_data_mixing_and_curriculum.md) · [Model Architecture Variants](05_model_architecture_variants.md)
 > **Key Papers:** Kaplan et al. 2020 ([arXiv:2001.08361](https://arxiv.org/abs/2001.08361)) · Hoffmann et al. 2022 Chinchilla ([arXiv:2203.15556](https://arxiv.org/abs/2203.15556)) · Schaeffer et al. 2023 "Emergent Abilities a Mirage?" ([arXiv:2304.15004](https://arxiv.org/abs/2304.15004)) · Wei et al. 2022 Emergent Abilities ([arXiv:2206.07682](https://arxiv.org/abs/2206.07682))
 
@@ -12,9 +12,24 @@ Two landmark results frame the field. **Kaplan et al. (2020, OpenAI)** establish
 ## Core Concepts
 **Power-law form.** Loss decomposes into a reducible term plus an irreducible entropy floor $E$:
 $$L(N,D)=E+\frac{A}{N^{\alpha}}+\frac{B}{D^{\beta}}$$
-with empirically $\alpha\approx0.34$, $\beta\approx0.28$ in the Chinchilla fit. Each term is a power law; the irreducible $E$ reflects the entropy of language.
+with $\alpha\approx0.34$, $\beta\approx0.28$ in Chinchilla's parametric fit (its "Approach 3"; 0.339 and 0.285 before rounding). Each term is a power law; the irreducible $E$ reflects the entropy of language.
 
-**Compute-optimal allocation.** Training compute is $C\approx 6ND$ (forward+backward, 6 FLOPs/param/token). Minimizing $L$ subject to fixed $C$ yields optimal $N^\star\propto C^{a}$, $D^\star\propto C^{b}$ with $a\approx b\approx0.5$. The famous heuristic: **~20 tokens per parameter** at the compute-optimal point. Chinchilla (70B params, 1.4T tokens) outperformed Gopher (280B, 300B tokens) using the *same* compute — a 4× smaller, better-trained model.
+**Compute-optimal allocation.** Training compute is $C\approx 6ND$ (forward+backward, 6 FLOPs/param/token). Minimizing $L$ subject to fixed $C$ yields optimal $N^\star\propto C^{a}$, $D^\star\propto C^{b}$ with $a=\frac{\beta}{\alpha+\beta}$ and $b=\frac{\alpha}{\alpha+\beta}$. Chinchilla's two direct estimates give $a\approx b\approx0.5$ and the famous heuristic of **~20 tokens per parameter** at the compute-optimal point. Its parametric fit instead implies $a\approx0.46$ and ~60 tokens per parameter at $10^{24}$ FLOPs; that gap was later traced mainly to an optimizer that stopped early, and a refit of the same data agrees with ~20 (Besiroglu et al. 2024). Chinchilla (70B params, 1.4T tokens) outperformed Gopher (280B, 300B tokens) using the *same* compute — a 4× smaller, better-trained model.
+
+**Figure 1-4. With a fixed budget, how big should the model be?** At a fixed $C=6ND$, loss against model size is a bowl, and its lowest point is the compute-optimal model. The bowl is so flat that the 20:1 choice, a model 1.8× as large, costs only 0.2% in loss. The paper's own parametric fit asks for about three times as many tokens per parameter as that rule; a later refit of the same data agrees with the rule.
+
+![Figure 1-4: constant-compute curves from the Chinchilla fit](../figures/chinchilla.svg)
+
+| In the drawing | Meaning | Key numbers |
+|---|---|---|
+| Four blue curves | Loss against parameter count at $10^{21}$–$10^{24}$ FLOPs, light to dark | from $L(N,D)$ with $D=C/6N$, α = 0.339, β = 0.285 |
+| Filled dots | The optimum of the paper's fit | 52B parameters and 3.2T tokens at $10^{24}$ |
+| Open circles | The point chosen by 20 tokens per parameter | 91B parameters and 1.8T tokens at $10^{24}$ |
+| Right, blue line | Tokens per parameter at the optimum of the paper's fit | rises with compute: 34 at $10^{21}$, 62 at $10^{24}$ |
+| Right, teal line | The same after Epoch AI's refit of the data | stays near 20: 22 at $10^{21}$, 18 at $10^{24}$ |
+| Right, dashed line | The 20 tokens per parameter rule | constant |
+
+*Basis:* Documented: the form of the law and the Approach 3 constants (Hoffmann et al.), the 20:1 rule from Approaches 1 and 2, and the refit (Besiroglu et al., Table 1), which traces the gap to rounding and to an optimizer that stopped early. The paper prints the exponents as 0.34 and 0.28; plugging those in gives 41B and 98 tokens per parameter at $10^{24}$, so the drawing uses the unrounded values from the paper's TeX source, which also reproduce its statement that Gopher's budget calls for a 40B model. Computed, not measured. Sources: arXiv:2203.15556; arXiv:2404.10102.
 
 **Kaplan vs Chinchilla discrepancy.** Kaplan's analysis under-counted because it (a) didn't tune the learning-rate schedule to each horizon and (b) excluded embedding parameters inconsistently, biasing toward "bigger models, less data." Chinchilla's corrected methodology gave the equal-scaling result that the field adopted.
 
@@ -57,7 +72,7 @@ Three shifts dominate. **(1) Inference-time scaling**: o1/o3/R1 show accuracy sc
 > 💡 **What labs actually ask:**
 - **"State and explain the Chinchilla scaling law."** The $L(N,D)$ form, ~20 tokens/param, and the Gopher-was-undertrained punchline.
 - **"Why did Kaplan and Chinchilla disagree?"** LR schedule per horizon + parameter counting.
-- **"You have $10^{24}$ FLOPs — how big a model and how much data?"** Use $C=6ND$ and $N\approx D/20$ to solve.
+- **"You have $10^{24}$ FLOPs — how big a model and how much data?"** Use $C=6ND$ and $N\approx D/20$ to solve: about 91B parameters and 1.8T tokens.
 - **"Why overtrain a small model past compute-optimal?"** Inference cost dominates lifetime cost.
 - **"Estimate training FLOPs for a 1T-total / 32B-active MoE on 15.5T tokens."** $6\cdot N_{\text{active}}\cdot D\approx3\times10^{24}$; note memory and communication scale with *total* parameters.
 - **"How would you decide whether an RL recipe is worth scaling?"** Fit a sigmoid to early compute–reward points (ScaleRL); compare asymptotes $A$, not just early slopes.
@@ -69,6 +84,7 @@ The **emergence debate** is unsettled: Wei et al. (2022) report capabilities app
 ## References
 - Kaplan, J. et al. (2020). *Scaling Laws for Neural Language Models.* arXiv:2001.08361.
 - Hoffmann, J. et al. (2022). *Training Compute-Optimal LLMs (Chinchilla).* arXiv:2203.15556.
+- Besiroglu, T. et al. (2024). *Chinchilla Scaling: A Replication Attempt.* arXiv:2404.10102.
 - Wei, J. et al. (2022). *Emergent Abilities of LLMs.* arXiv:2206.07682.
 - Schaeffer, R. et al. (2023). *Are Emergent Abilities a Mirage?* arXiv:2304.15004.
 - Muennighoff, N. et al. (2023). *Scaling Data-Constrained LMs.* arXiv:2305.16264.

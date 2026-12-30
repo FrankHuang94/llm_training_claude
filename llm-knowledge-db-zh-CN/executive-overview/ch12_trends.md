@@ -43,7 +43,7 @@
 
 **5. 同策略蒸馏（on-policy distillation）成为默认组件。**
 
-- 学生自采样、教师逐 token 给反向 KL 奖励：约 1/10 的 RL GPU 时数在 AIME24 达约 70%。
+- 学生自采样、教师逐 token 给反向 KL 奖励：在 Qwen3-8B 上以约 1/10 的 GPU 时数胜过 RL（AIME'24 74.4 对 67.6）。
 - Semi-OPD：17 组师生中 14 组离线 rollout 更优、训练快 11.4 倍；RL 用秩 1 LoRA 即可。
 
 *对你意味着什么：* 能对比 OPD 与 SFT（暴露偏差）、RL（稀疏奖励）的取舍。

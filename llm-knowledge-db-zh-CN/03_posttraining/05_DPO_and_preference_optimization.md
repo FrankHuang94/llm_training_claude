@@ -1,6 +1,6 @@
 # DPO与偏好优化（DPO and Preference Optimization）
 
-> **最后更新：** 2026-12-03
+> **最后更新：** 2026-12-30
 > **相关文件：** [RLHF](03_RLHF.md) · [奖励建模](04_reward_modeling.md) · [GRPO与RLVR](06_GRPO_and_RLVR.md)
 > **关键论文：** Rafailov et al. 2023 DPO ([arXiv:2305.18290](https://arxiv.org/abs/2305.18290)) · Azar et al. 2023 IPO ([arXiv:2310.12036](https://arxiv.org/abs/2310.12036)) · Ethayarajh et al. 2024 KTO ([arXiv:2402.01306](https://arxiv.org/abs/2402.01306)) · Meng et al. 2024 SimPO ([arXiv:2405.14734](https://arxiv.org/abs/2405.14734)) · Hong et al. 2024 ORPO ([arXiv:2403.07691](https://arxiv.org/abs/2403.07691))
 
@@ -48,7 +48,7 @@ $$\mathcal{L}_{DPO}=-\,\mathbb{E}_{(x,y_w,y_l)}\Big[\log\sigma\Big(\beta\log\tfr
 **"DPO vs PPO"之争**基本收敛为"**在线/同策略胜过离线**，但离线DPO是一个出色的廉价基线"。从经验上看，调优良好的在线RL（PPO/GRPO）往往在难推理任务和前沿上胜出，而迭代/在线DPO以更低成本缩小了大部分差距。无参考模型（SimPO）和非成对（KTO）变体因实用性而普及。理论工作厘清了DPO的退化/似然位移失效模式。
 
 **2025年中 → 2026年11月更新：**
-- **同策略蒸馏成为新的中间地带（2025-10）。** 学生自采样轨迹、配合逐token反向KL教师奖励，以约RL十分之一的GPU小时达到教师水平（Thinking Machines博客）——与迭代DPO争夺"便宜但同策略"这一定位；2026年的工作加入了熵门控的前向/反向KL（EOPD，[arXiv:2603.07079](https://arxiv.org/abs/2603.07079)）。
+- **同策略蒸馏成为新的中间地带（2025-10）。** 学生自采样轨迹、配合逐token反向KL教师奖励，在Qwen3-8B上以约十分之一的GPU小时胜过RL（Qwen3技术报告，由Thinking Machines博客推广）——与迭代DPO争夺"便宜但同策略"这一定位；2026年的工作加入了熵门控的前向/反向KL（EOPD，[arXiv:2603.07079](https://arxiv.org/abs/2603.07079)）。
 - **在线RL的优势被量化为效率而非上限（2025-10）。** ScaleRL（[arXiv:2510.13786](https://arxiv.org/abs/2510.13786)）表明，大多数RL设计选择改变的是计算效率而非渐近值——这为"离线vs在线"提供了一个有用视角：更便宜的方法也许能更慢地达到同一上限；若数据偏离分布，则可能根本达不到。
 - **偏好用于训练评审，而不只是策略（2026-02）。** Rubric-ARM（[arXiv:2602.01511](https://arxiv.org/abs/2602.01511)）用基于偏好反馈的交替RL训练评分细则生成器和评审，再由它们为策略提供奖励——偏好数据越来越多地经由一个学习型评分器流动。
 - **用人格向量筛查数据（2025-08）。** 谄媚、幻觉等特质的激活方向可以标记出会诱导该特质的偏好/微调数据，而微调期间的"预防性引导"就像疫苗一样起作用（[arXiv:2507.21509](https://arxiv.org/abs/2507.21509)）。

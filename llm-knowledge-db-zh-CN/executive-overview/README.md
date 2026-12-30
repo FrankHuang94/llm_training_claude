@@ -12,13 +12,9 @@
 python3 llm-knowledge-db-zh-CN/_build/build_overview.py
 ```
 
-## 图解（`figures/`）
+## 图解
 
-13 幅图按 visual-explainer 方法绘制：每幅图都由脚本里的小模型算出（如 KV 缓存字节数、Chinchilla 等算力曲线、流水线调度、FP4 量化误差、投机解码期望产出），图上的数字就是计算结果。每幅图配一段 `fX_Y_*.md`（标题、要点、元素表、依据与来源），已插入对应章节。绘图依赖 Python 3、shapely、numpy、scipy 与 Playwright（Chromium），共用样式在 `figures/kit/zh.py`。
+13 幅图解与完整知识库共用（`../figures/`）：每幅图都由脚本里的小模型算出，或按公开数据绘制，图上的数字就是计算结果。脚本在 [`../../llm-knowledge-db/figures/src/`](../../llm-knowledge-db/figures/src/)，依赖 Python 3、shapely、numpy、scipy 与 Playwright（Chromium）。
 
-重新生成某幅图并检查标注：
-
-```bash
-cd llm-knowledge-db-zh-CN/executive-overview/figures && python3 f4_2_pipeline_bubble.py && python3 kit/look.py f4_2_pipeline_bubble.svg /tmp/f42.png
-```
-
+- **改图：** 编辑对应脚本，再在仓库根目录运行 `python3 llm-knowledge-db/figures/src/draw_all.py`，中英文两个版本会一起重画。
+- **改图注：** 图注、元素表与来源写在知识库的主题文件里（如 `00_foundations/04_scaling_laws.md`）；`build_overview.py` 会把它们同步到本目录的章节中，并换成概览自己的图号。

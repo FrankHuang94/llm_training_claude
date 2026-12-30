@@ -1,6 +1,6 @@
 # Distributed Training
 
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-30
 > **Related Files:** [Compute & Memory Efficiency](05_compute_and_memory_efficiency.md) · [Mixed Precision & Quantization](04_mixed_precision_and_quantization.md) · [Mixture of Experts](../06_efficiency/05_mixture_of_experts.md)
 > **Key Papers:** Shoeybi et al. 2019 Megatron-LM ([arXiv:1909.08053](https://arxiv.org/abs/1909.08053)) · Rajbhandari et al. 2019 ZeRO ([arXiv:1910.02054](https://arxiv.org/abs/1910.02054)) · Narayanan et al. 2021 Efficient Large-Scale Training (3D) ([arXiv:2104.04473](https://arxiv.org/abs/2104.04473)) · Zhao et al. 2023 PyTorch FSDP ([arXiv:2304.11277](https://arxiv.org/abs/2304.11277))
 
@@ -16,9 +16,40 @@ Frontier models have hundreds of billions to trillions of parameters (open-weigh
 
 **Pipeline Parallelism (PP).** Partition layers into stages across devices; micro-batches flow through like an assembly line. The **bubble** (idle time at fill/drain) is the cost: bubble $= \frac{p-1}{m}$ of useful compute (i.e. $\frac{p-1}{m+p-1}$ of wall time) for $p$ stages and $m$ micro-batches. **1F1B** (PipeDream-Flush) keeps the same bubble as **GPipe** but cuts in-flight activations from $m$ to $p$ micro-batches; **interleaved 1F1B** ($v$ chunks per device) is what shrinks the bubble, to $\frac{p-1}{vm}$.
 
+**Figure 3-1. The pipeline "bubble": what are the GPUs waiting for?** While the pipeline fills and drains, some GPU is always waiting for its neighbors. That idle time is the bubble, and more micro-batches make it a smaller share. 1F1B has exactly the same bubble as GPipe and only saves activation memory. What shrinks the bubble is interleaving, where each GPU holds v separate chunks of layers.
+
+![Figure 3-1: timelines of GPipe, 1F1B and interleaved 1F1B](../figures/pipeline_bubble.svg)
+
+| In the drawing | Meaning | Key numbers |
+|---|---|---|
+| Green and orange cells | Forward and backward pass of one (numbered) micro-batch on that GPU | p = 4 GPUs, m = 8 micro-batches; forward 1 slot, backward 2 (illustrative) |
+| Hatched gray | Idle time, the bubble | 9 slots per GPU for GPipe and 1F1B, 4.5 interleaved |
+| Vertical line and slot count | Time for one training step | 33 / 33 / 28.5 slots |
+| Green staircase | Activations GPU 1 has to hold at once | peak 8 (= m) for GPipe, 4 (= p) for 1F1B, 5.5 interleaved |
+| Light cells | The second chunk of layers on each GPU when interleaved | half a stage each: forward 0.5, backward 1 slot |
+| Red line of text | What the usual $(p-1)/m$ measures | idle ÷ useful compute = 37.5%; as a share of the step, $(p-1)/(m+p-1)$ = 27.3% |
+
+*Basis:* Documented: the rules of GPipe, 1F1B (PipeDream-Flush) and interleaved 1F1B; interleaving cuts the bubble to $(p-1)/(vm)$ at v times the communication. Simplified: a fixed-order list schedule that ignores communication time, with an illustrative 1:2 forward-to-backward ratio. Inferred: the interleaved peak of 5.5 comes from simulating Megatron-LM's order (10 warm-up chunks plus 1 on the first GPU). Sources: Huang et al. 2019 (arXiv:1811.06965); Narayanan et al. 2021 (arXiv:2104.04473).
+
 **Sequence/Context Parallelism (SP).** Shard along the sequence dimension (and the parts of attention/LayerNorm not covered by TP), crucial for long context; **Ring Attention** is a form of context parallelism.
 
 **ZeRO (Zero Redundancy Optimizer).** Eliminates DP's state replication by *partitioning* states across data-parallel ranks: **Stage 1** partitions optimizer states (that part shrinks $N_d\times$; total per-GPU model-state memory drops ~$4\times$ at large $N_d$), **Stage 2** also partitions gradients, **Stage 3** also partitions parameters (gathered on demand via all-gather, reduce-scatter for grads). ZeRO-3 ≈ PyTorch **FSDP**: each rank holds a shard, materializes full layers just-in-time, then frees them. ZeRO-Offload/Infinity push states to CPU/NVMe.
+
+**Figure 3-2. 16 bytes per parameter: what they are, and what ZeRO splits.** Of the 16 bytes a parameter takes in mixed-precision Adam training, 12 are optimizer state. ZeRO stages 1, 2 and 3 split first the optimizer state, then the gradients and finally the weights across the data-parallel GPUs, which takes memory per GPU from 16Ψ down to 16Ψ/N.
+
+![Figure 3-2: bytes per parameter and the shards each GPU stores under ZeRO](../figures/zero_memory.svg)
+
+| In the drawing | Meaning | Key numbers |
+|---|---|---|
+| 16 byte cells at the top | Everything stored for one parameter during training | weights 2 + gradients 2 + fp32 master weights 4 + Adam $m$ 4 + $v$ 4 = 16 B; 1.12 TB for a 70B model |
+| Purple bracket (K = 12) | Optimizer state, including the fp32 master weights | 75% of the total, so ZeRO-1 splits it first |
+| 16×4 grid per GPU | Columns = the 16 bytes, rows = 4 shards of the parameters; filled = stored here, empty = fetched when needed | drawn for 4 GPUs: 64 cells for data parallelism, 28/22/16 for ZeRO-1/2/3 |
+| Colored bars | Memory per GPU, to scale, for Ψ = 7.5B and N = 64 | 120 / 31.4 / 16.6 / 1.9 GB |
+| Formulas | Bytes per GPU | $16\Psi$, $4\Psi+12\Psi/N$, $2\Psi+14\Psi/N$, $16\Psi/N$ |
+| Traffic | Elements each GPU sends per step | $2\Psi$ for data parallelism, ZeRO-1 and ZeRO-2; $3\Psi$ for ZeRO-3 (about 1.5×: weights are gathered once forward, once backward) |
+| Red line | The memory of one 80 GB card (80 GiB ≈ 86 GB) | with plain data parallelism, the states of a 7.5B model already do not fit |
+
+*Basis:* Documented: the 16-byte breakdown, K = 12, the three formulas, the 7.5B × 64 example and the $2\Psi$/$3\Psi$ volumes are all from the ZeRO paper. Simplified: model states only, no activations, buffers or fragmentation; the grids show 4 GPUs while the memory figures use 64. Source: Rajbhandari et al. 2019 (arXiv:1910.02054).
 
 **3D Parallelism.** Compose **DP × TP × PP** (and SP) to map a model onto a cluster: TP within a node (NVLink), PP across nodes, DP across replicas. MoE adds **expert parallelism** (experts sharded across devices, with all-to-all token dispatch).
 

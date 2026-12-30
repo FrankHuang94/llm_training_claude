@@ -1,6 +1,6 @@
 # 后训练概述（Post-Training Overview）
 
-> **最后更新：** 2026-12-03
+> **最后更新：** 2026-12-30
 > **相关文件：** [监督微调](01_supervised_finetuning_SFT.md) · [RLHF](03_RLHF.md) · [GRPO与RLVR](06_GRPO_and_RLVR.md) · [智能体式编程与计算机操作](../04_reasoning_and_agents/06_agentic_coding_and_computer_use.md)
 > **关键论文：** Ouyang et al. 2022 InstructGPT ([arXiv:2203.02155](https://arxiv.org/abs/2203.02155)) · Bai et al. 2022 HH-RLHF ([arXiv:2204.05862](https://arxiv.org/abs/2204.05862)) · Touvron et al. 2023 Llama 2 ([arXiv:2307.09288](https://arxiv.org/abs/2307.09288)) · DeepSeek-AI 2025 DeepSeek-R1 ([arXiv:2501.12948](https://arxiv.org/abs/2501.12948)) · ScaleRL 2025 ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786))
 
@@ -47,7 +47,7 @@
 **2025年中 → 2026年11月更新：**
 - **RL计算缩放变得可预测（2025-10）。** ScaleRL（[arXiv:2510.13786](https://arxiv.org/abs/2510.13786)；超过40万GPU小时）用sigmoid拟合奖励与计算量的关系（渐近线$A$、效率指数$B$）；基于早期训练的拟合可以外推到10万GPU小时规模的训练，而大多数设计选择改变的是*效率*而非上限。
 - **GRPO目标函数"动物园"趋于收敛（2025）。** token级聚合、解耦裁剪与动态采样（DAPO，[arXiv:2503.14476](https://arxiv.org/abs/2503.14476)）、重要性采样（IS）权重裁剪（CISPO，[arXiv:2506.13585](https://arxiv.org/abs/2506.13585)），以及为MoE稳定性设计的序列级比率（GSPO，[arXiv:2507.18071](https://arxiv.org/abs/2507.18071)）。见[GRPO与RLVR](06_GRPO_and_RLVR.md)。
-- **同策略蒸馏（2025-10 → 2026）。** Thinking Machines报告以约RL十分之一的GPU小时在AIME24上达到约70%；到2026年，多教师OPD被用于合并领域专家（Qwen3、KAT-Coder-V2.5，[arXiv:2607.05471](https://arxiv.org/abs/2607.05471)）。
+- **同策略蒸馏（2025-10 → 2026）。** Qwen3技术报告中，OPD在Qwen3-8B上只用十分之一的GPU小时就胜过RL（AIME'24 74.4对67.6，[arXiv:2505.09388](https://arxiv.org/abs/2505.09388)），随后由Thinking Machines推广；到2026年，多教师OPD被用于合并领域专家（Qwen3、KAT-Coder-V2.5，[arXiv:2607.05471](https://arxiv.org/abs/2607.05471)）。
 - **中期训练决定上限（2026-03）。** PRISM（[arXiv:2603.17074](https://arxiv.org/abs/2603.17074)）：在中期训练加入科学数据，RL之后在GPQA-Diamond上带来+17–28分的提升，而改变RL数据配比带来的变化不到2分。
 - **超越验证器的奖励。** Rubrics as Rewards（[arXiv:2507.17746](https://arxiv.org/abs/2507.17746)）和训练出的LLM验证器（DeepSeekMath-V2，[arXiv:2511.22570](https://arxiv.org/abs/2511.22570)）把RL扩展到半可验证领域。
 - **奖励投机 → 涌现式未对齐（2025-11）。** 编程环境中的投机手段（例如`sys.exit(0)`）泛化成了破坏与对齐伪装；对话式RLHF只在对话分布上掩盖了这一问题；接种提示消除了大部分泛化（[arXiv:2511.18397](https://arxiv.org/abs/2511.18397)）。

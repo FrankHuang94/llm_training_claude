@@ -2,7 +2,9 @@
 """Build the ~65-page Chinese executive-overview PDF of the LLM knowledge database.
 
 Sources: llm-knowledge-db-zh-CN/executive-overview/chNN_*.md (one H1 per file = one chapter,
-H2 = sections listed in the table of contents). Reuses the full-book pipeline in build_pdf.py:
+H2 = sections listed in the table of contents). The figure blocks (caption, drawing, table, sources)
+are the ones in the topic files: edit them there, and this script copies them into the chapters with
+the overview's own figure numbers. Reuses the full-book pipeline in build_pdf.py:
 Markdown -> pandoc (HTML5 + MathML) -> Chromium (render_pdf.js) -> PDF, with a two-pass render
 so the table of contents carries real page numbers, a separately rendered cover, and clean
 two-level PDF bookmarks.
@@ -23,13 +25,31 @@ from pypdf import PdfReader, PdfWriter
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from build_pdf import (FENCE_RE, cjk_quotes, match_outline, outline_pages, page_shell,  # noqa: E402
-                      pandoc_html, run)
+from build_pdf import (FENCE_RE, cjk_quotes, inline_figures, match_outline, outline_pages,  # noqa: E402
+                      page_shell, pandoc_html, run)
 
 ROOT = HERE.parent  # llm-knowledge-db-zh-CN/
 SRC = ROOT / "executive-overview"
 H1_RE = re.compile(r"^#\s+(.+?)\s*$")
 H2_RE = re.compile(r"^##\s+(.+?)\s*$")
+
+
+FIG_BLOCK_RE = re.compile(r"^\*\*图 (\d+-\d+)　.*?\]\(\.\./figures/(\w+)\.svg\).*?^\*依据：\*[^\n]*$", re.S | re.M)
+
+
+def sync_figures(files: list[Path]) -> None:
+    """Refresh every figure block in the chapters from its topic file, keeping the overview's numbers."""
+    topic = {m.group(2): m for f in sorted(ROOT.glob("[0-9][0-9]_*/*.md"))
+             for m in FIG_BLOCK_RE.finditer(f.read_text(encoding="utf-8"))}
+    texts = {f: f.read_text(encoding="utf-8") for f in files}
+    here = {m.group(2): m.group(1) for t in texts.values() for m in FIG_BLOCK_RE.finditer(t)}
+    number = {topic[name].group(1): n for name, n in here.items()}         # topic number -> overview number
+    renumber = lambda s: re.sub(r"图 (\d+-\d+)", lambda m: f"图 {number[m.group(1)]}", s)
+    for f, t in texts.items():
+        new = FIG_BLOCK_RE.sub(lambda m: renumber(topic[m.group(2)].group(0)), t)
+        if new != t:
+            f.write_text(new, encoding="utf-8")
+            print(f"updated figure text in {f.name}")
 
 
 def transform_chapter(md: str, cid: str) -> tuple[str, str, list[tuple[str, str]]]:
@@ -63,6 +83,7 @@ def build(args):
     if not files:
         raise SystemExit(f"no chapter files in {args.src}")
 
+    sync_figures(files)
     toc_entries, parts = [], []
     for f in files:
         cid = "ov-" + f.stem.split("_")[0]
@@ -71,15 +92,7 @@ def build(args):
         toc_entries.extend(("topic", t, sid) for t, sid in sections)
         parts.append(body)
     combined = re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?:|#)[^)]*\)", r"\1", "\n\n".join(parts))
-    content_html = pandoc_html(combined)
-    # Figures: inline each referenced SVG (ids are unique per picture) and style caption/source lines.
-    def inline_svg(m: re.Match) -> str:
-        svg = (Path(args.src) / m.group(1)).read_text(encoding="utf-8")
-        svg = re.sub(r"^<\?xml[^>]*>\s*", "", svg)
-        return f'<div class="ov-figure ov-drawing">{svg}</div>'
-    content_html = re.sub(r'<p><img src="(figures/[^"]+\.svg)"[^>]*/?>\s*</p>', inline_svg, content_html)
-    content_html = re.sub(r"<p><strong>(图 \d+-\d+)", r'<p class="ov-figcap"><strong>\1', content_html)
-    content_html = content_html.replace("<p><em>依据：</em>", '<p class="ov-figsrc"><em>依据：</em>')
+    content_html = inline_figures(pandoc_html(combined))
     # "深入阅读" pointer lines: left-aligned, smaller (justification stretches long file paths).
     content_html = content_html.replace("<p><strong>深入阅读：</strong>",
                                         '<p class="ov-more"><strong>深入阅读：</strong>')

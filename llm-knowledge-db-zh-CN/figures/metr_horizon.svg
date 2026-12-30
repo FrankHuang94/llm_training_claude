@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 764" role="img" aria-label="左：METR 为 GPT-6 Astra 拟合的逻辑曲线，50% 跨度 40 小时，80% 跨度约 4.7 小时。右：15 个模型的 50% 跨度与 95% 置信区间随发布日期的变化，METR 的 3.6 个月倍增趋势线，以及向后外推一年。" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, Noto Sans, sans-serif"><title>METR 时间跨度：50% 与 80% 之差，以及翻倍意味着什么</title><defs></defs><rect width="1000" height="764" fill="#fff"/><text x="28" y="40" font-size="25" font-weight="700" text-anchor="start" fill="#20262D">METR 时间跨度：50% 与 80% 差多远？“翻倍”意味着什么？</text>
+<text x="28" y="70" font-size="17" font-weight="400" text-anchor="start" fill="#46505B">左：成功率随任务长度下降，读出 50%、80% 两个跨度。右：15 个模型的 50% 跨度，按 METR 的趋势线向后外推一年。</text>
+<text x="28" y="104" font-size="19" font-weight="700" text-anchor="start" fill="#20262D">① GPT-6 Astra：成功率 vs 任务长度（METR 的拟合）</text>
+<rect x="86" y="130" width="400" height="330" rx="0" fill="#FBFCFD" stroke="#CBD2D9" stroke-width="1" />
+<path d="M86 460L486 460" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="76" y="465" font-size="16" font-weight="400" text-anchor="end" fill="#46505B">0%</text>
+<path d="M86 394L486 394" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="76" y="399" font-size="16" font-weight="400" text-anchor="end" fill="#46505B">20%</text>
+<path d="M86 295L486 295" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="76" y="300" font-size="16" font-weight="400" text-anchor="end" fill="#46505B">50%</text>
+<path d="M86 196L486 196" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="76" y="201" font-size="16" font-weight="400" text-anchor="end" fill="#46505B">80%</text>
+<path d="M86 130L486 130" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="76" y="135" font-size="16" font-weight="400" text-anchor="end" fill="#46505B">100%</text>
+<path d="M86 130L86 460" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="86" y="482" font-size="16" font-weight="400" text-anchor="middle" fill="#46505B">1 分钟</text>
+<path d="M242.1 130L242.1 460" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="242.1" y="482" font-size="16" font-weight="400" text-anchor="middle" fill="#46505B">1 小时</text>
+<path d="M321.4 130L321.4 460" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="321.4" y="482" font-size="16" font-weight="400" text-anchor="middle" fill="#46505B">8 h</text>
+<text x="321.4" y="502" font-size="16" font-weight="400" text-anchor="middle" fill="#46505B">工作日</text>
+<path d="M382.8 130L382.8 460" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="382.8" y="482" font-size="16" font-weight="400" text-anchor="middle" fill="#46505B">40 h</text>
+<text x="382.8" y="502" font-size="16" font-weight="400" text-anchor="middle" fill="#46505B">工作周</text>
+<path d="M437.2 130L437.2 460" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="437.2" y="482" font-size="16" font-weight="400" text-anchor="middle" fill="#46505B">167 h</text>
+<text x="437.2" y="502" font-size="16" font-weight="400" text-anchor="middle" fill="#46505B">工作月</text>
+<text x="286" y="530" font-size="17" font-weight="500" text-anchor="middle" fill="#20262D">熟练人类完成任务所需的工作时间 t（对数刻度）</text>
+<path d="M86.0 130.0L88.0 130.0L90.0 130.0L92.0 130.0L94.0 130.0L96.1 130.0L98.1 130.0L100.1 130.0L102.1 130.0L104.1 130.0L106.1 130.0L108.1 130.0L110.1 130.0L112.1 130.0L114.1 130.0L116.2 130.0L118.2 130.0L120.2 130.0L122.2 130.0L124.2 130.0L126.2 130.0L128.2 130.0L130.2 130.0L132.2 130.0L134.2 130.0L136.3 130.0L138.3 130.0L140.3 130.0L142.3 130.0L144.3 130.0L146.3 130.0L148.3 130.0L150.3 130.0L152.3 130.0L154.3 130.0L156.4 130.0L158.4 130.0L160.4 130.0L162.4 130.0L164.4 130.0L166.4 130.0L168.4 130.0L170.4 130.0L172.4 130.0L174.4 130.0L176.5 130.0L178.5 130.0L180.5 130.0L182.5 130.0L184.5 130.0L186.5 130.0L188.5 130.0L190.5 130.0L192.5 130.0L194.5 130.0L196.6 130.0L198.6 130.0L200.6 130.0L202.6 130.0L204.6 130.0L206.6 130.0L208.6 130.0L210.6 130.0L212.6 130.0L214.6 130.0L216.7 130.1L218.7 130.1L220.7 130.1L222.7 130.1L224.7 130.1L226.7 130.1L228.7 130.1L230.7 130.1L232.7 130.1L234.7 130.1L236.8 130.2L238.8 130.2L240.8 130.2L242.8 130.2L244.8 130.2L246.8 130.3L248.8 130.3L250.8 130.3L252.8 130.4L254.8 130.4L256.9 130.4L258.9 130.5L260.9 130.5L262.9 130.6L264.9 130.7L266.9 130.7L268.9 130.8L270.9 130.9L272.9 131.0L274.9 131.1L277.0 131.3L279.0 131.4L281.0 131.6L283.0 131.7L285.0 131.9L287.0 132.1L289.0 132.4L291.0 132.6L293.0 132.9L295.0 133.2L297.1 133.6L299.1 134.0L301.1 134.4L303.1 134.9L305.1 135.5L307.1 136.1L309.1 136.7L311.1 137.4L313.1 138.2L315.1 139.1L317.2 140.1L319.2 141.2L321.2 142.4L323.2 143.7L325.2 145.2L327.2 146.8L329.2 148.6L331.2 150.5L333.2 152.6L335.2 154.9L337.3 157.5L339.3 160.2L341.3 163.3L343.3 166.6L345.3 170.1L347.3 174.0L349.3 178.2L351.3 182.7L353.3 187.5L355.3 192.7L357.4 198.2L359.4 204.1L361.4 210.4L363.4 216.9L365.4 223.9L367.4 231.1L369.4 238.6L371.4 246.4L373.4 254.5L375.4 262.8L377.5 271.2L379.5 279.8L381.5 288.5L383.5 297.2L385.5 305.8L387.5 314.5L389.5 323.0L391.5 331.4L393.5 339.5L395.5 347.5L397.6 355.2L399.6 362.5L401.6 369.6L403.6 376.4L405.6 382.8L407.6 388.9L409.6 394.6L411.6 399.9L413.6 404.9L415.6 409.6L417.7 413.9L419.7 418.0L421.7 421.7L423.7 425.1L425.7 428.3L427.7 431.2L429.7 433.8L431.7 436.2L433.7 438.5L435.7 440.5L437.8 442.3L439.8 444.0L441.8 445.6L443.8 446.9L445.8 448.2L447.8 449.3L449.8 450.4L451.8 451.3L453.8 452.2L455.8 452.9L457.9 453.6L459.9 454.3L461.9 454.8L463.9 455.3L465.9 455.8L467.9 456.2L469.9 456.6L471.9 456.9L473.9 457.2L475.9 457.5L478.0 457.8L480.0 458.0L482.0 458.2L484.0 458.4L486.0 458.5" fill="none" stroke="#6B7580" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M86.0 132.2L88.0 132.2L90.0 132.3L92.0 132.4L94.0 132.5L96.1 132.6L98.1 132.7L100.1 132.7L102.1 132.8L104.1 132.9L106.1 133.0L108.1 133.1L110.1 133.2L112.1 133.4L114.1 133.5L116.2 133.6L118.2 133.7L120.2 133.8L122.2 134.0L124.2 134.1L126.2 134.2L128.2 134.4L130.2 134.5L132.2 134.7L134.2 134.9L136.3 135.0L138.3 135.2L140.3 135.4L142.3 135.5L144.3 135.7L146.3 135.9L148.3 136.1L150.3 136.3L152.3 136.6L154.3 136.8L156.4 137.0L158.4 137.2L160.4 137.5L162.4 137.7L164.4 138.0L166.4 138.3L168.4 138.5L170.4 138.8L172.4 139.1L174.4 139.4L176.5 139.8L178.5 140.1L180.5 140.4L182.5 140.8L184.5 141.1L186.5 141.5L188.5 141.9L190.5 142.3L192.5 142.7L194.5 143.1L196.6 143.5L198.6 144.0L200.6 144.5L202.6 144.9L204.6 145.4L206.6 145.9L208.6 146.4L210.6 147.0L212.6 147.5L214.6 148.1L216.7 148.7L218.7 149.3L220.7 149.9L222.7 150.6L224.7 151.3L226.7 151.9L228.7 152.6L230.7 153.4L232.7 154.1L234.7 154.9L236.8 155.7L238.8 156.5L240.8 157.3L242.8 158.2L244.8 159.1L246.8 160.0L248.8 161.0L250.8 161.9L252.8 162.9L254.8 163.9L256.9 165.0L258.9 166.1L260.9 167.2L262.9 168.3L264.9 169.5L266.9 170.7L268.9 171.9L270.9 173.1L272.9 174.4L274.9 175.8L277.0 177.1L279.0 178.5L281.0 179.9L283.0 181.4L285.0 182.9L287.0 184.4L289.0 186.0L291.0 187.6L293.0 189.2L295.0 190.9L297.1 192.6L299.1 194.3L301.1 196.1L303.1 197.9L305.1 199.8L307.1 201.6L309.1 203.6L311.1 205.5L313.1 207.5L315.1 209.6L317.2 211.6L319.2 213.7L321.2 215.9L323.2 218.0L325.2 220.3L327.2 222.5L329.2 224.8L331.2 227.1L333.2 229.4L335.2 231.8L337.3 234.2L339.3 236.7L341.3 239.1L343.3 241.6L345.3 244.1L347.3 246.7L349.3 249.3L351.3 251.9L353.3 254.5L355.3 257.1L357.4 259.8L359.4 262.5L361.4 265.2L363.4 267.9L365.4 270.6L367.4 273.4L369.4 276.2L371.4 278.9L373.4 281.7L375.4 284.5L377.5 287.3L379.5 290.1L381.5 292.9L383.5 295.7L385.5 298.5L387.5 301.3L389.5 304.1L391.5 306.9L393.5 309.7L395.5 312.5L397.6 315.2L399.6 318.0L401.6 320.7L403.6 323.4L405.6 326.2L407.6 328.8L409.6 331.5L411.6 334.2L413.6 336.8L415.6 339.4L417.7 342.0L419.7 344.6L421.7 347.1L423.7 349.6L425.7 352.1L427.7 354.6L429.7 357.0L431.7 359.4L433.7 361.7L435.7 364.1L437.8 366.4L439.8 368.6L441.8 370.8L443.8 373.0L445.8 375.2L447.8 377.3L449.8 379.4L451.8 381.5L453.8 383.5L455.8 385.5L457.9 387.4L459.9 389.3L461.9 391.2L463.9 393.0L465.9 394.8L467.9 396.6L469.9 398.3L471.9 400.0L473.9 401.6L475.9 403.2L478.0 404.8L480.0 406.4L482.0 407.9L484.0 409.3L486.0 410.8" fill="none" stroke="#1F4F9E" stroke-width="3" stroke-linejoin="round"/>
+<path d="M86 295L383 295" stroke="#1F57B8" stroke-width="1.3" fill="none" stroke-dasharray="4 4"/>
+<path d="M383 295L383 460" stroke="#1F57B8" stroke-width="1.3" fill="none" stroke-dasharray="4 4"/>
+<circle cx="383.0" cy="295.0" r="5.5" fill="#1F57B8" stroke="#fff" stroke-width="1.5"/>
+<path d="M86 196L301 196" stroke="#1F57B8" stroke-width="1.3" fill="none" stroke-dasharray="4 4"/>
+<path d="M301 196L301 460" stroke="#1F57B8" stroke-width="1.3" fill="none" stroke-dasharray="4 4"/>
+<circle cx="301.0" cy="196.0" r="5.5" fill="#1F57B8" stroke="#fff" stroke-width="1.5"/>
+<text x="393" y="285" font-size="17" font-weight="700" text-anchor="start" fill="#1F57B8" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">h50 = 40 h</text>
+<text x="291" y="220" font-size="17" font-weight="700" text-anchor="end" fill="#1F57B8" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">h80 ≈ 4.7 h</text>
+<circle cx="356.6" cy="196.0" r="4.5" fill="#fff" stroke="#6B7580" stroke-width="2"/>
+<text x="366.6" y="184" font-size="16" font-weight="600" text-anchor="start" fill="#56606B" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">20 h</text>
+<text x="98" y="422" font-size="16" font-weight="700" text-anchor="start" fill="#C81E2B" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">实线 β = 0.64：h80 短 8.6 倍</text>
+<text x="98" y="446" font-size="16" font-weight="500" text-anchor="start" fill="#56606B" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">虚线 β = 2（示意）：只短 2 倍</text>
+<text x="28" y="564" font-size="17" font-weight="600" text-anchor="start" fill="#20262D">h80 = h50 · 4^(−1/β)：曲线越平，两者差得越多。</text>
+<text x="28" y="592" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">P = σ(α − β ln t)，α = β ln h50，β > 0。在任务彼此相似的</text>
+<text x="28" y="616" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">MirrorCode 上，METR 拟合的 β 为 1.4–2.9，差距只有 1.6–2.7 倍。</text>
+<text x="524" y="104" font-size="19" font-weight="700" text-anchor="start" fill="#20262D">② 50% 跨度 vs 模型发布日期</text>
+<rect x="584" y="130" width="346" height="330" rx="0" fill="#FBFCFD" stroke="#CBD2D9" stroke-width="1" />
+<path d="M584 438.8L930 438.8" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="576" y="443.8" font-size="16" font-weight="400" text-anchor="end" fill="#46505B">10 分</text>
+<path d="M584 383.9L930 383.9" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="576" y="388.9" font-size="16" font-weight="400" text-anchor="end" fill="#46505B">1 h</text>
+<path d="M584 313.4L930 313.4" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="576" y="318.4" font-size="16" font-weight="400" text-anchor="end" fill="#46505B">10 h</text>
+<path d="M584 242.9L930 242.9" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="576" y="247.9" font-size="16" font-weight="400" text-anchor="end" fill="#46505B">100 h</text>
+<path d="M584 172.4L930 172.4" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="576" y="177.4" font-size="16" font-weight="400" text-anchor="end" fill="#46505B">1,000 h</text>
+<path d="M584 320.3L930 320.3" stroke="#B9C1CA" stroke-width="1" fill="none" stroke-dasharray="2 4"/>
+<text x="938" y="325.3" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">1 天</text>
+<path d="M584 271L930 271" stroke="#B9C1CA" stroke-width="1" fill="none" stroke-dasharray="2 4"/>
+<text x="938" y="276" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">1 周</text>
+<path d="M584 227.2L930 227.2" stroke="#B9C1CA" stroke-width="1" fill="none" stroke-dasharray="2 4"/>
+<text x="938" y="232.2" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">1 月</text>
+<path d="M658.5 130L658.5 460" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="658.5" y="482" font-size="16" font-weight="400" text-anchor="middle" fill="#46505B">2025-01</text>
+<path d="M757.3 130L757.3 460" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="757.3" y="482" font-size="16" font-weight="400" text-anchor="middle" fill="#46505B">2026-01</text>
+<path d="M856.1 130L856.1 460" stroke="#E3E7EB" stroke-width="1" fill="none"/>
+<text x="856.1" y="482" font-size="16" font-weight="400" text-anchor="middle" fill="#46505B">2027-01</text>
+<text x="757" y="508" font-size="17" font-weight="500" text-anchor="middle" fill="#20262D">模型发布日期</text>
+<path d="M823.6 282.6L827.7 277.5L831.7 272.4L835.8 267.3L839.8 262.2L844.2 257.1L848.2 252.0L852.3 246.9L856.4 241.8L860.4 236.7L864.8 231.6L868.8 226.5L872.9 221.5L876.9 216.4L881.3 211.3L885.3 206.2L889.4 201.1L893.5 196.0L897.5 190.9L901.8 185.8L905.9 180.7L910.0 175.6L914.0 170.5L918.4 165.4L922.4 160.3L922.4 231.0L918.4 233.1L914.0 235.3L910.0 237.4L905.9 239.6L901.8 241.7L897.5 243.9L893.5 246.0L889.4 248.2L885.3 250.3L881.3 252.5L876.9 254.6L872.9 256.8L868.8 258.9L864.8 261.1L860.4 263.2L856.4 265.4L852.3 267.5L848.2 269.7L844.2 271.8L839.8 274.0L835.8 276.1L831.7 278.3L827.7 280.4L823.6 282.6Z" fill="#B4CFFA" fill-opacity=".5"/>
+<path d="M595.4 445.3L823.6 282.6" stroke="#1F4F9E" stroke-width="2.6" fill="none"/>
+<path d="M823.6 282.6L827.7 279.6L831.7 276.7L835.8 273.8L839.8 270.8L844.2 267.9L848.2 265.0L852.3 262.0L856.4 259.1L860.4 256.2L864.8 253.2L868.8 250.3L872.9 247.3L876.9 244.4L881.3 241.5L885.3 238.5L889.4 235.6L893.5 232.7L897.5 229.7L901.8 226.8L905.9 223.8L910.0 220.9L914.0 218.0L918.4 215.0L922.4 212.1" fill="none" stroke="#1F4F9E" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M823.6 282.6L827.7 281.1L831.7 279.6L835.8 278.0L839.8 276.5L844.2 275.0L848.2 273.5L852.3 272.0L856.4 270.5L860.4 268.9L864.8 267.4L868.8 265.9L872.9 264.4L876.9 262.9L881.3 261.4L885.3 259.8L889.4 258.3L893.5 256.8L897.5 255.3L901.8 253.8L905.9 252.3L910.0 250.8L914.0 249.2L918.4 247.7L922.4 246.2" fill="none" stroke="#6B7580" stroke-width="2" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M595.4 468.3L595.4 429.5" stroke="#89b0f0" stroke-width="1.4" fill="none"/>
+<path d="M651.1 425L651.1 381" stroke="#89b0f0" stroke-width="1.4" fill="none"/>
+<path d="M717.5 368.9L717.5 331.3" stroke="#89b0f0" stroke-width="1.4" fill="none"/>
+<path d="M747 357L747 318.3" stroke="#89b0f0" stroke-width="1.4" fill="none"/>
+<path d="M766.7 348.1L766.7 307.4" stroke="#89b0f0" stroke-width="1.4" fill="none"/>
+<path d="M774.3 347.1L774.3 313.8" stroke="#B9C1CA" stroke-width="1.4" fill="none"/>
+<path d="M785.7 339.3L785.7 299.8" stroke="#89b0f0" stroke-width="1.4" fill="none"/>
+<path d="M787.6 328.6L787.6 294.4" stroke="#89b0f0" stroke-width="1.4" fill="none"/>
+<path d="M797.1 328.5L797.1 290.5" stroke="#89b0f0" stroke-width="1.4" fill="none"/>
+<path d="M800.3 316.9L800.3 277.5" stroke="#89b0f0" stroke-width="1.4" fill="none"/>
+<path d="M808.4 326.4L808.4 291.2" stroke="#B9C1CA" stroke-width="1.4" fill="none"/>
+<path d="M812.5 315.2L812.5 247.5" stroke="#89b0f0" stroke-width="1.4" fill="none"/>
+<path d="M823.1 307.9L823.1 208.5" stroke="#89b0f0" stroke-width="1.4" fill="none"/>
+<path d="M828.7 308.1L828.7 165.5" stroke="#B9C1CA" stroke-width="1.4" fill="none"/>
+<circle cx="595.4" cy="449.2" r="4.2" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1.3"/>
+<circle cx="651.1" cy="400.2" r="4.2" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1.3"/>
+<circle cx="717.5" cy="350.2" r="4.2" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1.3"/>
+<circle cx="747.0" cy="337.3" r="4.2" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1.3"/>
+<circle cx="766.7" cy="327.1" r="4.2" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1.3"/>
+<circle cx="774.3" cy="329.4" r="4.2" fill="#fff" stroke="#6B7580" stroke-width="1.3"/>
+<circle cx="785.7" cy="318.8" r="4.2" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1.3"/>
+<circle cx="787.6" cy="310.3" r="4.2" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1.3"/>
+<circle cx="797.1" cy="308.2" r="4.2" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1.3"/>
+<circle cx="800.3" cy="299.9" r="4.2" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1.3"/>
+<circle cx="808.4" cy="308.0" r="4.2" fill="#fff" stroke="#6B7580" stroke-width="1.3"/>
+<circle cx="812.5" cy="292.3" r="4.2" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1.3"/>
+<circle cx="823.1" cy="279.6" r="4.2" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1.3"/>
+<circle cx="828.7" cy="271.8" r="4.2" fill="#fff" stroke="#6B7580" stroke-width="1.3"/>
+<path d="M823.6 304.9L823.6 142.7" stroke="#C81E2B" stroke-width="4" fill="none"/>
+<circle cx="823.6" cy="270.8" r="5.5" fill="#1F4F9E" stroke="#fff" stroke-width="1.5"/>
+<text x="811.6" y="154.7" font-size="16" font-weight="700" text-anchor="end" fill="#C81E2B" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">GPT-6 Astra</text>
+<text x="811.6" y="175.7" font-size="16" font-weight="600" text-anchor="end" fill="#C81E2B" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">40 h，95% CI 13–2,645 h</text>
+<text x="594.6" y="274.2" font-size="16" font-weight="700" text-anchor="start" fill="#1F57B8" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">趋势：每 3.6 个月翻倍</text>
+<text x="607" y="449.3" font-size="16" font-weight="400" text-anchor="start" fill="#46505B" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">GPT-4o</text>
+<text x="726.5" y="368.2" font-size="16" font-weight="400" text-anchor="start" fill="#46505B" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">GPT-5</text>
+<circle cx="922.4" cy="212.1" r="4.5" fill="#1F4F9E" stroke="#fff" stroke-width="1.5"/>
+<circle cx="922.4" cy="246.2" r="4" fill="#fff" stroke="#6B7580" stroke-width="1.8"/>
+<text x="524" y="542" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">再过一年：趋势线到 274 h（约 7 个工作周）；</text>
+<text x="524" y="566" font-size="16" font-weight="500" text-anchor="start" fill="#20262D">若回到每 7 月翻倍（灰点线）则约 90 h。</text>
+<text x="524" y="590" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">浅蓝带：倍增时间 95% CI 2.08–4.94 月。最长任务 200 h，</text>
+<text x="524" y="614" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">趋势线约 10 个月后（2027-07）到达，与 METR 所述一致。</text>
+<text x="524" y="644" font-size="17" font-weight="700" text-anchor="start" fill="#C81E2B">外推而非预测：最新模型的不确定范围</text>
+<text x="524" y="668" font-size="17" font-weight="700" text-anchor="start" fill="#C81E2B">（约 200 倍）比一年的增幅（10 倍）还宽。</text>
+<text x="28" y="724" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">数据：METR 2026 年第四季度更新（2026-11-20，TH1.1 + TH2 合并任务集）的图表数据；7 个月倍增来自 Kwa et al. 2025（arXiv:2503.14499）。</text>
+<text x="28" y="746" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">实心点为当时的前沿模型，空心点不是；竖线为 95% 置信区间。1 天 = 8 h，1 周 = 40 h，1 月 ≈ 167 h，均为工作时间。</text></svg>

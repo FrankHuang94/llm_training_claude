@@ -1,6 +1,6 @@
 # Mixed Precision and Low-Precision Training
 
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-30
 > **Related Files:** [Training Stability](02_training_stability.md) · [Compute & Memory Efficiency](05_compute_and_memory_efficiency.md) · [Quantization Techniques](../06_efficiency/02_quantization_techniques.md)
 > **Key Papers:** Micikevicius et al. 2017 Mixed Precision Training ([arXiv:1710.03740](https://arxiv.org/abs/1710.03740)) · Kalamkar et al. 2019 bfloat16 ([arXiv:1905.12322](https://arxiv.org/abs/1905.12322)) · Micikevicius et al. 2022 FP8 Formats ([arXiv:2209.05433](https://arxiv.org/abs/2209.05433)) · DeepSeek-AI 2024 DeepSeek-V3 (FP8 training) ([arXiv:2412.19437](https://arxiv.org/abs/2412.19437)) · NVIDIA 2025 Pretraining LLMs with NVFP4 ([arXiv:2509.25149](https://arxiv.org/abs/2509.25149))
 
@@ -13,9 +13,24 @@ Training in reduced numerical precision is one of the highest-leverage efficienc
 - **fp16**: 1/5/10 — high precision but *narrow exponent* (max ~65504); prone to overflow/underflow → needs loss scaling.
 - **bf16**: 1/8/7 — *same exponent range as fp32* (huge dynamic range) but only 7 mantissa bits. Trades precision for range; the **default for LLM pretraining** because range matters more than precision for stability, and it needs no loss scaling.
 - **fp8**: E4M3 (1/4/3, more precision) and E5M2 (1/5/2, more range). Hopper/Blackwell tensor cores support fp8 matmul.
-- **fp4 (E2M1)**: only 16 representable values, usable only with fine-grained **block scaling** (microscaling).
+- **fp4 (E2M1)**: only 16 codes (15 distinct values, since ±0 coincide), usable only with fine-grained **block scaling** (microscaling).
 
 **Microscaling (block-scaled) formats.** Each small block of elements shares a scale factor. **MXFP4** (OCP MX): 32-element blocks with a power-of-two (E8M0) scale. **NVFP4** (Blackwell): 16-element blocks with an **E4M3** scale *plus* a per-tensor FP32 scale — smaller blocks and non-power-of-two scales track local dynamic range more tightly, which is why NVFP4 beats MXFP4 in training. DeepSeek's **UE8M0** FP8 scales are likewise exponent-only (power-of-two) block scales.
+
+**Figure 3-3. MXFP4 vs NVFP4: quantizing the same 32 numbers.** Both formats store 4-bit E2M1 numbers. MXFP4 gives 32 of them one power-of-two scale, while NVFP4 gives every 16 their own finer E4M3 scale. One outlier therefore spoils fewer neighbors, at a cost of 0.25 bits more per number.
+
+![Figure 3-3: MXFP4 and NVFP4 quantizing the same 32 numbers](../figures/fp4_blocks.svg)
+
+| In the drawing | Meaning | Key numbers |
+|---|---|---|
+| Number line at the top | The 8 magnitudes E2M1 can represent, unevenly spaced | 0, 0.5, 1, 1.5, 2, 3, 4, 6; 16 codes but only 15 different values (±0) |
+| Light blue lines | The values that exist after multiplying by the block scale s | MXFP4: s=2 for all 32; NVFP4: s=1.5 and s=0.28125 |
+| Dots, dark blue dashes, lines between | Original value, quantized value, error | the outlier 9 becomes 8 in MXFP4 and stays 9 (=6×1.5) in NVFP4 |
+| Red dashes and rings | Nonzero values that became 0 | 12 of 32 in MXFP4, 5 of 32 in NVFP4 |
+| Text under each half | Mean squared error of numbers 1–16 and 17–32 | the second half has no outlier, yet its error is 0.087 in MXFP4 against 0.004 in NVFP4 |
+| Summary | Storage and overall error | 4.25 bits per number (4+8/32) vs 4.5 (4+8/16, plus one FP32 per tensor); median error over 2,000 random inputs 0.112 vs 0.026, about 4.3× |
+
+*Basis:* Documented: 32-element blocks with an E8M0 scale (OCP MX) and 16-element blocks with an E4M3 scale plus a per-tensor FP32 scale (NVFP4), both storing E2M1 elements. Simplified: the input is 32 draws from N(0,1) with one replaced by 9; the FP32 scale is 1; elements round to nearest even and saturate at ±6. Rounding the MXFP4 scale down (OCP) or up (a common variant) gives 2 either way here. Inferred: errors and zero counts are computed by the script, not taken from training; the "36% more tokens" result cannot be checked with this drawing. Sources: OCP Microscaling Formats v1.0; NVIDIA 2025 (arXiv:2509.25149).
 
 **Mixed-precision training (the classic recipe).** Keep an **fp32 master copy** of weights; do forward/backward in fp16/bf16; accumulate matmuls in fp32. For **fp16**, apply **loss scaling**: multiply the loss by a large factor $S$ before backprop so small gradients don't underflow to zero, then unscale before the optimizer step (dynamic loss scaling adjusts $S$ on overflow). **bf16** typically skips loss scaling thanks to its range.
 
@@ -27,7 +42,7 @@ Training in reduced numerical precision is one of the highest-leverage efficienc
 - **Overflow/underflow (fp16).** Narrow range causes NaNs/inf or silent gradient underflow; loss scaling is required and fiddly.
 - **Precision loss (bf16/fp8).** Few mantissa bits cause rounding errors that can accumulate (e.g., in large reductions, LayerNorm, softmax).
 - **FP8 stability.** Outliers and shifting dynamic ranges make per-tensor scaling delicate; some layers/operations must remain higher precision.
-- **FP4 bias and flush-to-zero.** With 16 levels per block, deterministic rounding biases gradients and tiny values flush to zero (Nemotron 3 kept Mamba output projections in MXFP8 for this reason).
+- **FP4 bias and flush-to-zero.** With at most 15 distinct levels per block, deterministic rounding biases gradients and tiny values flush to zero (Nemotron 3 kept Mamba output projections in MXFP8 for this reason).
 - **Determinism & reproducibility.** Low precision plus non-deterministic reductions complicate debugging of instabilities — and in RL, BF16 rounding makes trainer and sampler disagree.
 
 ## Solutions & Current Best Practices

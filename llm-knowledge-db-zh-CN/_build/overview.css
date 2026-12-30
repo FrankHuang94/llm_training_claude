@@ -42,7 +42,7 @@ pre { font-size: 7.6pt; }
 p:has(math), li:has(math) { text-align: left; }
 
 /* Explanatory drawings (visual-explainer set). */
-.ov-figcap { margin: 0.9em 0 0.25em; break-after: avoid; text-align: left; font-family: var(--sans); font-size: 9.2pt; line-height: 1.55; }
+.ov-figcap { margin: 0.9em 0 0.25em; break-after: avoid; break-inside: avoid; text-align: left; font-family: var(--sans); font-size: 9.2pt; line-height: 1.55; }
 .ov-figcap strong { color: var(--accent); }
 .ov-drawing { margin: 1.5mm 0 1.5mm; break-inside: avoid; break-before: avoid; }
 .ov-drawing svg { width: 100%; height: auto; display: block; border: 1px solid #E3E7EB; border-radius: 2px; }

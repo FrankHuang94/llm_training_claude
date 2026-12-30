@@ -1,6 +1,6 @@
 # 面向大语言模型的信息论基础（Information Theory Basics for LLMs）
 
-> **最后更新：** 2026-12-03
+> **最后更新：** 2026-12-30
 > **相关文件：** [缩放定律](04_scaling_laws.md) · [预训练目标](../02_pretraining/00_pretraining_objectives.md) · [DPO 与偏好优化](../03_posttraining/05_DPO_and_preference_optimization.md)
 > **关键论文：** Shannon 1948 "A Mathematical Theory of Communication" · Cover & Thomas, *Elements of Information Theory* · Schulman 2015 TRPO（KL 信赖域，[arXiv:1502.05477](https://arxiv.org/abs/1502.05477)）· Rafailov et al. 2023 DPO（[arXiv:2305.18290](https://arxiv.org/abs/2305.18290)）
 
@@ -43,7 +43,7 @@ $$\text{PPL}=\exp\!\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
 
 **2025年中 → 2026年11月更新：**
 - **RL 的熵定律（2025-05；arXiv:2505.22617）。** 不加干预时，推理 RL 会以可预测的方式用熵换取奖励，$R=-a\,e^{H}+b$，因此一旦熵坍缩，可达到的奖励就被封顶。每一步的熵变化由 token 对数概率与其优势之间的协方差驱动；Clip-Cov（对高协方差 token 断开梯度）和 KL-Cov（对其施加惩罚）能让熵保持活力。DAPO 的解耦 clip-higher（arXiv:2503.14476）是更简单的近亲方法。
-- **以反向 KL 作为稠密奖励（2025-10，Thinking Machines；二手来源）。** 同策略蒸馏从学生模型采样，并以逐 token 的 $-\log\frac{\pi_\theta(x_t)}{\pi_T(x_t)}$ 作为奖励——即在学生自身分布上的寻模 $D_{KL}(\pi_\theta\|\pi_T)$——据报道只用约 RL 十分之一的 GPU 小时就在 AIME24 上达到约 70%。其寻模带来的失效模式催生了熵门控的前向/反向切换（arXiv:2603.07079）以及截断 top-K 反向 KL（arXiv:2603.25562）。
+- **以反向 KL 作为稠密奖励（2025-10，Thinking Machines）。** 同策略蒸馏从学生模型采样，并以逐 token 的 $-\log\frac{\pi_\theta(x_t)}{\pi_T(x_t)}$ 作为奖励——即在学生自身分布上的寻模 $D_{KL}(\pi_\theta\|\pi_T)$。在 Qwen3-8B 上，它只用 RL 十分之一的 GPU 小时就在 AIME'24 上胜过 RL（74.4 对 67.6；Qwen3 技术报告，arXiv:2505.09388）。其寻模带来的失效模式催生了熵门控的前向/反向切换（arXiv:2603.07079）以及截断 top-K 反向 KL（arXiv:2603.25562）。
 - **每回合的比特数（2025-09，"LoRA Without Regret"；二手来源）。** 以标量奖励进行的策略梯度 RL 每个回合只传递约 1 比特的信息量，这就是为什么即使秩为 1 的 LoRA 在 RL 中也能追平全量微调，而监督微调（SFT）需要大得多的容量——这是一个关于适配器（adapter）规模的信息容量论证。
 - **数值噪声下的似然比（2025-07 → 2025-10）。** GSPO（arXiv:2507.18071）用长度归一化的序列级比率取代 token 级重要性比率，以降低 MoE RL 中的方差。BF16 只有 7 位尾数，会使 rollout 引擎与训练器的对数概率出现偏差，悄无声息地把"同策略"RL 变成异策略（off-policy）；把 RL 切换到 FP16 基本消除了这种失配（arXiv:2510.26788），而批不变内核能让采样器与训练器之间的 KL 精确为零（Thinking Machines；二手来源）。
 - **作为统计下界的幻觉（2025-09；arXiv:2509.04664）。** 生成错误的下界由二元"是否有效"分类问题的错误率给出；恰好只出现过一次的事实（Good–Turing 单例率）必然以相当的比率产生幻觉。二元评分的基准（benchmark）进一步奖励猜测而非弃答；所提出的修复是采用带置信度阈值的评分，并为"我不知道"给分。

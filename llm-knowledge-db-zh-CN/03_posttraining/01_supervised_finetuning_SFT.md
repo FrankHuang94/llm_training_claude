@@ -1,6 +1,6 @@
 # 监督微调（Supervised Fine-Tuning, SFT）
 
-> **最后更新：** 2026-12-03
+> **最后更新：** 2026-12-30
 > **相关文件：** [后训练概述](00_posttraining_overview.md) · [指令微调](02_instruction_tuning.md) · [合成数据生成](../01_data/04_synthetic_data_generation.md) · [LoRA及其变体](../06_efficiency/01_LoRA_and_variants.md)
 > **关键论文：** Ouyang et al. 2022 InstructGPT ([arXiv:2203.02155](https://arxiv.org/abs/2203.02155)) · Zhou et al. 2023 LIMA ("Less Is More for Alignment") ([arXiv:2305.11206](https://arxiv.org/abs/2305.11206)) · Taori et al. 2023 Alpaca · Chung et al. 2022 Scaling Instruction-Finetuning (FLAN) ([arXiv:2210.11416](https://arxiv.org/abs/2210.11416)) · Midtraining Bridges Pretraining and Posttraining 2025 ([arXiv:2510.14865](https://arxiv.org/abs/2510.14865))
 
@@ -47,7 +47,7 @@ $$\mathcal{L}_{SFT}=-\sum_{i\in \text{response}}\log p_\theta(x_i\mid x_{<i})$$
 领域转向了**合成的、经过验证的、推理密集的SFT**数据以及**长CoT SFT**（在RL之前，从R1/o1式教师蒸馏推理轨迹作为冷启动——DeepSeek-R1使用了少量高质量长CoT SFT来引导RL）。"**先SFT后RL**"仍是标准做法，争论点在于如果后面接强RL，到底需要多少SFT（R1-Zero完全跳过了SFT）。质量优先于数量（LIMA）如今已是共识。
 
 **2025年中 → 2026年11月更新：**
-- **同策略蒸馏部分取代SFT式蒸馏（2025-10 → 2026）。** 学生采样、教师打分的反向KL以约RL十分之一的GPU小时在AIME24上达到约70%，并在领域中期训练后恢复了指令遵循能力（Thinking Machines博客）。针对反向KL模式寻求（mode-seeking）问题的修正随后出现：基于熵门控的前向/反向切换（EOPD，[arXiv:2603.07079](https://arxiv.org/abs/2603.07079)）和截断top-K反向KL（[arXiv:2603.25562](https://arxiv.org/abs/2603.25562)）。
+- **同策略蒸馏部分取代SFT式蒸馏（2025-10 → 2026）。** 学生采样、教师打分的反向KL在Qwen3-8B上只用十分之一的GPU小时就胜过RL（AIME'24 74.4对67.6，Qwen3技术报告），并在领域中期训练后恢复了指令遵循能力（Thinking Machines博客）。针对反向KL模式寻求（mode-seeking）问题的修正随后出现：基于熵门控的前向/反向切换（EOPD，[arXiv:2603.07079](https://arxiv.org/abs/2603.07079)）和截断top-K反向KL（[arXiv:2603.25562](https://arxiv.org/abs/2603.25562)）。
 - **LoRA Without Regret（2025-09）。** 当LoRA施加于所有层时（仅注意力层的LoRA表现较差），其效果可与全量微调相当，最优学习率约为全量微调的10倍——使低成本SFT在后训练数据规模下几乎无损（Thinking Machines博客）。
 - **中期训练作为分布桥梁（2025-10）。** 专业数据进入的时机与其配比权重相互作用——早期引入可用高权重，晚期引入则需要低权重；数学/代码收益最大（[arXiv:2510.14865](https://arxiv.org/abs/2510.14865)）。PRISM（[arXiv:2603.17074](https://arxiv.org/abs/2603.17074)）发现中期训练重构了超过90%的权重，而RL只稀疏更新约5%。
 - **SFT穿插在RL之中。** ComputerRL的"Entropulse"在长时程智能体式RL中交替进行RL与SFT阶段以恢复熵（[arXiv:2508.14040](https://arxiv.org/abs/2508.14040)）；Nebius的SWE智能体在多轮DAPO之前，先在真实代码仓库轨迹上做拒绝采样微调（[arXiv:2508.03501](https://arxiv.org/abs/2508.03501)）。

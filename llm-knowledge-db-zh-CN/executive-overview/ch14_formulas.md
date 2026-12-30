@@ -19,7 +19,7 @@
 
 - $H(p,q)=H(p)+D_{KL}(p\|q)$；$\text{PPL}=\exp\big(-\frac1N\sum_i\log q(x_i|x_{<i})\big)$
 - KL 低方差估计（$k_3$，无偏且非负）：$k_3=(r-1)-\log r$，$r=\pi_{ref}(x)/\pi_\theta(x)$
-- $L(N,D)=E+A/N^{\alpha}+B/D^{\beta}$（$\alpha\approx0.34$，$\beta\approx0.28$）；$C\approx6ND$，MoE 用 $6N_{\text{active}}D$
+- $L(N,D)=E+A/N^{\alpha}+B/D^{\beta}$（$\alpha\approx0.339$，$\beta\approx0.285$，取整会明显改变最优点）；$C\approx6ND$，MoE 用 $6N_{\text{active}}D$
 - AdamW：$m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$，$v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$，$\theta_t=\theta_{t-1}-\eta\,\hat m_t/(\sqrt{\hat v_t}+\epsilon)-\eta\lambda\theta_{t-1}$
 - LoRA：$W=W_0+BA$，$r\ll\min(d,k)$，参数 $dk\to r(d+k)$
 

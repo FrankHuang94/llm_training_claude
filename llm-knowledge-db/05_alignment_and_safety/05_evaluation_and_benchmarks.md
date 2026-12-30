@@ -1,6 +1,6 @@
 # Evaluation and Benchmarks
 
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-30
 > **Related Files:** [Data Contamination](../01_data/05_data_contamination_and_evaluation_leakage.md) · [Reasoning Models](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md) · [Hallucination](01_hallucination_causes_and_mitigations.md) · [Frontier Safety Frameworks & Governance](06_frontier_safety_frameworks_and_governance.md)
 > **Key Papers:** Hendrycks et al. 2020 MMLU ([arXiv:2009.03300](https://arxiv.org/abs/2009.03300)) · Chen et al. 2021 HumanEval ([arXiv:2107.03374](https://arxiv.org/abs/2107.03374)) · Rein et al. 2023 GPQA ([arXiv:2311.12022](https://arxiv.org/abs/2311.12022)) · Chiang et al. 2024 Chatbot Arena ([arXiv:2403.04132](https://arxiv.org/abs/2403.04132)) · Kwa et al. 2025 METR Time Horizons ([arXiv:2503.14499](https://arxiv.org/abs/2503.14499))
 
@@ -20,7 +20,7 @@ Evaluation is how the field measures progress, compares models, and decides what
 - **SWE-bench (/Verified/Pro)** — resolve real GitHub issues in real repos; Verified was the 2024–25 flagship but OpenAI stopped reporting it in 2026-02 (flawed tests + contamination), shifting to **SWE-bench Pro**; **Terminal-Bench** (shell tasks, versions 2.0 → 4.1), **OSWorld** (computer use), **τ-bench**, **WebArena**, **GAIA** for tool/agent tasks.
 - **Economic evals** — **GDPval** (expert-graded occupational deliverables), now reported as Elo (GDPval-AA).
 
-**Time horizons (METR).** Fit $P(\text{success}\mid t) = \sigma(\alpha + \beta \log t)$ over tasks of human-completion time $t$ ($\beta<0$); the **50% time horizon** is $t_{50} = \exp(-\alpha/\beta)$. Track $t_{50}$ across model release dates and fit an exponential to get a doubling time. The 80% horizon is much shorter because the logistic is shallow.
+**Time horizons (METR).** Fit $P(\text{success}\mid t) = \sigma(\alpha - \beta \log t)$ over tasks of human-completion time $t$ ($\beta>0$); the **50% time horizon** is $t_{50} = \exp(\alpha/\beta)$. Track $t_{50}$ across model release dates and fit an exponential to get a doubling time. The 80% horizon is much shorter because the logistic is shallow (4–6× in METR's 2025 paper, about 8.6× for GPT-6 Astra on the pooled TH1.1 + TH2 suite).
 
 **Human-preference evaluation.**
 - **Chatbot Arena (LMSYS/LMArena):** crowd-sourced blind pairwise battles, aggregated via **Elo/Bradley-Terry** into rankings. Captures real-world preference and is hard to contaminate, but reflects *style/likability* as much as correctness and can be gamed (verbosity, formatting, private-variant testing).

@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="上：三种方法在同一张卡上常驻的模型，按每参数字节数按比例画出；训练中的模型带梯度与优化器状态，冻结模型只有权重。下：GRPO 对同一 prompt 采样 8 个回答，用组内均值作基线、除以标准差得到优势；全对组的优势全为 0。" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, Noto Sans, sans-serif"><title>PPO、DPO、GRPO 的显存占用与 GRPO 的组内基线</title><defs></defs><rect width="1000" height="1000" fill="#fff"/><text x="28" y="40" font-size="25" font-weight="700" text-anchor="start" fill="#20262D">PPO、DPO、GRPO 各要把什么放进显存？</text>
+<text x="28" y="70" font-size="17" font-weight="400" text-anchor="start" fill="#46505B">四个模型一样大（示意）。训练中的模型每参数 16 字节，冻结的只要 2 字节。</text>
+<text x="28" y="112" font-size="19" font-weight="700" text-anchor="start" fill="#20262D">① 显存里常驻什么（宽度 ∝ 每参数字节数）</text>
+<text x="28" y="167" font-size="22" font-weight="700" text-anchor="start" fill="#20262D">PPO</text>
+<text x="28" y="190" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">36 B/参数</text>
+<text x="28" y="210" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">7B：252 GB</text>
+<rect x="150" y="150" width="40" height="44" rx="4" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1" />
+<text x="170" y="178" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">权重</text>
+<rect x="190" y="150" width="40" height="44" rx="4" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="210" y="178" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">梯度</text>
+<rect x="230" y="150" width="240" height="44" rx="4" fill="#D5C5F4" stroke="#4E2F99" stroke-width="1" />
+<text x="350" y="178" font-size="16" font-weight="500" text-anchor="middle" fill="#5E3AA8">优化器状态 12 B</text>
+<text x="150" y="140" font-size="17" font-weight="700" text-anchor="start" fill="#1F57B8">策略（训练）</text>
+<rect x="480" y="150" width="40" height="44" rx="4" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1" />
+<text x="500" y="178" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">权重</text>
+<rect x="520" y="150" width="40" height="44" rx="4" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="540" y="178" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">梯度</text>
+<rect x="560" y="150" width="240" height="44" rx="4" fill="#D5C5F4" stroke="#4E2F99" stroke-width="1" />
+<text x="680" y="178" font-size="16" font-weight="500" text-anchor="middle" fill="#5E3AA8">优化器状态 12 B</text>
+<text x="480" y="140" font-size="17" font-weight="700" text-anchor="start" fill="#1F57B8">价值模型（训练）</text>
+<rect x="810" y="150" width="40" height="44" rx="4" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<text x="830" y="178" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">参考</text>
+<text x="810" y="140" font-size="17" font-weight="700" text-anchor="start" fill="#1A7176">冻结</text>
+<rect x="856" y="150" width="40" height="44" rx="4" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<text x="876" y="178" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">奖励</text>
+<text x="28" y="267" font-size="22" font-weight="700" text-anchor="start" fill="#20262D">DPO</text>
+<text x="28" y="290" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">18 B/参数</text>
+<text x="28" y="310" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">7B：126 GB</text>
+<rect x="150" y="250" width="40" height="44" rx="4" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1" />
+<text x="170" y="278" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">权重</text>
+<rect x="190" y="250" width="40" height="44" rx="4" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="210" y="278" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">梯度</text>
+<rect x="230" y="250" width="240" height="44" rx="4" fill="#D5C5F4" stroke="#4E2F99" stroke-width="1" />
+<text x="350" y="278" font-size="16" font-weight="500" text-anchor="middle" fill="#5E3AA8">优化器状态 12 B</text>
+<text x="150" y="240" font-size="17" font-weight="700" text-anchor="start" fill="#1F57B8">策略（训练）</text>
+<rect x="480" y="250" width="320" height="44" rx="4" fill="#fff" stroke="#6B7580" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="640" y="278" font-size="16" font-weight="500" text-anchor="middle" fill="#56606B">无价值模型、训练中不采样</text>
+<rect x="810" y="250" width="40" height="44" rx="4" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<text x="830" y="278" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">参考</text>
+<text x="810" y="240" font-size="17" font-weight="700" text-anchor="start" fill="#1A7176">冻结</text>
+<rect x="856" y="250" width="124" height="21" rx="3" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="864" y="265" font-size="16" font-weight="500" text-anchor="start" fill="#8A5A2B">更好 y_w</text>
+<rect x="856" y="273" width="124" height="21" rx="3" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="864" y="288" font-size="16" font-weight="500" text-anchor="start" fill="#8A5A2B">更差 y_l</text>
+<text x="856" y="240" font-size="17" font-weight="700" text-anchor="start" fill="#8A5A2B">离线偏好对</text>
+<text x="28" y="367" font-size="22" font-weight="700" text-anchor="start" fill="#20262D">GRPO</text>
+<text x="28" y="390" font-size="16" font-weight="600" text-anchor="start" fill="#20262D">18 B/参数</text>
+<text x="28" y="410" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">7B：126 GB</text>
+<rect x="150" y="350" width="40" height="44" rx="4" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1" />
+<text x="170" y="378" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">权重</text>
+<rect x="190" y="350" width="40" height="44" rx="4" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="210" y="378" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">梯度</text>
+<rect x="230" y="350" width="240" height="44" rx="4" fill="#D5C5F4" stroke="#4E2F99" stroke-width="1" />
+<text x="350" y="378" font-size="16" font-weight="500" text-anchor="middle" fill="#5E3AA8">优化器状态 12 B</text>
+<text x="150" y="340" font-size="17" font-weight="700" text-anchor="start" fill="#1F57B8">策略（训练）</text>
+<rect x="480" y="350" width="320" height="44" rx="4" fill="#fff" stroke="#6B7580" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="640" y="369" font-size="16" font-weight="500" text-anchor="middle" fill="#56606B">无价值模型：省 16 B/参数</text>
+<text x="640" y="388" font-size="16" font-weight="500" text-anchor="middle" fill="#56606B">基线改用组内均值（见下）</text>
+<rect x="810" y="350" width="40" height="44" rx="4" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<text x="830" y="378" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">参考</text>
+<text x="810" y="340" font-size="17" font-weight="700" text-anchor="start" fill="#1A7176">冻结</text>
+<rect x="856" y="350" width="130" height="44" rx="4" fill="#F6F8FA" stroke="#6B7580" stroke-width="1.2" />
+<rect x="856" y="350" width="130" height="10" rx="2" fill="#E6EAEE" stroke="#6B7580" stroke-width="1" />
+<circle cx="864" cy="355" r="2" fill="#6B7580"/>
+<circle cx="871" cy="355" r="2" fill="#6B7580"/>
+<circle cx="878" cy="355" r="2" fill="#6B7580"/>
+<text x="864" y="383" font-size="16" font-family="DejaVu Sans Mono, monospace" fill="#20262D">ans==42→1/0</text>
+<text x="856" y="340" font-size="17" font-weight="700" text-anchor="start" fill="#56606B">验证器（程序）</text>
+<rect x="28" y="434" width="18" height="18" rx="3" fill="#4A86E8" stroke="#1F4F9E" stroke-width="1" />
+<text x="54" y="448" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">权重 2 B（bf16）</text>
+<rect x="213.7" y="434" width="18" height="18" rx="3" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="239.7" y="448" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">梯度 2 B</text>
+<rect x="331.5" y="434" width="18" height="18" rx="3" fill="#D5C5F4" stroke="#4E2F99" stroke-width="1" />
+<text x="357.5" y="448" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">优化器 12 B（fp32 主权重 + m + v）</text>
+<rect x="670.8" y="434" width="18" height="18" rx="3" fill="#36A5AA" stroke="#17686D" stroke-width="1" />
+<text x="696.8" y="448" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">冻结模型 2 B</text>
+<rect x="820.6" y="434" width="18" height="18" rx="3" fill="#fff" stroke="#6B7580" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="846.6" y="448" font-size="16" font-weight="400" text-anchor="start" fill="#20262D">不需要</text>
+<path d="M0 478H1000" stroke="#CBD2D9" stroke-width="1.5"/>
+<text x="28" y="514" font-size="19" font-weight="700" text-anchor="start" fill="#20262D">② GRPO 的基线从哪来：同一道题采 G = 8 个回答，彼此比较</text>
+<text x="150" y="548" font-size="17" font-weight="700" text-anchor="start" fill="#20262D">3 对 5 错：有对比，有信号</text>
+<rect x="150" y="560" width="490" height="22" rx="3" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="395" y="577" font-size="16" font-weight="500" text-anchor="middle" fill="#8A5A2B">prompt（同一道题）</text>
+<path d="M178 582L178 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="156" y="592" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="156" y="598" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="156" y="604" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="156" y="610" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M171.0 630.0L176.0 636.0L186.0 623.0" stroke="#20262D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="156" y="648" width="44" height="56" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="1" />
+<text x="178" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">1</text>
+<rect x="156" y="761.2" width="44" height="56.8" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="178" y="753.2" font-size="16" font-weight="600" text-anchor="middle" fill="#20262D">+1.29</text>
+<path d="M240 582L240 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="218" y="592" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="218" y="598" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="218" y="604" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="218" y="610" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M234.0 624.0L246.0 636.0M246.0 624.0L234.0 636.0" stroke="#6B7580" stroke-width="2.6" stroke-linecap="round"/>
+<text x="240" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">0</text>
+<rect x="218" y="818" width="44" height="34.1" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="240" y="872.1" font-size="16" font-weight="600" text-anchor="middle" fill="#20262D">−0.77</text>
+<path d="M302 582L302 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="280" y="592" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="280" y="598" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="280" y="604" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="280" y="610" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M296.0 624.0L308.0 636.0M308.0 624.0L296.0 636.0" stroke="#6B7580" stroke-width="2.6" stroke-linecap="round"/>
+<text x="302" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">0</text>
+<rect x="280" y="818" width="44" height="34.1" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="302" y="872.1" font-size="16" font-weight="600" text-anchor="middle" fill="#20262D">−0.77</text>
+<path d="M364 582L364 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="342" y="592" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="342" y="598" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="342" y="604" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="342" y="610" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M357.0 630.0L362.0 636.0L372.0 623.0" stroke="#20262D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="342" y="648" width="44" height="56" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="1" />
+<text x="364" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">1</text>
+<rect x="342" y="761.2" width="44" height="56.8" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="364" y="753.2" font-size="16" font-weight="600" text-anchor="middle" fill="#20262D">+1.29</text>
+<path d="M426 582L426 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="404" y="592" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="404" y="598" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="404" y="604" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="404" y="610" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M420.0 624.0L432.0 636.0M432.0 624.0L420.0 636.0" stroke="#6B7580" stroke-width="2.6" stroke-linecap="round"/>
+<text x="426" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">0</text>
+<rect x="404" y="818" width="44" height="34.1" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="426" y="872.1" font-size="16" font-weight="600" text-anchor="middle" fill="#20262D">−0.77</text>
+<path d="M488 582L488 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="466" y="592" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="466" y="598" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="466" y="604" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="466" y="610" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M482.0 624.0L494.0 636.0M494.0 624.0L482.0 636.0" stroke="#6B7580" stroke-width="2.6" stroke-linecap="round"/>
+<text x="488" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">0</text>
+<rect x="466" y="818" width="44" height="34.1" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="488" y="872.1" font-size="16" font-weight="600" text-anchor="middle" fill="#20262D">−0.77</text>
+<path d="M550 582L550 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="528" y="592" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="528" y="598" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="528" y="604" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="528" y="610" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M544.0 624.0L556.0 636.0M556.0 624.0L544.0 636.0" stroke="#6B7580" stroke-width="2.6" stroke-linecap="round"/>
+<text x="550" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">0</text>
+<rect x="528" y="818" width="44" height="34.1" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="550" y="872.1" font-size="16" font-weight="600" text-anchor="middle" fill="#20262D">−0.77</text>
+<path d="M612 582L612 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="590" y="592" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="590" y="598" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="590" y="604" width="44" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="590" y="610" width="44" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M605.0 630.0L610.0 636.0L620.0 623.0" stroke="#20262D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="590" y="648" width="44" height="56" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="1" />
+<text x="612" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">1</text>
+<rect x="590" y="761.2" width="44" height="56.8" rx="2" fill="#F2902F" stroke="#A85400" stroke-width="1" />
+<text x="612" y="753.2" font-size="16" font-weight="600" text-anchor="middle" fill="#20262D">+1.29</text>
+<path d="M146 704L644 704" stroke="#20262D" stroke-width="1.2" fill="none"/>
+<path d="M146 683L644 683" stroke="#20262D" stroke-width="1.6" fill="none" stroke-dasharray="6 4"/>
+<path d="M146 818L644 818" stroke="#20262D" stroke-width="1.2" fill="none"/>
+<text x="28" y="606" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">回答</text>
+<text x="28" y="636" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">验证</text>
+<text x="28" y="690" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">奖励 r</text>
+<text x="28" y="824" font-size="16" font-weight="500" text-anchor="start" fill="#46505B">优势 Â</text>
+<text x="488" y="676" font-size="16" font-weight="700" text-anchor="middle" fill="#20262D" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">均值 0.375 = 基线</text>
+<text x="150" y="902" font-size="16" font-weight="500" text-anchor="start" fill="#20262D">Â = (r − 0.375) / 0.484（标准差）；8 个优势之和 = 0</text>
+<text x="150" y="926" font-size="16" font-weight="400" text-anchor="start" fill="#46505B">对的回答被推高、错的被压低，不需要价值模型来估基线</text>
+<text x="694" y="548" font-size="17" font-weight="700" text-anchor="start" fill="#20262D">8 对 0 错：没有对比</text>
+<rect x="694" y="560" width="282" height="22" rx="3" fill="#FAEAD6" stroke="#B5875A" stroke-width="1" />
+<text x="835" y="577" font-size="16" font-weight="500" text-anchor="middle" fill="#8A5A2B">prompt（同一道题）</text>
+<path d="M709 582L709 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="700" y="592" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="700" y="598" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="700" y="604" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="700" y="610" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M702.0 630.0L707.0 636.0L717.0 623.0" stroke="#20262D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="700" y="648" width="18" height="56" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="1" />
+<text x="709" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">1</text>
+<path d="M745 582L745 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="736" y="592" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="736" y="598" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="736" y="604" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="736" y="610" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M738.0 630.0L743.0 636.0L753.0 623.0" stroke="#20262D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="736" y="648" width="18" height="56" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="1" />
+<text x="745" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">1</text>
+<path d="M781 582L781 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="772" y="592" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="772" y="598" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="772" y="604" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="772" y="610" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M774.0 630.0L779.0 636.0L789.0 623.0" stroke="#20262D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="772" y="648" width="18" height="56" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="1" />
+<text x="781" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">1</text>
+<path d="M817 582L817 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="808" y="592" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="808" y="598" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="808" y="604" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="808" y="610" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M810.0 630.0L815.0 636.0L825.0 623.0" stroke="#20262D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="808" y="648" width="18" height="56" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="1" />
+<text x="817" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">1</text>
+<path d="M853 582L853 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="844" y="592" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="844" y="598" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="844" y="604" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="844" y="610" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M846.0 630.0L851.0 636.0L861.0 623.0" stroke="#20262D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="844" y="648" width="18" height="56" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="1" />
+<text x="853" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">1</text>
+<path d="M889 582L889 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="880" y="592" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="880" y="598" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="880" y="604" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="880" y="610" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M882.0 630.0L887.0 636.0L897.0 623.0" stroke="#20262D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="880" y="648" width="18" height="56" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="1" />
+<text x="889" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">1</text>
+<path d="M925 582L925 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="916" y="592" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="916" y="598" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="916" y="604" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="916" y="610" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M918.0 630.0L923.0 636.0L933.0 623.0" stroke="#20262D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="916" y="648" width="18" height="56" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="1" />
+<text x="925" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">1</text>
+<path d="M961 582L961 592" stroke="#56606B" stroke-width="1" fill="none"/>
+<rect x="952" y="592" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="952" y="598" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<rect x="952" y="604" width="18" height="4" rx="1" fill="#4A86E8" stroke="none" stroke-width="0" />
+<rect x="952" y="610" width="18" height="4" rx="1" fill="#B4CFFA" stroke="none" stroke-width="0" />
+<path d="M954.0 630.0L959.0 636.0L969.0 623.0" stroke="#20262D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="952" y="648" width="18" height="56" rx="2" fill="#FFD3A1" stroke="#A85400" stroke-width="1" />
+<text x="961" y="724" font-size="16" font-weight="700" text-anchor="middle" fill="#B45A00">1</text>
+<path d="M690 704L980 704" stroke="#20262D" stroke-width="1.2" fill="none"/>
+<path d="M690 648L980 648" stroke="#20262D" stroke-width="1.6" fill="none" stroke-dasharray="6 4"/>
+<path d="M690 818L980 818" stroke="#20262D" stroke-width="1.2" fill="none"/>
+<path d="M690 818L980 818" stroke="#C81E2B" stroke-width="3" fill="none"/>
+<text x="694" y="802" font-size="16" font-weight="700" text-anchor="start" fill="#C81E2B">8 个优势全为 0</text>
+<text x="694" y="856" font-size="16" font-weight="600" text-anchor="start" fill="#C81E2B">均值 = 1，标准差 = 0</text>
+<text x="694" y="880" font-size="16" font-weight="600" text-anchor="start" fill="#C81E2B">Â = 0 /（0 + ε）= 0：没有学习信号</text>
+<text x="694" y="904" font-size="16" font-weight="500" text-anchor="start" fill="#20262D">DAPO 动态采样：丢弃全对/全错组</text>
+<text x="694" y="928" font-size="16" font-weight="500" text-anchor="start" fill="#20262D">并补采，直到批次装满</text>
+<path d="M672 540L672 935" stroke="#CBD2D9" stroke-width="1.2" fill="none"/>
+<text x="28" y="958" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">示意：模型等大、奖励序列为假设；不含激活与生成用的 KV 缓存。标准差取总体标准差，若除以 G−1 则为 +1.21/−0.72。</text>
+<text x="28" y="982" font-size="15" font-weight="400" text-anchor="start" fill="#46505B">实现中分母加小量 ε 防 0/0。DPO 的参考 log-prob 可预先算好；DAPO 去掉 KL 项后可不载入参考模型。</text></svg>

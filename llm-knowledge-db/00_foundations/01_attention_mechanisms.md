@@ -1,6 +1,6 @@
 # Attention Mechanisms
 
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-30
 > **Related Files:** [Transformer Architecture](00_transformer_architecture.md) · [Context Window Extension](../06_efficiency/06_context_window_extension.md) · [Compute & Memory Efficiency](../02_pretraining/05_compute_and_memory_efficiency.md)
 > **Key Papers:** Dao et al. 2022 FlashAttention ([arXiv:2205.14135](https://arxiv.org/abs/2205.14135)) · Dao 2023 FlashAttention-2 ([arXiv:2307.08691](https://arxiv.org/abs/2307.08691)) · Shazeer 2019 MQA ([arXiv:1911.02150](https://arxiv.org/abs/1911.02150)) · Ainslie et al. 2023 GQA ([arXiv:2305.13245](https://arxiv.org/abs/2305.13245)) · Liu et al. 2023 Ring Attention ([arXiv:2310.01889](https://arxiv.org/abs/2310.01889))
 
@@ -18,15 +18,60 @@ This cuts memory from $O(n^2)$ to $O(n)$ and gives 2–4× speedups. **FlashAtte
 
 **Grouped-Query Attention (GQA).** Interpolates: $g$ KV heads shared among groups of query heads ($1 < g < h$). GQA recovers nearly all MHA quality at a fraction of the KV cache (LLaMA-2 70B, LLaMA-3, Mistral use it). The KV cache size is $2\cdot g\cdot d_k\cdot n\cdot \text{layers}$, so reducing $g$ from $h$ to e.g. 8 is a large saving.
 
+**Figure 1-1. What has to stay in memory for every token?** Query heads are never cached. What fills memory is the K and V vectors that every layer keeps for every token. GQA and MQA let many query heads share one K/V pair, and MLA stores a single small latent instead, which at 128K context means tens of times less memory.
+
+![Figure 1-1: KV cache of one model under four attention types](../figures/kv_cache.svg)
+
+| In the drawing | Meaning | Key numbers |
+|---|---|---|
+| Blue comb | The 64 query heads of the current token, used once and thrown away | not cached |
+| Small squares, all at one scale | What one layer caches for one token; one square = 128 numbers (K green, V teal) | MHA 64+64, GQA 8+8, MQA 1+1 squares |
+| Fans | How many query heads share one K/V pair | 8 for GQA, all 64 for MQA |
+| Latent c and RoPE key | MLA caches one compressed latent per layer and expands it to K/V when needed | 512 + 64 = 576 numbers, like GQA with 2.25 groups |
+| Bars | KV cache of one sequence at 128K context in bf16, all 80 layers | 320 / 40 / 5 / 11.25 GiB |
+| Red dashed line | All the memory of one 80 GB H100 | MHA does not fit even for a single sequence |
+
+*Basis:* Documented: the Llama 3 70B shape (80 layers, 64 heads, 8 KV heads, 128K context; Llama 2 70B is the same apart from context) and DeepSeek-V2's MLA sizes. Simplified: MHA and MQA are hypothetical variants of that model, and the MLA sizes are applied to its 80 layers for comparison; paging overhead and KV quantization are left out. Sources: Llama Team 2024 (arXiv:2407.21783, Table 3); DeepSeek-AI 2024 (arXiv:2405.04434).
+
 **Sliding-window attention (SWA).** Each token attends only to the previous $w$ tokens (Mistral uses $w=4096$). Stacking $L$ layers gives an effective receptive field of $L\cdot w$. Reduces per-layer cost to $O(n\cdot w)$.
 
 **Ring Attention.** Distributes the sequence across devices in a ring; each device holds a block of Q and streams K/V blocks around the ring, overlapping communication with computation, enabling near-infinite context limited only by total device memory.
 
 **Linear attention and the delta rule.** Dropping the softmax lets attention be written as a recurrence over a matrix-valued state $S_t\in\mathbb{R}^{d_v\times d_k}$ with $O(1)$ memory per step. Additive linear attention ($S_t=S_{t-1}+v_tk_t^\top$) only accumulates and its recall degrades. **Gated DeltaNet** instead overwrites:
 $$S_t=\alpha_t\,S_{t-1}\big(I-\beta_t k_tk_t^\top\big)+\beta_t\,v_tk_t^\top,\qquad o_t=S_tq_t$$
-where $\alpha_t$ is a decay gate and $\beta_t$ a write strength — an online regression step that replaces the value stored under key $k_t$, keeping the state bounded. Kimi Delta Attention (KDA) makes the decay channel-wise rather than head-wise.
+where $\alpha_t$ is a decay gate and $\beta_t$ a write strength — an online regression step that replaces the value stored under key $k_t$; with L2-normalized keys and a decay $\alpha_t<1$ the state stays bounded. Kimi Delta Attention (KDA) makes the decay channel-wise rather than head-wise.
 
-**Learned top-$k$ sparse attention.** A cheap scorer selects which past tokens (or KV blocks) each query attends to; the main attention runs only over the selected set. DeepSeek Sparse Attention (DSA) uses a few-head FP8 ReLU "lightning indexer" — still $O(L^2)$ but with a tiny constant — and runs MLA over the top-$k$ tokens.
+**Figure 1-2. Writing twice to the same key: additive rule vs delta rule.** The additive rule can only pile up, so after a second write to the same key the old and new values are mixed. The delta rule first erases what is stored under the key and then writes, so a read returns exactly the latest value and the state stops growing.
+
+![Figure 1-2: additive linear attention and the delta rule](../figures/delta_rule.svg)
+
+| In the drawing | Meaning | Key numbers |
+|---|---|---|
+| 4×4 grid | The state $S$; column $j$ holds the value stored under key $k_j$ | orthonormal keys, so each key owns one column |
+| Black frame | The column written in this step | ①②③ write to $k_1$, $k_2$, $k_1$ |
+| Dashed gray frame (③a) | The delta rule clears the old value under $k_1$: $S(I-k_1k_1^\top)$ | the additive rule has no such step |
+| Column o in ④ | The value read with $q=k_1$; the gray column is the right answer $v_1'$ | additive reads (3,2,1,0) = $v_1+v_1'$ ✗; delta reads (2,0,1,−1) ✓ |
+| Lower left curves | 16 dimensions, 200 random writes: error when reading back the latest value | additive climbs to about 3 (≈$\sqrt{t/d}$); delta is 0 at β=1 and about 0.57 at β=0.5 |
+| Lower right curves and dashed lines | Size of the state $\lVert S\rVert_F$ and its equilibrium $\sqrt{\beta d/(2-\beta)}$ | additive ≈$\sqrt t$, 14.4 at t=200; delta settles at about 4 (β=1) and 2.3 (β=0.5) |
+
+*Basis:* Documented: the update $S_t=\alpha_tS_{t-1}(I-\beta_tk_tk_t^\top)+\beta_tv_tk_t^\top$ and the read-out $o=Sq$ (Gated DeltaNet). Simplified: the top uses d=4, orthonormal keys, whole-number values and α=β=1; the bottom uses d=16, random unit-length keys and values, α=1 and seed 7. Everything is computed, nothing is measured on a model. Inferred: the equilibrium is the expected value for isotropic unit keys and matches the simulation; the blow-up without key normalization and the $\sqrt t$ growth under adversarial keys come from the same script. Source: Yang et al. 2024 (arXiv:2412.06464).
+
+**Learned top-$k$ sparse attention.** A cheap scorer selects which past tokens (or KV blocks) each query attends to; the main attention runs only over the selected set. DeepSeek Sparse Attention (DSA) uses a few-head FP8 ReLU "lightning indexer" — still $O(n^2)$ but with a tiny constant — and runs MLA over the top-$k$ tokens.
+
+**Figure 1-3. Four ways of looking at the past.** Full attention reads every past key at each step. A sliding window reads only the recent ones, but every layer pushes its reach further back. Top-k sparse attention lets a cheap indexer score everything and then reads only k keys, though the whole KV cache still has to be kept. Linear or delta attention reads no past keys and carries one fixed-size state.
+
+![Figure 1-3: which past keys four kinds of attention read](../figures/attention_patterns.svg)
+
+| In the drawing | Meaning | Key numbers |
+|---|---|---|
+| 24×24 grids (a–c) | Whether query i (row) reads key j (column); the upper right is the causal mask | T=24: full 300 reads (=24·25/2), window 147, top-k 129 |
+| Light teal and dark green in (c) | Keys the indexer only scores, and the k it picks; dark columns are "important" tokens many queries want | scoring still covers all 300 cells, so $O(n^2)$, but with few FP8 heads |
+| 6×6 state in (d) | The memory S of linear/delta attention: each token writes once, reading is $o=Sq$ | 0 keys read; 36 numbers for any T |
+| Stacked rows | A sliding window reaches w tokens further back with every layer | 3 layers: 18 = 3×6; Mistral 7B: 32 × 4,096 ≈ 131K |
+| 3:1 hybrid | Only 1 layer in 4 is full attention with a KV cache that grows with n | a quarter of the KV is left, so at most 75% less (n→∞) |
+| Bars | Keys read, and cache kept, per new token at 128K context | 131,072 / ≈4,096 / 2,048 / 0; top-k reads little but keeps all KV plus indexer keys |
+
+*Basis:* Documented: Mistral 7B's $w=4096$ and $L\cdot w$ reach; the $O(n^2)$ indexer and k = 2,048 of DeepSeek-V3.2's DSA (Tencent Hy4 uses the same k); Kimi Linear's 3:1 ratio with up to 75% less KV. Simplified: T=24, w=6, k=6 and the keys picked in (c) are illustrative (seeded); the window is the token itself plus the w before it, as in the Mistral paper; the linear layers' fixed state is ignored for large n. Sources: arXiv:2310.06825; arXiv:2512.02556; arXiv:2510.26692.
 
 ## Key Challenges
 - **KV-cache memory at inference.** Grows linearly with context × batch × layers; often the binding constraint for serving long-context models.
@@ -68,8 +113,8 @@ FlashAttention-3 with FP8; **MLA** popularization via DeepSeek-V2/V3; **PagedAtt
 - **"Explain how FlashAttention avoids the $O(n^2)$ memory."** Online softmax + tiling in SRAM; it's IO-aware, exact, memory-bound reasoning.
 - **"How big is the KV cache for a given model/context?"** Compute $2\cdot \text{layers}\cdot g\cdot d_k\cdot n\cdot \text{bytes}$ — show you can size it.
 - **"How would you serve a 1M-token context model?"** Ring/sequence parallelism, paged + quantized KV, prefix caching — and, in 2026, an architecture whose KV is sub-linear in practice (3:1 linear hybrid or compressed top-$k$ sparse attention).
-- **"Derive the gated DeltaNet update and say why it beats additive linear attention."** $S_t=\alpha_tS_{t-1}(I-\beta_tk_tk_t^\top)+\beta_tv_tk_t^\top$: it overwrites the slot for $k_t$ instead of accumulating, so the state stays bounded and recall improves.
-- **"DSA vs a 3:1 delta-rule hybrid — which would you pick?"** DSA keeps exact softmax over a selected subset (good retrieval, but an $O(L^2)$ indexer and an extra cache); hybrids give $O(1)$-state layers and tiny KV but risk multi-hop/recall gaps (MiniMax's argument).
+- **"Derive the gated DeltaNet update and say why it beats additive linear attention."** $S_t=\alpha_tS_{t-1}(I-\beta_tk_tk_t^\top)+\beta_tv_tk_t^\top$: it overwrites the slot for $k_t$ instead of accumulating, so recall improves, and with L2-normalized keys and a decay $\alpha_t<1$ the state stays bounded.
+- **"DSA vs a 3:1 delta-rule hybrid — which would you pick?"** DSA keeps exact softmax over a selected subset (good retrieval, but an $O(n^2)$ indexer and an extra cache); hybrids give $O(1)$-state layers and tiny KV but risk multi-hop/recall gaps (MiniMax's argument).
 
 ## Open Problems
 Whether sub-quadratic attention (linear attention, SSMs) can fully match softmax attention on retrieval/in-context tasks remains open — 2025–26 hybrids match benchmarks but MiniMax's multi-hop results and the precision sensitivity of recurrent state keep the question alive. Optimal hybrid ratios of global vs local attention, and trainable sparsity that matches dense quality, are active research. KV-cache compression without recall degradation is not solved.

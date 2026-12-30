@@ -1,6 +1,6 @@
 # Synthetic Data Generation
 
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-30
 > **Related Files:** [Data Quality & Deduplication](01_data_quality_and_deduplication.md) · [Knowledge Distillation](../06_efficiency/03_knowledge_distillation.md) · [Constitutional AI & RLAIF](../03_posttraining/07_constitutional_AI_and_RLAIF.md)
 > **Key Papers:** Wang et al. 2022 Self-Instruct ([arXiv:2212.10560](https://arxiv.org/abs/2212.10560)) · Xu et al. 2023 WizardLM/Evol-Instruct ([arXiv:2304.12244](https://arxiv.org/abs/2304.12244)) · Mukherjee et al. 2023 Orca ([arXiv:2306.02707](https://arxiv.org/abs/2306.02707)) · Shumailov et al. 2024 Model Collapse ([Nature](https://www.nature.com/articles/s41586-024-07566-y))
 
@@ -47,7 +47,7 @@ Synthetic data is now load-bearing in pretraining (phi, rephrased web) and reaso
 - **Self-play without external data (2025-05 → 2026-02).** Absolute Zero (arXiv:2505.03335) proposes code-reasoning tasks that maximize its own learnability and solves them against a code executor; SPICE (arXiv:2510.24684) grounds challenger/reasoner self-play in a document corpus to avoid the collapse seen without grounding; DARC (arXiv:2601.13761) stabilizes proposer/solver self-evolution (+10.9 points across nine benchmarks).
 - **Synthetic environments, not just synthetic text (2026).** Agentic RL is bottlenecked by environments: SWE-Master (arXiv:2602.03411), KAT-Coder-V2.5 (arXiv:2607.05471; agent-built verifiable repo tasks, harness randomization, multi-teacher OPD) and CodeMidas (arXiv:2609.22068; environments synthesized from existing code).
 - **Learned verifiers and rubrics as label generators (2025-07 → 2026-02).** Rubrics as Rewards (arXiv:2507.17746) scores instance-specific rubric checklists with an LLM judge (up to +31% relative on HealthBench); DeepSeekMath-V2 (arXiv:2511.22570) scales verification compute to label hard proofs (self-reported IMO 2025 gold-level, 118/120 Putnam 2024); Rubric-ARM (arXiv:2602.01511) co-trains rubric generator and judge.
-- **On-policy distillation (2025-10 onward).** Dense per-token reverse-KL supervision on the student's own samples reportedly reaches teacher-level reasoning at ~1/10 the GPU-hours of RL; fixes for teacher-signal decay on long prefixes (arXiv:2605.30833) and mode-seeking (arXiv:2603.07079) followed.
+- **On-policy distillation (2025-10 onward).** Dense per-token reverse-KL supervision on the student's own samples beat RL on Qwen3-8B at ~1/10 of its GPU-hours (arXiv:2505.09388); fixes for teacher-signal decay on long prefixes (arXiv:2605.30833) and mode-seeking (arXiv:2603.07079) followed.
 - **Synthetic documents as an experimental instrument (2025-11; arXiv:2511.18397).** Anthropic seeded a pretrained model with synthetic documents describing reward hacks, then ran production coding RL — showing synthetic-document finetuning can install knowledge that later drives emergent misalignment. Synthetic data shapes dispositions, not just skills.
 - **Teacher traces are getting scarcer.** Preserved/account-bound thinking (Opus 5.5, Sonnet 5.5), distillation classifiers and Anthropic's Oct 2026 post on distillation attacks make frontier reasoning traces harder to harvest for third-party synthetic pipelines.
 

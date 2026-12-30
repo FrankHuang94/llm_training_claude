@@ -1,6 +1,6 @@
 # 越狱与红队测试（Jailbreaks and Red-Teaming）
 
-> **最后更新：** 2026-12-03
+> **最后更新：** 2026-12-30
 > **相关文件：** [对齐概述](00_alignment_overview.md) · [Constitutional AI 与 RLAIF](../03_posttraining/07_constitutional_AI_and_RLAIF.md) · [工具使用与函数调用](../04_reasoning_and_agents/03_tool_use_and_function_calling.md) · [前沿安全框架与治理](06_frontier_safety_frameworks_and_governance.md)
 > **关键论文：** Zou et al. 2023 Universal Adversarial Attacks (GCG)（[arXiv:2307.15043](https://arxiv.org/abs/2307.15043)）· Wei et al. 2023 "Jailbroken: How Does LLM Safety Training Fail?"（[arXiv:2307.02483](https://arxiv.org/abs/2307.02483)）· Perez et al. 2022 Red Teaming LMs with LMs（[arXiv:2202.03286](https://arxiv.org/abs/2202.03286)）· Greshake et al. 2023 Indirect Prompt Injection（[arXiv:2302.12173](https://arxiv.org/abs/2302.12173)）· Constitutional Classifiers++ 2026（[arXiv:2601.04603](https://arxiv.org/abs/2601.04603)）
 
@@ -55,7 +55,7 @@
 - **以能力塑形替代拒答（2026-04/07）。** Opus 4.7 的网络安全能力在训练中相对 Mythos 被刻意削弱；Opus 5 则完全没有在网络安全任务上训练——在*发现*漏洞方面接近 Mythos 5，但在*利用*方面远远落后——其网络安全分类器的触发频率比 Fable 5 低约 85%。
 
 **2026年11月 → 12月更新：**
-- **分档发布的第三轮迭代（2026-11-09）。** Fable 5.2 与 Mythos 5.2 是同一个底层模型：Fable 的网络安全与生物分类器拦截的请求比 Fable 5.1 少约 55%（网络安全少约 60%，生物少约 40%），被拦截的网络安全请求回退到 Opus 4.8，被拦截的生物请求——以及一小部分 AI 研发话题，例如某些非标准加速器的内核开发——回退到 Opus 5；Mythos 5.2 需要加入网络安全或生命科学验证计划。反蒸馏措施使蒸馏者可获取的数据减少 90–99%，Enterprise Frontier Safeguards（私测版）在客户自有基础设施内运行安全监控，并兼容零数据保留。
+- **分档发布的第三轮迭代（2026-11-09）。** Fable 5.2 与 Mythos 5.2 是同一个底层模型：Fable 的网络安全与生物分类器拦截的请求比 Fable 5.1 少约 55%（网络安全少约 60%，生物少约 40%），被拦截的网络安全请求回退到 Opus 4.8，被拦截的生物请求——以及一小部分 AI 研发话题，例如某些非标准加速器的内核开发——回退到 Opus 5；Mythos 5.2 放开部分网络安全与生物防护、但保留 AI 研发话题的回退，且需要加入网络安全或生命科学验证计划。反蒸馏措施使蒸馏者可获取的数据减少 90–99%，Enterprise Frontier Safeguards（私测版）在客户自有基础设施内运行安全监控，并兼容零数据保留。
 - **审核计划背后的 Critical 级网络安全模型（2026-09 → 11）。** OpenAI 的 GPT-6 Cyber（11-05）被评为 Critical，仅向 Daybreak Red 客户提供，默认启用 IP 白名单；它经过专门训练以保持在授权范围内，并有监控对照用户授权检查其行动（在 ExploitGym 蜜罐上不加部署提示时范围遵守率为 99.93%；厂商数据）。GPT-6.2 Astra/Sol 虽为 Critical 级，但在监控下全面开放，提取其私有推理的尝试成功率不到 1%。Google 的 Fairwind 计划在全面开放前先把 Gemini 4 Argon 和 Carbon（网络安全基准在无护栏条件下测得）提供给经过审核的防御方。
 - **提示注入与监控器红队测试（2026-10 → 11）。** Gemini 4 Carbon 报告在 Gray Swan 间接提示注入评测上的攻击成功率为 0.0%（厂商数据），但 Google 承认注入问题仍需改进；Anthropic 的对抗智能体攻击了 Claude Code 和 OpenAI Codex 中的拦截监控器，其发现被用于加固 Auto Mode。UK AISI 表明较弱的攻击策略会高估监控器的鲁棒性：同一个监控器漏掉的成功攻击比例在 0.2%–23% 之间，取决于攻击记录的生成方式。MIT 的条件预训练（Mancelle-3B，arXiv:2611.32199）从预训练一开始就把控制通道与数据通道分开，从架构上应对提示注入。
 - **护栏基准衡量的是政策而非能力（2026-10-18，arXiv:2610.25060）。** 按两种"不安全"定义为同样约 5.3 万条提示打标签后发现，护栏分数主要反映模型训练时采用的是哪种定义，而且训练数据池中已包含两个过度拒答基准 82–88% 的内容。

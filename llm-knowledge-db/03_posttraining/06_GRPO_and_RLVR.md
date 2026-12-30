@@ -1,6 +1,6 @@
 # GRPO and RLVR (Reasoning RL)
 
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-30
 > **Related Files:** [RLHF](03_RLHF.md) · [Reasoning Models](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md) · [Agentic Coding & Computer Use](../04_reasoning_and_agents/06_agentic_coding_and_computer_use.md) · [DeepSeek Roadmap](../08_lab_roadmaps/04_deepseek_roadmap.md)
 > **Key Papers:** Shao et al. 2024 DeepSeekMath/GRPO ([arXiv:2402.03300](https://arxiv.org/abs/2402.03300)) · DeepSeek-AI 2025 DeepSeek-R1 ([arXiv:2501.12948](https://arxiv.org/abs/2501.12948)) · Lambert et al. 2024 Tülu 3 / RLVR ([arXiv:2411.15124](https://arxiv.org/abs/2411.15124)) · Yu et al. 2025 DAPO ([arXiv:2503.14476](https://arxiv.org/abs/2503.14476)) · ScaleRL 2025 ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786))
 
@@ -16,7 +16,39 @@ The group mean *is* the baseline (an empirical, unbiased estimate of expected re
 $$\mathcal{L}_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,\ \text{clip}(\rho_i,1\!-\!\epsilon,1\!+\!\epsilon)\hat A_i\big)\Big]-\beta\,D_{KL}(\pi_\theta\|\pi_{ref})$$
 This is cheaper (no value net), naturally suited to outcome rewards (advantage shared across all tokens of a sample), and stable.
 
+**Figure 4-1. What do PPO, DPO and GRPO each keep in memory, and where does GRPO's baseline come from?** Memory goes mainly to models in training. PPO trains two, the policy and the value model, for 36 bytes per parameter in all. GRPO drops the value model and uses the mean score of 8 answers to the same question as its baseline, which halves the memory. But if all 8 answers are right, every advantage is 0 and the group teaches nothing.
+
+![Figure 4-1: memory of PPO, DPO and GRPO, and GRPO's group baseline](../figures/rl_memory.svg)
+
+| In the drawing | Meaning | Key numbers |
+|---|---|---|
+| Blue + orange + purple bar | A model in training: weights, gradients, optimizer state | 2 + 2 + 12 = 16 bytes per parameter |
+| Teal squares | Frozen models (reference, reward model): weights only | 2 bytes per parameter |
+| Dashed boxes | A model the method does not need | GRPO saves the value model, 16 bytes per parameter |
+| Offline pairs / verifier | Where DPO and GRPO get their signal: data collected beforehand, or a program | neither is a network that sits in memory |
+| Left group: reward bars and dashed line | 3 of 8 answers are right; the group mean is the baseline | mean 0.375, standard deviation 0.484 |
+| Left group: advantage bars | Â = (r − mean) / standard deviation | +1.29 for right, −0.77 for wrong; they sum to 0 |
+| Right group: red line | All 8 right: the standard deviation is 0 and so is every advantage | no gradient; DAPO's dynamic sampling drops such groups |
+
+*Basis:* Documented: PPO's four models, GRPO's group-normalized advantage, and DAPO dropping all-right and all-wrong groups; the 16 bytes per parameter are those of Figure 3-2. Simplified: equally large models, no activations or rollout KV cache, an assumed reward sequence [1,0,0,1,0,0,0,1], and the population standard deviation (dividing by G−1 gives +1.21/−0.72). Inferred: the gigabytes for 7B are 36 or 18 bytes times 7 billion, before any parallel split. Sources: Shao et al. 2024 (arXiv:2402.03300); Yu et al. 2025 (arXiv:2503.14476).
+
 **The 2025 refinements.** *Dr. GRPO* drops the per-response length normalization and the std division (both bias toward long wrong answers and toward too-easy/too-hard prompts). *DAPO* decouples clipping ($\epsilon_{low}<\epsilon_{high}$, "Clip-Higher") against entropy collapse, drops all-correct/all-wrong groups (dynamic sampling, since $\hat A_i\equiv 0$), uses token-level loss aggregation, and shapes overlong outputs. *CISPO* clips the importance weight itself and stops its gradient, $\mathcal{L}=\mathbb{E}\big[\text{sg}(\text{clip}(\rho_t,1-\epsilon_{low},1+\epsilon_{high}))\,\hat A_t\log\pi_\theta(a_t)\big]$, so rare "fork" tokens keep gradient. *GSPO* replaces token ratios with a length-normalized sequence ratio $s_i=\big(\pi_\theta(o_i|x)/\pi_{\theta_{old}}(o_i|x)\big)^{1/|o_i|}$ and clips at sequence level, removing token-level IS noise that destabilizes MoE RL.
+
+**Figure 4-2. Clipping decides which tokens can still learn.** PPO's upper bound hits rare tokens hardest: a "fork" word at probability 0.02 stops getting gradient at 0.024, while a common word can go from 0.9 all the way to 1. DAPO raises the bound to 1.28, which only postpones the stop. CISPO caps the weight but never zeroes it. GSPO merges the ratios of all 100 tokens into one, so a whole answer is kept or clipped together.
+
+![Figure 4-2: gradient weight under PPO, DAPO, CISPO and GSPO](../figures/clipping.svg)
+
+| In the drawing | Meaning | Key numbers |
+|---|---|---|
+| A: orange curves | The factor in front of ∇log π, against the ratio ρ | ρ inside the clip range for PPO and DAPO, min(ρ, 1.28) for CISPO |
+| A: red areas | Clipped: the gradient is 0 | for A>0: ρ>1.2 (PPO), ρ>1.28 (DAPO); for A<0: ρ<0.8 |
+| A: right column | For A<0, DAPO is identical to PPO | DAPO only raises the upper bound; for A<0 PPO has no cap |
+| B: rare token | π_old = 0.02: where the gradient stops | 0.024 (+20%) and 0.0256 (+28%); CISPO does not stop (arrow length illustrative) |
+| B: common token | π_old = 0.9: limited only by probability ≤ 1 | the clip bounds 1.08 and 1.152 are never reached, so it can gain 0.1 |
+| C: 100 bars | Token-level ratios with one outlier of 3.0 | clipped (A>0), or given 3× the weight (A<0) |
+| C: wide bar | GSPO's sequence ratio, a geometric mean | $3^{1/100}$ = 1.011; clip range 0.9997–1.0004 |
+
+*Basis:* Documented: PPO's clipped objective; DAPO's 0.2/0.28; CISPO's clipped weight with stopped gradient and no lower bound; GSPO's sequence ratio with 3e-4/4e-4, and its report that about two orders of magnitude more tokens are clipped than in GRPO while training is still more efficient. Simplified: one token's factor in front of ∇log π, for an advantage of size 1; ρ only leaves 1 when a batch of rollouts is reused for several steps. Inferred: CISPO's cap of 0.28 is illustrative, because MiniMax-M1 does not state its value. Sources: Schulman et al. 2017 (arXiv:1707.06347); Yu et al. 2025 (arXiv:2503.14476); MiniMax 2025 (arXiv:2506.13585); Qwen Team 2025 (arXiv:2507.18071).
 
 **R1-Zero vs R1.** **R1-Zero** applied GRPO+RLVR directly to a base model with *no SFT* — and long CoT, reflection, and self-correction *emerged* purely from RL, demonstrating reasoning can be learned without demonstrations (though output readability/language-mixing suffered). **R1** added a small **cold-start long-CoT SFT** before RL (and a final RLHF stage for general alignment) to fix readability and broaden capability — the production recipe.
 

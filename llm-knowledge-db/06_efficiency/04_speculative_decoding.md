@@ -1,6 +1,6 @@
 # Speculative Decoding
 
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-30
 > **Related Files:** [Knowledge Distillation](03_knowledge_distillation.md) · [Attention Mechanisms](../00_foundations/01_attention_mechanisms.md) · [Quantization Techniques](02_quantization_techniques.md)
 > **Key Papers:** Leviathan et al. 2023 Speculative Decoding ([arXiv:2211.17192](https://arxiv.org/abs/2211.17192)) · Chen et al. 2023 Speculative Sampling (DeepMind) ([arXiv:2302.01318](https://arxiv.org/abs/2302.01318)) · Cai et al. 2024 Medusa ([arXiv:2401.10774](https://arxiv.org/abs/2401.10774)) · Li et al. 2024 EAGLE ([arXiv:2401.15077](https://arxiv.org/abs/2401.15077)) · Li et al. 2025 EAGLE-3 ([arXiv:2503.01840](https://arxiv.org/abs/2503.01840))
 
@@ -14,6 +14,22 @@ Autoregressive decoding is fundamentally **sequential and memory-bandwidth-bound
 3. **Verification / acceptance:** accept each drafted token with a probability that guarantees the final samples are distributed *exactly* as if drawn from the target model. On the first rejection, **resample** that token from a corrected residual distribution and discard the rest.
 
 **Why it's exact (rejection sampling).** For draft distribution $q$ and target $p$, accept token $x$ with probability $\min(1, p(x)/q(x))$; on rejection, sample from the normalized residual $(p-q)_+$. This **modified rejection sampling** provably produces samples from $p$ — the speedup is "free" (lossless) in expectation. Expected accepted tokens per step depends on how well $q$ approximates $p$ (the **acceptance rate**); the more aligned the draft, the bigger the speedup. Greedy decoding is the special case of accepting while draft==target argmax.
+
+**Figure 7-2. Speculative decoding: how many tokens does one target pass gain?** One pass of the target model checks γ drafted tokens, keeps those before the first rejection and adds one of its own. Draft k counts only if the first k all pass, so longer drafts add less and less, up to $1/(1-\alpha)$. The gain is not "acceptance rate × draft length".
+
+![Figure 7-2: tokens gained per verification pass in speculative decoding](../figures/speculative.svg)
+
+| In the drawing | Meaning | Key numbers |
+|---|---|---|
+| Top row of teal cells | Normal decoding: one target pass per token | 20 passes → 20 tokens |
+| Columns of 4 draft cells (blue ✓, red ✗, hatched) | The drafts checked in one pass: accepted, first rejected, thrown away | γ = 4, α = 0.8, one random draw |
+| Teal "+1" under each column | The target's own token: the correction after a rejection, or a bonus if all pass | so every pass gains at least 1 |
+| "+k" under the columns | Tokens gained by that pass | 20 in 6 passes: 3.33 on average (expected 3.36) |
+| Lower chart, solid lines | Expected tokens per pass, $E=\frac{1-\alpha^{\gamma+1}}{1-\alpha}$ | 3.36 for α = 0.8, γ = 4; 2.47 for α = 0.6, γ = 8 |
+| Lower chart, dashed lines | The common shortcut "acceptance rate × draft length" = α·γ | grows without limit: 4.8 for α = 0.6, γ = 8, which is 1.9× too high |
+| Dotted lines | The limit $1/(1-\alpha)$ | 2.5, 5 and 10 for α = 0.6, 0.8 and 0.9 |
+
+*Basis:* Documented: acceptance with $\min(1,p/q)$, resampling from $(p-q)_+$, the formula for E, and the wall-clock speedup $\frac{1-\alpha^{\gamma+1}}{(1-\alpha)(\gamma c+1)}$, where $c$ is the draft-to-target ratio of time per pass. Simplified: every draft is accepted independently with the same probability α; the top panel leaves out the draft model's own time; the α values are illustrative. Source: Leviathan et al. 2023 (arXiv:2211.17192).
 
 **Variants (eliminating/improving the draft).**
 - **Self-drafting / Medusa** (Cai et al.): instead of a separate draft model, add multiple **extra decoding heads** to the target model that predict several future tokens at once; verify with a tree-structured attention. No separate model to train/serve; integrates with the base.

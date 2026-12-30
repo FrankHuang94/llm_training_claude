@@ -1,6 +1,6 @@
 # 知识蒸馏（Knowledge Distillation）
 
-> **最后更新：** 2026-12-03
+> **最后更新：** 2026-12-30
 > **相关文件：** [合成数据生成](../01_data/04_synthetic_data_generation.md) · [投机解码](04_speculative_decoding.md) · [推理模型](../04_reasoning_and_agents/01_reasoning_models_o1_r1.md)
 > **关键论文：** Hinton et al. 2015 Distilling the Knowledge in a NN（[arXiv:1503.02531](https://arxiv.org/abs/1503.02531)）· Sanh et al. 2019 DistilBERT（[arXiv:1910.01108](https://arxiv.org/abs/1910.01108)）· Kim & Rush 2016 Sequence-Level KD（[arXiv:1606.07947](https://arxiv.org/abs/1606.07947)）· Agarwal et al. 2023 GKD（同策略）（[arXiv:2306.13649](https://arxiv.org/abs/2306.13649)）· Thinking Machines 2025 On-Policy Distillation（博客）
 
@@ -21,6 +21,22 @@ $$\mathcal{L}=\alpha\, T^2\, D_{KL}\!\big(p_T^{(T)}\,\|\,p_S^{(T)}\big) + (1-\al
 **同策略 / 生成式 KD（GKD）。** 离线序列级 KD 的一个关键缺陷是**分布不匹配**——学生在教师轨迹上训练，推断时面对的却是*自己的*轨迹（暴露偏差）。**同策略 KD**（GKD）让学生生成序列、由教师对其*打分/纠正*（在学生自身的分布上最小化散度），从而修复不匹配并提升效果。散度的选择（前向 vs 反向 KL、JSD）很重要：反向 KL 是寻模（mode-seeking）的（学生更聚焦）。用 RL 的视角看，学生采样 $y\sim\pi_\theta$，并获得一个稠密的逐 token 奖励
 $$r_t = \log \pi_T(y_t\mid y_{<t}) - \log \pi_\theta(y_t\mid y_{<t}),$$
 其期望即为逐 token 反向 KL 的相反数——兼具 RL 式的同策略性和 SFT 式的稠密监督。
+
+**图 7-1　训练信号从哪来：SFT、同策略蒸馏、强化学习**　三种方法的区别在两件事：学的是谁写的 token，以及每个 token 分到多少信号。SFT 抄教师的答案，从没练过自己写错之后怎么办。同策略蒸馏让学生自己写、教师逐 token 打分，所以只罚写错的那一个。RL 也让学生自己写，但整条回答只得一个分数，平摊到所有 token。
+
+![图 7-1 SFT、同策略蒸馏与强化学习的训练信号](../figures/training_signal.svg)
+
+| 图中元素 | 含义 | 关键数字/说明 |
+|---|---|---|
+| 米色 token | 教师写的答案（SFT 训练数据） | 10 个 token，每个都是可抄的目标 |
+| 蓝色 token | 学生自己生成的答案 | 第 3 个 token 把 4 抄成 5（红框，示意） |
+| 红色虚线 token | SFT 学生在训练中没见过的前缀 | 一路错到 20：暴露偏差 |
+| 青色柱 | 教师逐 token 打分，log π教师 − log π学生 | 抄错处 −3.0，其余 +0.01～+0.11 |
+| 橙色 r=0 与橙色柱 | RL 的验证器只给一个分数，优势由所有 token 共享 | 同组 8 条里 3 条对时 Â = −0.77（同图 4-1），所以对的 token 也被压低 |
+| 右栏 | 谁写的 token，一条回答有几个信号 | SFT 10 个目标（异策略）；蒸馏 10 个打分；RL 1 个分数（≤ 1 bit） |
+| 底行 | 同一个学生 Qwen3-8B 上的代价 | 蒸馏 1,800 GPU 时、AIME'24 74.4 分；RL 17,920 GPU 时、67.6 分 |
+
+*依据：* 已记载：逐 token 的反向 KL 奖励、暴露偏差、RL 每回合只有 O(1) bit 信息；代价对比取自 Qwen3 技术报告表 21，Thinking Machines 复现了这一做法（约 150 步把 AIME'24 成绩从 60% 提高到 70%）。简化：题目、token 与概率为假设，教师打分由它们算出。推断："抄错之后的正确步骤不受罚"由"在学生自己的前缀上打分"推出。来源：Agarwal et al. 2023（arXiv:2306.13649）；Qwen Team 2025（arXiv:2505.09388）；Thinking Machines Lab 2025。
 
 **推理蒸馏。** 从推理型教师中蒸馏*思维链（CoT）轨迹*。DeepSeek 表明，**把 R1 的推理能力蒸馏进小型稠密模型**（1.5B–70B）往往**胜过直接在小模型上做 RL**——这是一个重要且出人意料的结果，重塑了小型推理模型的构建方式。
 
@@ -48,7 +64,7 @@ $$r_t = \log \pi_T(y_t\mid y_{<t}) - \log \pi_\theta(y_t\mid y_{<t}),$$
 **推理蒸馏**成为打造小型推理模型的主要方式（R1-Distill、Qwen-distill），往往胜过直接对小模型做 RL。**同策略 KD**（GKD、使用反向 KL 的 MiniLLM）解决了暴露偏差。**蒸馏缩放定律**（2024–2025）刻画了蒸馏何时优于从零训练（在教师强而学生算力有限时帮助最大）。前沿实验室把**蒸馏流水线**和小型/快速模型层级产品化为核心产品。
 
 **2025年中 → 2026年11月更新：**
-- **On-Policy Distillation（2025-10，Thinking Machines）。** 以学生采样的轨迹配合逐 token 反向 KL 的教师奖励，以约为 RL 十分之一的 GPU 时数在 AIME24 上达到约 70%，并能恢复领域中期训练中丢失的指令遵循能力。
+- **On-Policy Distillation（2025-10，Thinking Machines）。** 以学生采样的轨迹配合逐 token 反向 KL 的教师奖励，约 150 步就把 Qwen3-8B 学生的 AIME'24 成绩从 60% 提高到 70%，并能恢复领域中期训练中丢失的指令遵循能力。这一做法源自 Qwen3 技术报告（[arXiv:2505.09388](https://arxiv.org/abs/2505.09388)，表 21）：同一个 8B 学生，同策略蒸馏用 1,800 GPU 时在 AIME'24 上得 74.4 分，RL 用 17,920 GPU 时得 67.6 分。
 - **OPD 成为标准阶段（2026）。** Qwen3 和 KAT-Coder-V2.5 通过多教师 OPD 合并领域专家（[arXiv:2607.05471](https://arxiv.org/abs/2607.05471)）；OPD 位于 SFT 冷启动与（可选的）RL 之间。
 - **修复反向 KL 的失效模式（2026-03 → 2026-05）。** 熵门控的前向/反向 KL 切换（EOPD，[arXiv:2603.07079](https://arxiv.org/abs/2603.07079)）、截断的 top-$K$ 反向 KL（[arXiv:2603.25562](https://arxiv.org/abs/2603.25562)），以及针对长前缀上教师信号衰减的校正（[arXiv:2605.30833](https://arxiv.org/abs/2605.30833)）。
 - **蒸馏为更快的解码器（2026-02）。** 在线自蒸馏把预训练的 NTP 模型转换为独立的多 token 预测解码器，报告在 GSM8K 上解码加速超过 3 倍、准确率损失低于 5%（[arXiv:2602.06019](https://arxiv.org/abs/2602.06019)）。

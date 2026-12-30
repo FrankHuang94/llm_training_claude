@@ -1,6 +1,6 @@
 # DPO and Preference Optimization
 
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-30
 > **Related Files:** [RLHF](03_RLHF.md) · [Reward Modeling](04_reward_modeling.md) · [GRPO & RLVR](06_GRPO_and_RLVR.md)
 > **Key Papers:** Rafailov et al. 2023 DPO ([arXiv:2305.18290](https://arxiv.org/abs/2305.18290)) · Azar et al. 2023 IPO ([arXiv:2310.12036](https://arxiv.org/abs/2310.12036)) · Ethayarajh et al. 2024 KTO ([arXiv:2402.01306](https://arxiv.org/abs/2402.01306)) · Meng et al. 2024 SimPO ([arXiv:2405.14734](https://arxiv.org/abs/2405.14734)) · Hong et al. 2024 ORPO ([arXiv:2403.07691](https://arxiv.org/abs/2403.07691))
 
@@ -48,7 +48,7 @@ The policy *is* its own implicit reward model: $\hat r(x,y)=\beta\log\frac{\pi_\
 The **"DPO vs PPO" debate** largely resolved into "**online/on-policy beats offline**, but offline DPO is a great cheap baseline." Empirically, well-tuned online RL (PPO/GRPO) tends to win on hard reasoning and at the frontier, while iterative/online DPO closes much of the gap at lower cost. Reference-free (SimPO) and unpaired (KTO) variants spread for practicality. Theoretical work clarified DPO's degeneration/likelihood-displacement failure modes.
 
 **Mid-2025 → Nov 2026 update:**
-- **On-policy distillation as the new middle ground (2025-10).** Student-sampled trajectories with per-token reverse-KL teacher rewards reach a teacher's level at ~1/10 the GPU-hours of RL (Thinking Machines blog) — competing with iterative DPO for the "cheap but on-policy" niche; 2026 work adds entropy-gated forward/reverse KL (EOPD, [arXiv:2603.07079](https://arxiv.org/abs/2603.07079)).
+- **On-policy distillation as the new middle ground (2025-10).** Student-sampled trajectories with per-token reverse-KL teacher rewards beat RL on Qwen3-8B at ~1/10 of its GPU-hours (Qwen3 report; popularized by the Thinking Machines blog) — competing with iterative DPO for the "cheap but on-policy" niche; 2026 work adds entropy-gated forward/reverse KL (EOPD, [arXiv:2603.07079](https://arxiv.org/abs/2603.07079)).
 - **Online RL's advantage quantified as efficiency, not ceiling (2025-10).** ScaleRL ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786)) shows most RL design choices shift compute efficiency rather than the asymptote — a useful lens for "offline vs online": cheaper methods may reach the same ceiling more slowly, or not at all if the data is off-distribution.
 - **Preferences train judges, not just policies (2026-02).** Rubric-ARM ([arXiv:2602.01511](https://arxiv.org/abs/2602.01511)) uses alternating RL from preference feedback to train rubric generators and judges, which then reward the policy — preference data increasingly flows through a learned grader.
 - **Persona vectors for data screening (2025-08).** Activation directions for traits such as sycophancy and hallucination can flag preference/fine-tuning data that would induce the trait, and "preventative steering" during fine-tuning acts like a vaccine ([arXiv:2507.21509](https://arxiv.org/abs/2507.21509)).

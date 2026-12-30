@@ -1,6 +1,6 @@
 # 合成数据生成（Synthetic Data Generation）
 
-> **最后更新：** 2026-12-03
+> **最后更新：** 2026-12-30
 > **相关文件：** [数据质量与去重](01_data_quality_and_deduplication.md) · [知识蒸馏](../06_efficiency/03_knowledge_distillation.md) · [宪法 AI 与 RLAIF](../03_posttraining/07_constitutional_AI_and_RLAIF.md)
 > **关键论文：** Wang et al. 2022 Self-Instruct（[arXiv:2212.10560](https://arxiv.org/abs/2212.10560)）· Xu et al. 2023 WizardLM/Evol-Instruct（[arXiv:2304.12244](https://arxiv.org/abs/2304.12244)）· Mukherjee et al. 2023 Orca（[arXiv:2306.02707](https://arxiv.org/abs/2306.02707)）· Shumailov et al. 2024 Model Collapse（[Nature](https://www.nature.com/articles/s41586-024-07566-y)）
 
@@ -47,7 +47,7 @@
 - **无需外部数据的自博弈（2025-05 → 2026-02）。** Absolute Zero（arXiv:2505.03335）提出能最大化自身可学习性的代码推理任务，并借助代码执行器求解；SPICE（arXiv:2510.24684）把挑战者/推理者的自博弈锚定在一个文档语料上，以避免无锚定时出现的坍缩；DARC（arXiv:2601.13761）稳定了出题者/解题者的自我演化（在九个基准上平均提升 10.9 分）。
 - **合成环境，而不只是合成文本（2026）。** 智能体式 RL 的瓶颈在于环境：SWE-Master（arXiv:2602.03411）、KAT-Coder-V2.5（arXiv:2607.05471；由智能体构建的可验证仓库任务、评测框架随机化、多教师 OPD）以及 CodeMidas（arXiv:2609.22068；从现有代码合成环境）。
 - **把学习得到的验证器和评分细则用作标签生成器（2025-07 → 2026-02）。** Rubrics as Rewards（arXiv:2507.17746）用 LLM 评审为针对具体实例的评分细则清单打分（在 HealthBench 上相对提升最高 31%）；DeepSeekMath-V2（arXiv:2511.22570）扩大验证计算以标注困难证明（自报达到 IMO 2025 金牌水平，Putnam 2024 得 118/120）；Rubric-ARM（arXiv:2602.01511）联合训练评分细则生成器与评审。
-- **同策略蒸馏（2025-10 起）。** 在学生自身样本上进行的逐 token 稠密反向 KL 监督，据报道只用约 RL 十分之一的 GPU 小时即可达到教师水平的推理；随后出现了针对长前缀上教师信号衰减（arXiv:2605.30833）和寻模问题（arXiv:2603.07079）的修复方法。
+- **同策略蒸馏（2025-10 起）。** 在学生自身样本上进行的逐 token 稠密反向 KL 监督，在 Qwen3-8B 上只用约十分之一的 GPU 小时就胜过 RL（arXiv:2505.09388）；随后出现了针对长前缀上教师信号衰减（arXiv:2605.30833）和寻模问题（arXiv:2603.07079）的修复方法。
 - **合成文档作为实验工具（2025-11；arXiv:2511.18397）。** Anthropic 先用描述奖励投机（reward hacking）手法的合成文档对预训练模型进行注入，再运行生产级的编程 RL——表明合成文档微调可以植入知识，并在之后驱动涌现式的未对齐行为。合成数据塑造的是倾向，而不仅仅是技能。
 - **教师轨迹越来越稀缺。** 保留的/绑定账户的思考内容（Opus 5.5、Sonnet 5.5）、蒸馏分类器以及 Anthropic 2026 年 10 月关于蒸馏攻击的文章，使第三方合成流水线更难采集前沿模型的推理轨迹。
 
