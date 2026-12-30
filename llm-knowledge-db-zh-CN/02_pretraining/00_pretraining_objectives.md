@@ -9,10 +9,10 @@
 
 ## 核心概念
 **因果语言模型（CLM）。** 用链式法则分解联合分布并最大化对数似然：
-$$\mathcal{L}_{CLM}=-\sum_{i=1}^{n}\log p_\theta(x_i\mid x_{<i})$$
+$$\mathcal L_{CLM}=-\sum_{i=1}^{n}\log p_\theta(x_i\mid x_{<i})$$
 这恰好就是交叉熵，即最小化与数据分布之间的 KL（见[信息论](../00_foundations/06_information_theory_basics.md)）。每个 token 既是输入又是标签，提供了稠密的监督；配合因果掩码，可以在整个序列上单次前向并行训练。
 
-**掩码语言模型（masked LM，MLM）。** BERT 掩盖约 15% 的 token，并根据*双向*上下文预测它们：$\mathcal{L}_{MLM}=-\sum_{i\in M}\log p_\theta(x_i\mid x_{\setminus M})$。它非常适合学习表示/理解，但（a）浪费监督信号（只有被掩盖的 token 贡献损失），（b）不能直接用于生成。在 LLM 上 MLM 输给了 CLM，但对编码器/嵌入（embedding）模型依然重要。
+**掩码语言模型（masked LM，MLM）。** BERT 掩盖约 15% 的 token，并根据*双向*上下文预测它们： $\mathcal L_{MLM}=-\sum_{i\in M}\log p_\theta(x_i\mid x_{\setminus M})$。它非常适合学习表示/理解，但（a）浪费监督信号（只有被掩盖的 token 贡献损失），（b）不能直接用于生成。在 LLM 上 MLM 输给了 CLM，但对编码器/嵌入（embedding）模型依然重要。
 
 **前缀语言模型（Prefix-LM）。** 一种混合方案：对前缀使用双向注意力，对后缀做因果生成（用于 UL2 以及部分 Gemini 时代的编码器）。它在理解与生成之间架起了桥梁。
 
@@ -24,7 +24,7 @@ $$\mathcal{L}_{CLM}=-\sum_{i=1}^{n}\log p_\theta(x_i\mid x_{<i})$$
 
 **多 token 预测（Multi-Token Prediction，MTP）。** 以辅助目标的形式（额外的预测头）预测接下来的 $k$ 个 token；可提升数据效率，并为投机解码（speculative decoding）提供内置的草稿模型（draft model）（DeepSeek-V3，Gloeckle et al. 2024）。
 
-**掩码（离散）扩散语言模型（masked diffusion LM）。** 采样掩码比例 $t\sim U(0,1)$，以概率 $t$ 独立掩盖每个 token 得到 $x_t$，再训练一个*双向* Transformer 恢复被掩盖的 token：$\mathcal{L}=-\mathbb{E}_{t,x_t}\big[\tfrac{1}{t}\sum_{i:\,x_t^i=[\text{M}]}\log p_\theta(x_0^i\mid x_t)\big]$，它是负对数似然的一个上界。生成时每一步并行地揭开许多 token。它可以看作 MLM 的一种重新加权、多掩码比例的推广，而且*是*生成式的。
+**掩码（离散）扩散语言模型（masked diffusion LM）。** 采样掩码比例 $t\sim U(0,1)$，以概率 $t$ 独立掩盖每个 token 得到 $x_t$，再训练一个*双向* Transformer 恢复被掩盖的 token： $\mathcal{L}=-\mathbb E_{t,x_t}\big[\tfrac{1}{t}\sum_{i:\ x_t^i=[\text{M}]}\log p_\theta(x_0^i\mid x_t)\big]$，它是负对数似然的一个上界。生成时每一步并行地揭开许多 token。它可以看作 MLM 的一种重新加权、多掩码比例的推广，而且*是*生成式的。
 
 ## 关键挑战
 - **监督效率。** MLM 只在被掩盖的那部分 token 上训练；CLM 在每个 token 上训练——这是 CLM 扩展性更好的一个主要原因。

@@ -59,7 +59,7 @@ A frontier training run executes for weeks-to-months across tens of thousands of
 > 💡 **What labs actually ask:**
 - **"What state must a resumable checkpoint contain?"** Params, optimizer states, scheduler/step, RNG, data-loader position.
 - **"How do you checkpoint a 70B model without stalling training?"** Sharded + async: fast snapshot to host RAM, background flush; in-memory redundancy.
-- **"How often should you checkpoint?"** Young/Daly: balance checkpoint cost against MTBF (~$\sqrt{2C\cdot\text{MTBF}}$).
+- **"How often should you checkpoint?"** Young/Daly: balance checkpoint cost against MTBF ($\sim\sqrt{2C\cdot\text{MTBF}}$).
 - **"How do you resume on a different GPU count?"** Distributed/resharding-capable checkpoint format.
 - **"How do you keep 1,000 rollout workers in sync with the trainer in async RL?"** Versioned weight broadcast (NCCL/RDMA) with bounded staleness, in-flight updates or double-buffering on the inference side, and importance-sampling corrections for stale samples.
 

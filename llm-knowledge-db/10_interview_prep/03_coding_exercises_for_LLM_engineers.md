@@ -171,7 +171,7 @@ def topk_sparse_attention(q, k, v, q_idx, k_idx, w_idx, top_k):
     return F.softmax(scores, dim=-1) @ v                                # (B, H, T, d)
     # a real kernel gathers only the kk selected K/V rows: O(T*kk) instead of O(T^2)
 ```
-**Talking points:** the indexer is cheap (few heads, small dim, ReLU, FP8 in DSA) but still $O(T^2)$; main attention becomes $O(Tk)$ once implemented as a gather; top-$k$ is shared across heads (DSA runs MLA in MQA mode); with `top_k >= T` the output equals dense causal attention (good unit test); the indexer is trained first with a **dense warm-up** that KL-aligns its distribution to the (head-summed) main attention, then sparse training; DeepSeek-V4's CSA applies the same selection to **block-compressed** KV. Contrast with linear hybrids (fixed-size delta-rule state) and MiniMax's block-level MSA. (See [Diffusion & Hybrid LMs](../09_emerging_frontiers/06_diffusion_and_hybrid_language_models.md).)
+**Talking points:** the indexer is cheap (few heads, small dim, ReLU, FP8 in DSA) but still $O(T^2)$; main attention becomes $O(Tk)$ once implemented as a gather; top-*k* is shared across heads (DSA runs MLA in MQA mode); with `top_k >= T` the output equals dense causal attention (good unit test); the indexer is trained first with a **dense warm-up** that KL-aligns its distribution to the (head-summed) main attention, then sparse training; DeepSeek-V4's CSA applies the same selection to **block-compressed** KV. Contrast with linear hybrids (fixed-size delta-rule state) and MiniMax's block-level MSA. (See [Diffusion & Hybrid LMs](../09_emerging_frontiers/06_diffusion_and_hybrid_language_models.md).)
 
 ## 7. Other Exercises to Practice
 - **RMSNorm / SwiGLU** from scratch (a few lines each).

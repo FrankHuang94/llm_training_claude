@@ -10,7 +10,7 @@ At frontier scale a single training run can cost tens of millions of dollars and
 ## Core Concepts
 **Loss spikes.** Sudden jumps in training loss, sometimes recoverable, sometimes terminal. Causes include: large gradient norms hitting a sharp loss-landscape region, attention-logit growth (softmax saturation), numerical overflow in fp16, and correlations with specific data batches. The growth of **attention logits** ($QK^\top$ magnitude exploding) and **output logits** are common culprits.
 
-**Gradient clipping.** Cap the global gradient norm: if $\|g\| > c$, rescale $g \leftarrow g\cdot c/\|g\|$. The standard first line of defense against spikes; $c=1.0$ is typical. Per-layer or adaptive clipping variants exist.
+**Gradient clipping.** Cap the global gradient norm: if $\Vert g\Vert > c$, rescale $g \leftarrow g\cdot c/\Vert g\Vert$. The standard first line of defense against spikes; $c=1.0$ is typical. Per-layer or adaptive clipping variants exist.
 
 **Learning-rate schedule.** **Warmup** (linearly ramp LR over the first ~thousands of steps) avoids early instability when gradients are large and Adam's second-moment estimate is immature. **Cooldown/decay** (cosine or WSD) reduces LR late to settle into a minimum (see [Optimizers](03_optimizer_choices.md)).
 
@@ -52,7 +52,7 @@ At frontier scale a single training run can cost tens of millions of dollars and
 - **mHC for widened residual streams (2025-12).** Hyper-Connections break the identity mapping and destabilize training; projecting the stream-mixing matrices onto doubly-stochastic matrices (Birkhoff polytope, via Sinkhorn–Knopp) restores stable signal propagation at 27B ([arXiv:2512.24880](https://arxiv.org/abs/2512.24880)). Its use in DeepSeek-V4 is reported but disputed.
 - **4-bit stability recipes (2025-09 → 2026-04).** NVFP4 pretraining stays within ~FP8 quality only with random Hadamard transforms on Wgrad inputs, stochastic rounding, and a few sensitive layers kept in BF16 ([arXiv:2509.25149](https://arxiv.org/abs/2509.25149)); in Nemotron 3, Mamba output projections had to stay in MXFP8 because of flush-to-zero.
 - **RL numerics as a stability problem (2025-09/10).** BF16's 7-bit mantissa makes trainer and rollout-engine log-probs diverge; switching RL to FP16 largely removes the mismatch ([arXiv:2510.26788](https://arxiv.org/abs/2510.26788)). ScaleRL's recipe keeps LM-head logits in FP32 ([arXiv:2510.13786](https://arxiv.org/abs/2510.13786)); GSPO's sequence-level importance ratio fixes token-level IS noise that collapsed large-MoE RL ([arXiv:2507.18071](https://arxiv.org/abs/2507.18071)).
-- **Entropy collapse is predictable (2025-05).** Without intervention RL trades entropy for reward as $R=-a\,e^{H}+b$, driven by the covariance between log-probability and advantage; Clip-Cov / KL-Cov target the high-covariance tokens ([arXiv:2505.22617](https://arxiv.org/abs/2505.22617)).
+- **Entropy collapse is predictable (2025-05).** Without intervention RL trades entropy for reward as $R=-a\ e^{H}+b$, driven by the covariance between log-probability and advantage; Clip-Cov / KL-Cov target the high-covariance tokens ([arXiv:2505.22617](https://arxiv.org/abs/2505.22617)).
 - **Massive activations in hybrids (2026-08, single source).** Controlled Gated-DeltaNet hybrid pretraining up to 1.3B reports activation spikes clustering just before the full-attention layers ([arXiv:2608.12149](https://arxiv.org/abs/2608.12149)).
 
 **Nov → Dec 2026 update:**

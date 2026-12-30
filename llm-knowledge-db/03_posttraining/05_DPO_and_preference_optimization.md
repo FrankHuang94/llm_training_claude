@@ -9,11 +9,11 @@ Direct Preference Optimization (DPO) is the most important post-training develop
 
 ## Core Concepts
 **The key derivation.** The KL-constrained RLHF objective has a known **closed-form optimal policy**:
-$$\pi^*(y\mid x)=\frac{1}{Z(x)}\,\pi_{ref}(y\mid x)\,\exp\!\Big(\tfrac{1}{\beta}r(x,y)\Big)$$
+$$\pi^\ast(y\mid x)=\frac{1}{Z(x)}\ \pi_{ref}(y\mid x)\ \exp\Big(\tfrac{1}{\beta}r(x,y)\Big)$$
 Inverting this expresses the reward in terms of the optimal policy:
-$$r(x,y)=\beta\log\frac{\pi^*(y\mid x)}{\pi_{ref}(y\mid x)}+\beta\log Z(x)$$
+$$r(x,y)=\beta\log\frac{\pi^\ast(y\mid x)}{\pi_{ref}(y\mid x)}+\beta\log Z(x)$$
 Substituting this reward into the Bradley-Terry preference model, the intractable partition $Z(x)$ **cancels** (it's the same for $y_w$ and $y_l$ given $x$), yielding a loss directly on the policy:
-$$\mathcal{L}_{DPO}=-\,\mathbb{E}_{(x,y_w,y_l)}\Big[\log\sigma\Big(\beta\log\tfrac{\pi_\theta(y_w|x)}{\pi_{ref}(y_w|x)}-\beta\log\tfrac{\pi_\theta(y_l|x)}{\pi_{ref}(y_l|x)}\Big)\Big]$$
+$$\mathcal L_{DPO}=-\ \mathbb E_{(x,y_w,y_l)}\Big[\log\sigma\Big(\beta\log\tfrac{\pi_\theta(y_w|x)}{\pi_{ref}(y_w|x)}-\beta\log\tfrac{\pi_\theta(y_l|x)}{\pi_{ref}(y_l|x)}\Big)\Big]$$
 The policy *is* its own implicit reward model: $\hat r(x,y)=\beta\log\frac{\pi_\theta}{\pi_{ref}}$. DPO trains the policy to assign higher implicit reward to $y_w$ than $y_l$, with $\beta$ controlling the KL-to-reference strength.
 
 **Why it works.** DPO optimizes the *same* objective as RLHF but offline and in closed form — no reward model, no sampling, no value network, far more stable. Gradients increase the likelihood of preferred and decrease that of dispreferred completions, weighted by how wrong the implicit reward currently is.

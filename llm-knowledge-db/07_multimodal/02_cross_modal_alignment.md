@@ -11,7 +11,7 @@ Cross-modal alignment is the problem of mapping different modalities (image, tex
 **Contrastive alignment (the InfoNCE objective).** Given a batch of $N$ paired examples, encode each modality and pull matched pairs together while pushing mismatched pairs apart. The CLIP/InfoNCE loss (symmetric over image→text and text→image) is:
 $$\mathcal{L}=-\frac{1}{N}\sum_{i=1}^{N}\log\frac{\exp(\langle z_i^{I}, z_i^{T}\rangle/\tau)}{\sum_{j=1}^{N}\exp(\langle z_i^{I}, z_j^{T}\rangle/\tau)}$$
 with L2-normalized embeddings $z$ and a learned **temperature** $\tau$. This maximizes mutual information between modalities (a lower bound via InfoNCE — see [Information Theory](../00_foundations/06_information_theory_basics.md)). **SigLIP** replaces the softmax/InfoNCE with a **sigmoid** (binary) loss per pair, removing the need for a global batch normalization and enabling smaller batches and better scaling:
-$$\mathcal{L}_{\text{sig}}=-\frac{1}{N}\sum_{i,j}\log\sigma\!\big(y_{ij}\,(t\,\langle z_i^{I}, z_j^{T}\rangle + b)\big),\quad y_{ij}=\begin{cases}+1 & i=j\\-1 & i\neq j\end{cases}$$
+$$\mathcal L_{\text{sig}}=-\frac{1}{N}\sum_{i,j}\log\sigma\big(y_{ij}\ (t\ \langle z_i^{I}, z_j^{T}\rangle + b)\big),\quad y_{ij}=+1\text{ if }i=j\text{, else }-1$$
 
 **The modality gap (Liang et al. 2022).** A counterintuitive empirical finding: in CLIP's shared space, image and text embeddings do **not** intermix — they occupy **two separate, narrow cones** with a clear gap between them. The gap arises from (1) model initialization (the cone effect) and (2) the contrastive objective preserving it. The gap's size affects downstream performance and can be *tuned*; it's a key concept showing "shared space" doesn't mean "interleaved space."
 

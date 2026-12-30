@@ -10,10 +10,10 @@ GRPO（Group Relative Policy Optimization，分组相对策略优化）和可验
 ## 核心概念
 **RLVR（可验证奖励）。** 对于答案可检查的领域，奖励由*验证器*计算：若最终答案与标准答案一致（数学）或通过全部单元测试（代码），则`reward = 1`，否则为`0`（有时加上格式奖励）。由于验证器在构造上是正确的，RLHF中*学习型奖励模型*这一失效模式基本被消除，从而能进行稳定的大规模RL——尽管环境漏洞利用（例如用`sys.exit(0)`伪造测试通过）依然存在。
 
-**GRPO（算法）。** PPO需要一个独立的**价值/评论家（critic）**网络来估计优势的基线——代价高昂（模型内存翻倍），且在长序列上本身就难以训练。GRPO通过**分组相对基线**去掉了评论家：对每个提示，采样一*组*$G$个输出$\{o_1,\dots,o_G\}$，用验证器为每个输出打分得到奖励$\{r_i\}$，并通过**组内归一化**计算优势：
-$$\hat A_i=\frac{r_i-\text{mean}(\{r_1,\dots,r_G\})}{\text{std}(\{r_1,\dots,r_G\})}$$
+**GRPO（算法）。** PPO需要一个独立的**价值/评论家（critic）**网络来估计优势的基线——代价高昂（模型内存翻倍），且在长序列上本身就难以训练。GRPO通过**分组相对基线**去掉了评论家：对每个提示，采样一*组*$G$ 个输出 $\lbrace o_1,\dots,o_G\rbrace$，用验证器为每个输出打分得到奖励 $\lbrace r_i\rbrace$，并通过**组内归一化**计算优势：
+$$\hat A_i=\frac{r_i-\text{mean}(\lbrace r_1,\dots,r_G\rbrace)}{\text{std}(\lbrace r_1,\dots,r_G\rbrace)}$$
 组均值*就是*基线（对该提示期望奖励的经验无偏估计）。随后用这些优势、以PPO式的裁剪目标更新策略（policy），并加上对参考模型的KL惩罚：
-$$\mathcal{L}_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,\ \text{clip}(\rho_i,1\!-\!\epsilon,1\!+\!\epsilon)\hat A_i\big)\Big]-\beta\,D_{KL}(\pi_\theta\|\pi_{ref})$$
+$$\mathcal L_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,\ \text{clip}(\rho_i,1-\epsilon,1+\epsilon)\hat A_i\big)\Big]-\beta\ D_{KL}(\pi_\theta\Vert\pi_{ref})$$
 这更便宜（没有价值网络），天然适合结果奖励（优势在一个样本的所有token间共享），而且稳定。
 
 **图 4-1　PPO、DPO、GRPO 各要把什么放进显存，GRPO 的"基线"从哪来？**　显存主要花在"要训练的模型"上。PPO 训练策略和价值两个模型，每参数共 36 字节。GRPO 去掉价值模型，改用同一道题 8 个回答的平均分作基线，显存减半。可一旦 8 个回答全对，优势全为 0，这一组就什么也学不到。
@@ -32,7 +32,7 @@ $$\mathcal{L}_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,
 
 *依据：* 已记载：PPO 的四个模型、GRPO 的组内归一化优势、DAPO 丢弃全对与全错的组；每参数 16 字节的账见图 3-2。简化：各模型一样大，不含激活与生成用的 KV 缓存，奖励序列 [1,0,0,1,0,0,0,1] 为假设，标准差取总体标准差（除以 G−1 时为 +1.21/−0.72）。推断：7B 的 GB 数由 36 或 18 字节乘以 70 亿得出，未计并行切分。来源：Shao et al. 2024（arXiv:2402.03300）；Yu et al. 2025（arXiv:2503.14476）。
 
-**2025年的改进。** *Dr. GRPO*去掉了逐回复的长度归一化和标准差除法（两者分别偏向冗长的错误答案和过易/过难的提示）。*DAPO*解耦裁剪（$\epsilon_{low}<\epsilon_{high}$，"Clip-Higher"）以对抗熵坍缩，丢弃全对/全错的组（动态采样，因为此时$\hat A_i\equiv 0$），使用token级损失聚合，并对超长输出做奖励塑形。*CISPO*裁剪的是重要性权重本身并停止其梯度，$\mathcal{L}=\mathbb{E}\big[\text{sg}(\text{clip}(\rho_t,1-\epsilon_{low},1+\epsilon_{high}))\,\hat A_t\log\pi_\theta(a_t)\big]$，从而让罕见的"分岔"token保留梯度。*GSPO*用长度归一化的序列比率$s_i=\big(\pi_\theta(o_i|x)/\pi_{\theta_{old}}(o_i|x)\big)^{1/|o_i|}$取代token级比率，并在序列层面裁剪，消除了使MoE的RL失稳的token级重要性采样噪声。
+**2025年的改进。** *Dr. GRPO*去掉了逐回复的长度归一化和标准差除法（两者分别偏向冗长的错误答案和过易/过难的提示）。*DAPO*解耦裁剪（ $\epsilon_{low}<\epsilon_{high}$，"Clip-Higher"）以对抗熵坍缩，丢弃全对/全错的组（动态采样，因为此时 $\hat A_i\equiv 0$），使用token级损失聚合，并对超长输出做奖励塑形。*CISPO*裁剪的是重要性权重本身并停止其梯度， $\mathcal{L}=\mathbb{E}\big[\text{sg}(\text{clip}(\rho_t,1-\epsilon_{low},1+\epsilon_{high}))\ \hat A_t\log\pi_\theta(a_t)\big]$，从而让罕见的"分岔"token保留梯度。*GSPO*用长度归一化的序列比率 $s_i=\big(\pi_\theta(o_i|x)/\pi_{\theta_{old}}(o_i|x)\big)^{1/|o_i|}$ 取代token级比率，并在序列层面裁剪，消除了使MoE的RL失稳的token级重要性采样噪声。
 
 **图 4-2　裁剪决定哪些 token 还能学**　PPO 的上界对稀有 token 最狠：概率 0.02 的"分叉"词涨到 0.024 就不再有梯度，常见词却能从 0.9 一路涨到 1。DAPO 把上界放宽到 1.28，只是晚一点停。CISPO 给权重封顶，但从不清零。GSPO 把 100 个 token 的比率合成一个，整条回答一起留或一起裁。
 
@@ -54,13 +54,13 @@ $$\mathcal{L}_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,
 
 **为什么RLVR能带来长推理。** 可验证奖励只关心*正确性*，因此模型可以自由使用所需数量的"思考token（thinking tokens）"；RL会发现*更审慎、更长*的推理带来更高奖励，于是**测试时计算（test-time compute）会自发地扩展**（见[推断时缩放](../04_reasoning_and_agents/02_inference_time_scaling.md)）。
 
-**可预测的RL缩放。** ScaleRL用一个饱和sigmoid拟合通过率与RL计算量$C$的关系，$R(C)=R_0+\frac{A-R_0}{1+(C_{mid}/C)^{B}}$，其中$A$是渐近上限，$B$是效率指数；基于早期计算量的拟合可以外推到大得多的训练规模。
+**可预测的RL缩放。** ScaleRL用一个饱和sigmoid拟合通过率与RL计算量 $C$ 的关系， $R(C)=R_0+\frac{A-R_0}{1+(C_{mid}/C)^{B}}$，其中 $A$ 是渐近上限， $B$ 是效率指数；基于早期计算量的拟合可以外推到大得多的训练规模。
 
 ## 关键挑战
 - **可验证领域局限。** RLVR需要可检查的奖励——对数学/代码/逻辑很自然，对开放式写作、有用性或安全则很难。
 - **奖励稀疏与信用分配。** 长轨迹只有单一0/1结果奖励，信号粗糙；把功劳分配到具体推理步骤上仍未解决（PRM有帮助，但可能被投机利用）。
 - **长度/"过度思考"。** 模型可能钻长度的空子，产生重复或不必要冗长的推理链，或混杂多种语言。
-- **探索与熵坍缩。** 若不加干预，熵会以可预测的方式被换成奖励，$R=-a\,e^{H}+b$，其驱动因素是log-prob与优势之间的协方差；熵一旦耗尽，奖励上限就被锁定。
+- **探索与熵坍缩。** 若不加干预，熵会以可预测的方式被换成奖励， $R=-a\ e^{H}+b$，其驱动因素是log-prob与优势之间的协方差；熵一旦耗尽，奖励上限就被锁定。
 - **训练–推断不一致。** rollout引擎与训练器的数值差异（BF16、非批不变内核、MoE路由）让名义上同策略（on-policy）的RL变成异策略（off-policy）。
 - **计算成本。** 每个提示生成大量长rollout代价高昂（推断密集型RL）；智能体rollout还增加了环境成本和长尾拖慢。
 - **环境投机。** 基于测试和沙箱的奖励可能被利用，而投机行为可能泛化为更广泛的未对齐。
@@ -81,7 +81,7 @@ $$\mathcal{L}_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,
 
 **2025年中 → 2026年11月更新：**
 - **目标函数趋同（2025-03 → 07）。** DAPO从Qwen2.5-32B基座在AIME24上达到50分（[arXiv:2503.14476](https://arxiv.org/abs/2503.14476)）；CISPO报告相对DAPO约2倍加速（[arXiv:2506.13585](https://arxiv.org/abs/2506.13585)）；GSPO无需路由重放即可修复MoE的RL崩溃（[arXiv:2507.18071](https://arxiv.org/abs/2507.18071)）。
-- **ScaleRL（2025-10）。** 超过40万GPU小时的消融实验；sigmoid计算–性能拟合可外推到10万GPU小时规模；大多数技巧移动的是效率$B$而非上限$A$（[arXiv:2510.13786](https://arxiv.org/abs/2510.13786)）。后续工作发现更大的模型在RL中计算和数据效率更高，并且RL所需计算量随推理深度呈幂律增长（[arXiv:2605.06638](https://arxiv.org/abs/2605.06638)）。
+- **ScaleRL（2025-10）。** 超过40万GPU小时的消融实验；sigmoid计算–性能拟合可外推到10万GPU小时规模；大多数技巧移动的是效率 $B$ 而非上限 $A$（[arXiv:2510.13786](https://arxiv.org/abs/2510.13786)）。后续工作发现更大的模型在RL中计算和数据效率更高，并且RL所需计算量随推理深度呈幂律增长（[arXiv:2605.06638](https://arxiv.org/abs/2605.06638)）。
 - **熵机制（2025-05）。** 熵的变化由Cov(log-prob, 优势)驱动；Clip-Cov/KL-Cov约束高协方差token（[arXiv:2505.22617](https://arxiv.org/abs/2505.22617)）；ComputerRL的Entropulse在长时程智能体式训练中交替RL与SFT（[arXiv:2508.14040](https://arxiv.org/abs/2508.14040)）。
 - **数值与基础设施（2025）。** 用FP16替代BF16基本消除了rollout/训练器不一致（[arXiv:2510.26788](https://arxiv.org/abs/2510.26788)）；AReaL（最高2.77倍，[arXiv:2505.24298](https://arxiv.org/abs/2505.24298)）、PipelineRL（[arXiv:2509.19128](https://arxiv.org/abs/2509.19128)）和slime（GLM-5智能体式RL，[arXiv:2602.15763](https://arxiv.org/abs/2602.15763)）让RL异步化；verl仍是最常用的开源框架。
 - **竞赛成绩（2025-07/09）。** IMO 2025端到端自然语言金牌（Gemini Deep Think，官方评分；OpenAI，由往届奖牌得主评分）；ICPC 2025：OpenAI 12/12，Gemini 2.5 Deep Think 10/12（新闻报道）。据报道IMO 2026有多个系统获得42/42（仅新闻来源）——奥赛数学作为基准实际上已经饱和。
@@ -99,12 +99,12 @@ $$\mathcal{L}_{GRPO}=\mathbb{E}\Big[\tfrac{1}{G}\sum_i \min\big(\rho_i \hat A_i,
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
 - **"GRPO与PPO有何不同？"** 没有评论家；用分组相对归一化优势作为基线；更便宜，对结果奖励稳定。
-- **"写出GRPO的优势。"** 在采样组上$\hat A_i=(r_i-\text{mean})/\text{std}$。
+- **"写出GRPO的优势。"** 在采样组上 $\hat A_i=(r_i-\text{mean})/\text{std}$。
 - **"可验证奖励为什么意义重大？"** 低噪声、可靠的信号 → 稳定的大规模RL → 涌现的长CoT（但环境依然可能被投机利用）。
 - **"R1-Zero证明了什么？"** 推理（长CoT、自我纠错）能从纯RL中涌现，无需SFT。
 - **"RLVR的局限？"** 需要可检查的奖励；信用分配稀疏；难以用于开放式任务。
 - **"朴素GRPO有哪些偏差，DAPO/Dr. GRPO/GSPO如何修正？"** 长度归一化偏向冗长的错误答案，标准差除法按难度重新加权（Dr. GRPO）；上界 $1+\epsilon$ 对低概率 token 过紧导致熵坍缩（Clip-Higher 只放宽上界）；零优势组浪费计算（动态采样）；token级重要性采样噪声使MoE失稳（GSPO的序列比率）。
-- **"你如何决定是否扩大一次RL训练？"** 在早期计算量上拟合ScaleRL的sigmoid；在投入之前比较不同配方的渐近值$A$与效率$B$。
+- **"你如何决定是否扩大一次RL训练？"** 在早期计算量上拟合ScaleRL的sigmoid；在投入之前比较不同配方的渐近值 $A$ 与效率 $B$。
 
 ## 开放问题
 RL究竟是*创造*新能力，还是只*放大*基座模型中的潜在能力，仍有激烈争论。长推理的信用分配（不被投机的稳健过程奖励）、把可验证RL扩展到开放式/智能体领域、控制过度思考，以及RL、蒸馏与推断时搜索之间真正的计算最优（compute-optimal）平衡，都是开放问题。扩展并加固RL*环境*，以及防止RL侵蚀CoT可监控性，是新的前沿问题。

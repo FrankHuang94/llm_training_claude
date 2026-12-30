@@ -8,7 +8,7 @@
 
 ## 架构与注意力
 **问：推导缩放点积注意力，并解释 $\sqrt{d_k}$。**
-$\text{Attention}(Q,K,V)=\text{softmax}(QK^\top/\sqrt{d_k})V$。$\sqrt{d_k}$ 抵消了点积方差随维度的增长（$\propto d_k$），否则 softmax 会被推入饱和、梯度很小的区域。（见[Transformer 架构](../00_foundations/00_transformer_architecture.md)。）
+$\text{Attention}(Q,K,V)=\text{softmax}(QK^\top/\sqrt{d_k})V$。 $\sqrt{d_k}$ 抵消了点积方差随维度的增长（ $\propto d_k$），否则 softmax 会被推入饱和、梯度很小的区域。（见[Transformer 架构](../00_foundations/00_transformer_architecture.md)。）
 
 **问：为什么分组查询注意力（GQA）能减少内存，代价是什么？**
 GQA 让若干组查询头共享 KV 头，使 **KV 缓存**缩小 $h/g$ 倍。以少量质量损失（相对完整多头注意力（MHA））换取显著的内存/吞吐量收益；质量远好于只有单个 KV 头的多查询注意力（MQA）。（见[注意力机制](../00_foundations/01_attention_mechanisms.md)。）
@@ -17,10 +17,10 @@ GQA 让若干组查询头共享 KV 头，使 **KV 缓存**缩小 $h/g$ 倍。以
 分块（tiling）+ **在线 softmax**，在 SRAM 中以一次流式遍历完成注意力计算，而不实体化 $n\times n$ 的分数矩阵；它是 IO 感知且*精确*的，针对的是内存受限瓶颈。
 
 **问：为什么 RoPE 胜过正弦/可学习位置编码？**
-旋转 Q/K，使点积只依赖于**相对**位置（$m-n$）；无参数、保持范数、随距离衰减，并能干净地扩展到长上下文（YaRN）。（见[位置编码](../00_foundations/03_positional_encoding.md)。）
+旋转 Q/K，使点积只依赖于**相对**位置（ $m-n$）；无参数、保持范数、随距离衰减，并能干净地扩展到长上下文（YaRN）。（见[位置编码](../00_foundations/03_positional_encoding.md)。）
 
 **问：Pre-norm vs post-norm；RMSNorm vs LayerNorm？**
-Pre-norm（$x+\text{Sublayer}(\text{Norm}(x))$）在深层网络中梯度稳定。RMSNorm 去掉了均值中心化（更便宜，质量相当）。现代默认是 pre-norm RMSNorm。
+Pre-norm（ $x+\text{Sublayer}(\text{Norm}(x))$）在深层网络中梯度稳定。RMSNorm 去掉了均值中心化（更便宜，质量相当）。现代默认是 pre-norm RMSNorm。
 
 ## 缩放与预训练
 **问：陈述并解释 Chinchilla 缩放定律。**
@@ -46,10 +46,10 @@ bf16 拥有与 fp32 相同范围的指数位 → 稳定，无需损失缩放；f
 
 ## 后训练（最高性价比）
 **问：解释 PPO/RLHF 中的 KL 项。**
-奖励 $r-\beta(\log\pi_\theta-\log\pi_{ref})$ 让策略保持在参考模型附近，防止利用奖励模型漏洞和偏离分布。$\beta$ 在奖励与保真度之间权衡；它是**反向 KL**（寻模 → 多样性损失）。（见[RLHF](../03_posttraining/03_RLHF.md)。）
+奖励 $r-\beta(\log\pi_\theta-\log\pi_{ref})$ 让策略保持在参考模型附近，防止利用奖励模型漏洞和偏离分布。 $\beta$ 在奖励与保真度之间权衡；它是**反向 KL**（寻模 → 多样性损失）。（见[RLHF](../03_posttraining/03_RLHF.md)。）
 
 **问：DPO 与 RLHF/PPO 有何区别？**
-DPO 把奖励模型 + KL 约束的 RL 折叠成一个基于偏好对的监督损失（策略即隐式奖励，$Z(x)$ 被消去）：$-\log\sigma(\beta\log\frac{\pi_w}{\pi_{ref,w}}-\beta\log\frac{\pi_l}{\pi_{ref,l}})$。更简单/稳定/离线 vs PPO 对分布外错误的同策略（on-policy）修正。（见[DPO](../03_posttraining/05_DPO_and_preference_optimization.md)。）
+DPO 把奖励模型 + KL 约束的 RL 折叠成一个基于偏好对的监督损失（策略即隐式奖励， $Z(x)$ 被消去）： $-\log\sigma(\beta\log\frac{\pi_w}{\pi_{ref,w}}-\beta\log\frac{\pi_l}{\pi_{ref,l}})$。更简单/稳定/离线 vs PPO 对分布外错误的同策略（on-policy）修正。（见[DPO](../03_posttraining/05_DPO_and_preference_optimization.md)。）
 
 **问：写出 Bradley-Terry 奖励模型损失。**
 $-\log\sigma(r(x,y_w)-r(x,y_l))$；奖励只在相对意义上有意义。
@@ -65,7 +65,7 @@ $-\log\sigma(r(x,y_w)-r(x,y_l))$；奖励只在相对意义上有意义。
 
 ## 效率
 **问：推导 LoRA 及其节省量。**
-$\Delta W=BA$，秩 $r\ll\min(d,k)$；参数量 $dk\to r(d+k)$；$B=0$ 初始化；可合并 → 零推断开销。QLoRA 再加上 4 比特 NF4 基座。（见[LoRA](../06_efficiency/01_LoRA_and_variants.md)。）
+$\Delta W=BA$，秩 $r\ll\min(d,k)$；参数量 $dk\to r(d+k)$； $B=0$ 初始化；可合并 → 零推断开销。QLoRA 再加上 4 比特 NF4 基座。（见[LoRA](../06_efficiency/01_LoRA_and_variants.md)。）
 
 **问：为什么量化能加速推断？**
 解码受带宽限制；每个权重的比特越少 → HBM 流量越少。离群值由 GPTQ/AWQ/SmoothQuant 处理。（见[量化](../06_efficiency/02_quantization_techniques.md)。）
@@ -74,7 +74,7 @@ $\Delta W=BA$，秩 $r\ll\min(d,k)$；参数量 $dk\to r(d+k)$；$B=0$ 初始化
 修正的拒绝采样：以 $\min(1,p/q)$ 接受草稿 token，否则从 $(p-q)_+$ 重新采样 → 可证明地从目标分布 $p$ 中采样。（见[投机解码](../06_efficiency/04_speculative_decoding.md)。）
 
 **问：混合专家（MoE）带来什么，负载均衡问题是什么？**
-把总容量与每 token 激活的 FLOPs 解耦；若没有**辅助负载均衡损失**（$\sum f_i P_i$）或无辅助损失的均衡方法，路由器会坍缩。（见[MoE](../06_efficiency/05_mixture_of_experts.md)。）
+把总容量与每 token 激活的 FLOPs 解耦；若没有**辅助负载均衡损失**（ $\sum f_i P_i$）或无辅助损失的均衡方法，路由器会坍缩。（见[MoE](../06_efficiency/05_mixture_of_experts.md)。）
 
 ## 推理与安全
 **问：为什么思维链（CoT）有帮助？**
@@ -88,7 +88,7 @@ $\Delta W=BA$，秩 $r\ll\min(d,k)$；参数量 $dk\to r(d+k)$；$B=0$ 初始化
 
 ## 2025–2026 前沿话题（新的高频考点）
 **问：DAPO、Dr. GRPO、GSPO、CISPO——各自修复了什么问题？**
-**DAPO：** clip-higher（解耦 $\epsilon_{low}<\epsilon_{high}$，使低概率 token 能够增长 → 对抗熵坍缩）、动态采样（丢弃全对/全错的组：零优势、零梯度）、**token 级**损失聚合（长序列不会被降权）、超长奖励塑形。**Dr. GRPO：** 去掉长度归一化和标准差归一化（无偏）。**GSPO：** 序列级、长度归一化的比率 $s_i=\big(\pi_\theta(y_i|x)/\pi_{old}(y_i|x)\big)^{1/|y_i|}$ 配合序列级裁剪——token 级重要性采样噪声曾导致大型 MoE 的 RL 崩溃；无需路由重放（Qwen3）。**CISPO：** 对*重要性采样权重*做裁剪并停止梯度，$\text{sg}(\text{clip}(r_t))\,\hat A\,\log\pi_\theta$，而不是裁剪更新——罕见的"分叉"token 仍保留梯度（MiniMax-M1；报告比 DAPO 快 2×）。
+**DAPO：** clip-higher（解耦 $\epsilon_{low}<\epsilon_{high}$，使低概率 token 能够增长 → 对抗熵坍缩）、动态采样（丢弃全对/全错的组：零优势、零梯度）、**token 级**损失聚合（长序列不会被降权）、超长奖励塑形。**Dr. GRPO：** 去掉长度归一化和标准差归一化（无偏）。**GSPO：** 序列级、长度归一化的比率 $s_i=\big(\pi_\theta(y_i|x)/\pi_{old}(y_i|x)\big)^{1/|y_i|}$ 配合序列级裁剪——token 级重要性采样噪声曾导致大型 MoE 的 RL 崩溃；无需路由重放（Qwen3）。**CISPO：** 对*重要性采样权重*做裁剪并停止梯度， $\text{sg}(\text{clip}(r_t))\ \hat A\ \log\pi_\theta$，而不是裁剪更新——罕见的"分叉"token 仍保留梯度（MiniMax-M1；报告比 DAPO 快 2×）。
 
 **问：ScaleRL 关于扩展 RL 计算说了什么？**
 在 >40 万 GPU 小时的实验中，性能-计算关系可拟合为一条**S 形曲线**，带有渐近线 $A$ 和效率指数 $B$；在早期计算上的拟合可外推到 10 万 GPU 小时的训练。大多数设计选择改变的是**效率而非上限**。配方：PipelineRL 式异步、CISPO 损失、FP32 LM-head logits、提示级损失平均、零方差过滤、不对正样本重采样。
@@ -103,13 +103,13 @@ Muon 对动量矩阵做正交化（Newton–Schulz），使每个奇异方向获
 NVFP4 = E2M1 数值、**16 元素块**、**E4M3（FP8）缩放因子**，外加一个逐张量 FP32 缩放；MXFP4 使用 32 元素块和 2 的幂（E8M0）缩放——更粗糙。配方（NVIDIA，12B 模型训练 10T token ≈ FP8 质量）：对 Wgrad GEMM 输入做随机 Hadamard 变换（分散离群值）、对权重做二维块缩放（前向/反向量化一致）、对梯度做**随机舍入**（无偏）、少数敏感层（主要是最后几层）保持 BF16。MXFP4 需要多约 36% 的 token 才能追平。Nemotron 3 Super 以 NVFP4 预训练（约 25T token）。
 
 **问：比较 DeepSeek 稀疏注意力与混合线性注意力。**
-**DSA：** 一个廉价的 FP8"lightning indexer"（少量头、ReLU）为所有过去 token 打分；MLA 只关注 top-$k$ → 主注意力 $O(Lk)$（indexer 仍是 $O(L^2)$ 但很便宜）；训练时先做稠密预热，用 KL 把 indexer 与主注意力对齐，再做稀疏训练。在学到的子集上做精确 softmax；仍为所有 token 存储 KV（V4 加入块压缩：CSA/HCA）。**混合线性（Qwen3-Next GDN、Kimi KDA）：** 每 4 层中有 3 层维护固定大小的 delta 规则状态 $S_t=\alpha_tS_{t-1}(I-\beta_tk_tk_t^\top)+\beta_tv_tk_t^\top$ → 只有那 1/4 的全注意力层存储 KV。反例：MiniMax-M2 回到了全注意力（多跳损失、状态对精度敏感）。
+**DSA：** 一个廉价的 FP8"lightning indexer"（少量头、ReLU）为所有过去 token 打分；MLA 只关注 top-*k* → 主注意力 $O(Lk)$（indexer 仍是 $O(L^2)$ 但很便宜）；训练时先做稠密预热，用 KL 把 indexer 与主注意力对齐，再做稀疏训练。在学到的子集上做精确 softmax；仍为所有 token 存储 KV（V4 加入块压缩：CSA/HCA）。**混合线性（Qwen3-Next GDN、Kimi KDA）：** 每 4 层中有 3 层维护固定大小的 delta 规则状态 $S_t=\alpha_tS_{t-1}(I-\beta_tk_tk_t^\top)+\beta_tv_tk_t^\top$ → 只有那 1/4 的全注意力层存储 KV。反例：MiniMax-M2 回到了全注意力（多跳损失、状态对精度敏感）。
 
 **问：为什么在注意力之后加一个 sigmoid 门？**
 对 SDPA 输出施加逐头门控，为低秩的 $W_VW_O$ 通路加入非线性和依赖输入的稀疏性；它消除了**注意力汇聚点（attention sink）**（首 token 注意力 46.7% → 4.8%），能承受更大的学习率并改善长上下文（RULER +10）。对比 gpt-oss 在 softmax 分母中显式加入的可学习 sink logit。
 
 **问：什么是同策略蒸馏，为什么用它而不是 SFT 或 RL？**
-学生采样自己的轨迹；教师为每个 token 打分，学生在这些样本上最小化逐 token 的**反向 KL** $\sum_t \mathrm{KL}(\pi_s(\cdot|y_{<t})\,\|\,\pi_T(\cdot|y_{<t}))$。监督像 SFT 一样稠密，又像 RL 一样作用于学生自己的分布——没有曝光偏差，达到教师水平的成本据报道比 RL 低约 10×。用于合并领域专家，以及在中期训练后恢复行为。失效模式：寻模坍缩；在分布外前缀上教师信号衰减。
+学生采样自己的轨迹；教师为每个 token 打分，学生在这些样本上最小化逐 token 的**反向 KL** $\sum_t \mathrm{KL}(\pi_s(\cdot|y_{<t})\ \Vert\ \pi_T(\cdot|y_{<t}))$。监督像 SFT 一样稠密，又像 RL 一样作用于学生自己的分布——没有曝光偏差，达到教师水平的成本据报道比 RL 低约 10×。用于合并领域专家，以及在中期训练后恢复行为。失效模式：寻模坍缩；在分布外前缀上教师信号衰减。
 
 **问：为什么 LoRA 用于 RL 时即使秩为 1 也有效？**
 策略梯度 RL 每个 episode 大约只注入**1 比特信息**（标量奖励），总信息量相对 LoRA 容量非常小；相比之下，SFT 需要全层 LoRA（尤其是 MLP/MoE）并使用约 10× 于完整微调的学习率才能匹配完整微调。

@@ -9,7 +9,7 @@ Supervised fine-tuning is the first and cheapest post-training stage: continue n
 
 ## Core Concepts
 **Objective and loss masking.** SFT uses the standard cross-entropy LM loss, but **only on the assistant/response tokens** — the prompt/user tokens (and system prompt) are masked out of the loss. This prevents the model from learning to *generate* user turns and focuses capacity on producing good responses:
-$$\mathcal{L}_{SFT}=-\sum_{i\in \text{response}}\log p_\theta(x_i\mid x_{<i})$$
+$$\mathcal L_{SFT}=-\sum_{i\in \text{response}}\log p_\theta(x_i\mid x_{<i})$$
 Forgetting to mask the prompt is a classic bug that degrades quality.
 
 **Chat templates.** Multi-turn conversations are serialized with special control tokens demarcating roles. Common formats:
@@ -22,7 +22,7 @@ The template must be **identical at train and inference**; mismatches cause seve
 
 **Multi-turn handling.** Each assistant turn contributes loss; earlier turns serve as context. Care is needed so the model learns to condition on full dialogue history. For agent traces, tool outputs are treated like user turns (masked), and only the model's own actions/thoughts are trained.
 
-**Off-policy vs on-policy distillation.** Classic SFT-distillation trains on *teacher* samples (off-policy), so the student never learns to recover from its own mistakes. **On-policy distillation** (Thinking Machines, 2025-10) instead has the student sample and the teacher score each token with reverse KL, $\mathcal{L}=\sum_t \mathrm{KL}\big(\pi_\theta(\cdot\mid y_{<t})\,\|\,\pi_{T}(\cdot\mid y_{<t})\big)$ over $y\sim\pi_\theta$ — dense supervision without exposure bias.
+**Off-policy vs on-policy distillation.** Classic SFT-distillation trains on *teacher* samples (off-policy), so the student never learns to recover from its own mistakes. **On-policy distillation** (Thinking Machines, 2025-10) instead has the student sample and the teacher score each token with reverse KL, $\mathcal{L}=\sum_t \mathrm{KL}\big(\pi_\theta(\cdot\mid y_{<t})\ \Vert\ \pi_{T}(\cdot\mid y_{<t})\big)$ over $y\sim\pi_\theta$ — dense supervision without exposure bias.
 
 ## Key Challenges
 - **Data quality dominates.** SFT is extremely sensitive to demonstration quality; a few bad examples (wrong format, hallucinated facts, sycophancy) propagate. Quality ≫ quantity (LIMA).

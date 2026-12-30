@@ -5,7 +5,7 @@
 > **关键论文：** Chen et al. 2023 Position Interpolation（[arXiv:2306.15595](https://arxiv.org/abs/2306.15595)）· Peng et al. 2023 YaRN（[arXiv:2309.00071](https://arxiv.org/abs/2309.00071)）· Xiao et al. 2023 StreamingLLM（[arXiv:2309.17453](https://arxiv.org/abs/2309.17453)）· Liu et al. 2023 Lost in the Middle（[arXiv:2307.03172](https://arxiv.org/abs/2307.03172)）· DeepSeek-AI 2025 DeepSeek Sparse Attention（[arXiv:2512.02556](https://arxiv.org/abs/2512.02556)）
 
 ## 概述
-上下文窗口（context window）已从 2K（GPT-3）增长到 128K–1M+ token，使整库代码推理、长文档分析和多样本提示成为可能。到 2026 年末，**约 1M token 已是事实上的前沿规格**：Gemini 自 1.5 起就提供 1–2M，Claude Opus 4.6 推出了 1M（beta），GPT-5.4 和 GPT-6 Astra 提供约 1.05M，而开放模型（DeepSeek-V4、Kimi K3、MiniMax-M3、MiMo-V2.5、Nemotron 3）原生支持 1M。竞争焦点已经从名义长度转向 **1M 下的每 token 成本**（FLOPs 和 KV 缓存）以及对上下文的**有效**利用。扩展上下文是一个多方面的问题：**位置编码（positional encoding）**必须泛化到训练长度之外，**注意力成本**（$O(n^2)$）必须被驯服，**KV 缓存**内存必须被管理，而且模型必须真正*用好*远处的信息（"迷失在中间"问题）。本文聚焦于扩展的*技术*；记忆架构和超长上下文的*前沿*见[长上下文与记忆](../09_emerging_frontiers/00_long_context_and_memory.md)。
+上下文窗口（context window）已从 2K（GPT-3）增长到 128K–1M+ token，使整库代码推理、长文档分析和多样本提示成为可能。到 2026 年末，**约 1M token 已是事实上的前沿规格**：Gemini 自 1.5 起就提供 1–2M，Claude Opus 4.6 推出了 1M（beta），GPT-5.4 和 GPT-6 Astra 提供约 1.05M，而开放模型（DeepSeek-V4、Kimi K3、MiniMax-M3、MiMo-V2.5、Nemotron 3）原生支持 1M。竞争焦点已经从名义长度转向 **1M 下的每 token 成本**（FLOPs 和 KV 缓存）以及对上下文的**有效**利用。扩展上下文是一个多方面的问题：**位置编码（positional encoding）**必须泛化到训练长度之外，**注意力成本**（ $O(n^2)$）必须被驯服，**KV 缓存**内存必须被管理，而且模型必须真正*用好*远处的信息（"迷失在中间"问题）。本文聚焦于扩展的*技术*；记忆架构和超长上下文的*前沿*见[长上下文与记忆](../09_emerging_frontiers/00_long_context_and_memory.md)。
 
 ## 核心概念
 **位置扩展（RoPE 拉伸家族）。** 直接让 RoPE 模型运行到训练长度之外会失败。修正方法（数学推导见[位置编码](../00_foundations/03_positional_encoding.md)）：
@@ -18,7 +18,7 @@
 **注意力成本与流式处理。**
 - **FlashAttention** 消除了 $O(n^2)$ 的*内存*；**环形/序列并行**把长序列分布到多个设备上（见[注意力机制](../00_foundations/01_attention_mechanisms.md)）。
 - **稀疏/局部模式**（滑动窗口、空洞、全局+局部）降低计算量；**StreamingLLM** 表明，保留少量开头的"**注意力汇（attention sink）**"token + 一个最近窗口，即可在无需重新训练的情况下实现（近乎）无限的流式生成（模型会把多余的注意力倾泻到开头的 token 上）。
-- **可学习的稀疏注意力**（可训练的稀疏性）：NSA（2025）、MoBA（在 KV 块上做 top-$k$），以及 **DeepSeek Sparse Attention**——一个廉价的"闪电索引器"为历史 token 打分，完整注意力只在 top-$k$ 上运行；DeepSeek-V4 在选择之前增加了 KV 压缩（CSA），外加一个重度压缩的稠密分支（HCA）。
+- **可学习的稀疏注意力**（可训练的稀疏性）：NSA（2025）、MoBA（在 KV 块上做 top-*k*），以及 **DeepSeek Sparse Attention**——一个廉价的"闪电索引器"为历史 token 打分，完整注意力只在 top-*k* 上运行；DeepSeek-V4 在选择之前增加了 KV 压缩（CSA），外加一个重度压缩的稠密分支（HCA）。
 - **混合线性注意力：**每个全注意力层配约 3 个线性/delta 规则层（Gated DeltaNet、KDA），使大多数层拥有固定大小的状态，把 KV 缓存削减约 75%。
 
 **KV 缓存管理。** KV 缓存随上下文长度 × 批大小 × 层数线性增长，在长上下文中主导内存。缓解手段：**GQA/MLA**（更少的 KV 头 / 潜在 KV）、**KV 量化**（fp8/int8/int4）、**KV 逐出/压缩**（H2O、SnapKV——保留"重要命中"token；变换编码）、**架构层面的 KV 缩减**（混合架构、压缩稀疏注意力），以及 **PagedAttention**（虚拟内存式分页、前缀共享）。
@@ -34,7 +34,7 @@
 - **评测。** 大海捞针测试是必要的但不充分；更难的长上下文推理基准（RULER、LongBench、∞-Bench、MRCR）揭示了性能退化。
 
 ## 解决方案与当前最佳实践
-位置扩展用 **RoPE theta 缩放 / YaRN + 长文档退火阶段**；计算用 **FlashAttention + 序列/环形并行**；内存用 **GQA/MLA + KV 量化 + 分页**。在 1M 规模下，采用**架构层面**的解决方案：在（压缩后的）KV 上做可学习的 top-$k$ 稀疏注意力（DSA/CSA、MSA），或采用约 3:1 的线性/全注意力混合（Gated DeltaNet、KDA），先在短上下文上稠密训练，在后期长上下文阶段再切换为稀疏。使用**输出门控注意力**或 **StreamingLLM 式的注意力汇**来保证稳定性和无界流式处理。用 **RULER/∞-Bench/MRCR** 和多跳任务评测，而不只做大海捞针测试。按任务决定**长上下文还是 RAG**：大型、稀疏的知识库用 RAG（更便宜、可更新）；稠密的跨文档推理用长上下文。前沿系统把长上下文、检索和压缩结合在一起。
+位置扩展用 **RoPE theta 缩放 / YaRN + 长文档退火阶段**；计算用 **FlashAttention + 序列/环形并行**；内存用 **GQA/MLA + KV 量化 + 分页**。在 1M 规模下，采用**架构层面**的解决方案：在（压缩后的）KV 上做可学习的 top-*k* 稀疏注意力（DSA/CSA、MSA），或采用约 3:1 的线性/全注意力混合（Gated DeltaNet、KDA），先在短上下文上稠密训练，在后期长上下文阶段再切换为稀疏。使用**输出门控注意力**或 **StreamingLLM 式的注意力汇**来保证稳定性和无界流式处理。用 **RULER/∞-Bench/MRCR** 和多跳任务评测，而不只做大海捞针测试。按任务决定**长上下文还是 RAG**：大型、稀疏的知识库用 RAG（更便宜、可更新）；稠密的跨文档推理用长上下文。前沿系统把长上下文、检索和压缩结合在一起。
 
 ## 各实验室观点
 - **Google DeepMind：**长上下文先驱（Gemini 1.5 的 1–2M token），大海捞针测试结果强劲；架构保密。关于测试时记忆的研究（Titans、ATLAS、Nested Learning/HOPE）瞄准窗口之外的记忆。
@@ -48,8 +48,8 @@
 **1M–2M token** 的上下文已在前沿可用（Gemini），研究正向 10M+ 推进。**可训练的稀疏注意力**（NSA、MoBA）端到端地瞄准长上下文效率。**KV 压缩/逐出**（SnapKV、H2O）和 **MLA** 应对了内存墙。更难的**长上下文推理**基准（RULER、∞-Bench）暴露出名义上下文远大于有效上下文，使研究重新聚焦于*可用*的长上下文以及**长上下文 + 检索 + 记忆**的混合系统（见[长上下文与记忆](../09_emerging_frontiers/00_long_context_and_memory.md)）。
 
 **2025年中 → 2026年11月更新：**
-- **DeepSeek Sparse Attention（2025-09/12）。** 一个 FP8 闪电索引器（少量头、ReLU）为 MLA 选出 top-$k$ token；训练方式是先做稠密预热、用 KL 把索引器与主注意力分布对齐，再做稀疏的继续训练（[arXiv:2512.02556](https://arxiv.org/abs/2512.02556)）；GLM-5 在 744B 规模上采用了它（[arXiv:2602.15763](https://arxiv.org/abs/2602.15763)）。
-- **1M 下的压缩稀疏注意力（2026-04）。** DeepSeek-V4 的 CSA 先把每个 $m$-token 的 KV 块压缩为一个条目，再由索引器做 top-$k$ 选择，而 HCA 在压缩程度高得多的 KV 上运行稠密注意力；据报道在 1M 上下文下，V4-Pro 每 token 的 FLOPs 约为 V3.2 的 27%、KV 缓存约为其 10%，并在从 4K→16K 的稠密训练之后、于 64K 阶段开启稀疏注意力（DeepSeek-V4 技术报告：arXiv:2606.19348，据其 Hugging Face 模型卡）。
+- **DeepSeek Sparse Attention（2025-09/12）。** 一个 FP8 闪电索引器（少量头、ReLU）为 MLA 选出 top-*k* token；训练方式是先做稠密预热、用 KL 把索引器与主注意力分布对齐，再做稀疏的继续训练（[arXiv:2512.02556](https://arxiv.org/abs/2512.02556)）；GLM-5 在 744B 规模上采用了它（[arXiv:2602.15763](https://arxiv.org/abs/2602.15763)）。
+- **1M 下的压缩稀疏注意力（2026-04）。** DeepSeek-V4 的 CSA 先把每个 $m$-token 的 KV 块压缩为一个条目，再由索引器做 top-*k* 选择，而 HCA 在压缩程度高得多的 KV 上运行稠密注意力；据报道在 1M 上下文下，V4-Pro 每 token 的 FLOPs 约为 V3.2 的 27%、KV 缓存约为其 10%，并在从 4K→16K 的稠密训练之后、于 64K 阶段开启稀疏注意力（DeepSeek-V4 技术报告：arXiv:2606.19348，据其 Hugging Face 模型卡）。
 - **混合线性注意力成为主流（2025-09/10）。** Qwen3-Next 以 3:1 混合 Gated DeltaNet 与门控注意力（32K 以上的预填充吞吐量是 Qwen3-32B 的 10 倍以上）；Kimi Linear 采用逐通道门控的 KDA，以 3:1 与 MLA 交错，报告在 1M 下 KV 缓存最多减少 75%、解码吞吐量最高 6 倍，并声称在公平比较下胜过全注意力（[arXiv:2510.26692](https://arxiv.org/abs/2510.26692)）。
 - **面向 1M 的块稀疏注意力（2026-06）。** MiniMax-M3 的 MSA 对 128-token 的块打分，并为每个 GQA 组保留 top-16 个块，声称在 1M 下预填充比 M2 快 9 倍、解码快 15 倍。
 - **门控修复注意力汇并有助于长上下文（2025-05）。** 在 SDPA 之后加一个按头的 sigmoid 门可以消除注意力汇，并使 RULER 提升超过 10 分（[arXiv:2505.06708](https://arxiv.org/abs/2505.06708)）。

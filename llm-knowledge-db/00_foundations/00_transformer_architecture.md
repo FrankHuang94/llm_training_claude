@@ -11,14 +11,14 @@ Three paradigms emerged from the original encoder-decoder design. **Encoder-only
 
 ## Core Concepts
 **Scaled dot-product attention.** Given queries $Q\in\mathbb{R}^{n\times d_k}$, keys $K\in\mathbb{R}^{n\times d_k}$, values $V\in\mathbb{R}^{n\times d_v}$:
-$$\text{Attention}(Q,K,V)=\text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
+$$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
 The $\sqrt{d_k}$ scaling counteracts the growth of dot-product magnitude with dimension (variance $\propto d_k$), which would otherwise push softmax into saturated, low-gradient regions. $Q,K,V$ are linear projections of the input: $Q=XW_Q$, etc.
 
 **Multi-head attention (MHA).** Rather than a single attention function over $d_{model}$, we run $h$ heads each of dimension $d_k=d_{model}/h$:
 $$\text{MHA}(X)=\text{Concat}(\text{head}_1,\dots,\text{head}_h)W_O,\quad \text{head}_i=\text{Attention}(XW_Q^i, XW_K^i, XW_V^i)$$
 Different heads can specialize (syntactic, positional, induction). Total compute is comparable to single-head because per-head dimension shrinks.
 
-**Block structure.** A Transformer layer is two sublayers — attention and a position-wise feed-forward network (FFN) — each wrapped in a residual connection and normalization: $x \leftarrow x + \text{Sublayer}(\text{Norm}(x))$. The FFN is typically $\text{FFN}(x)=W_2\,\sigma(W_1 x)$ with hidden dim $4d_{model}$; modern models replace $\sigma$ with **SwiGLU** (Shazeer 2020), $\text{SwiGLU}(x)=(W_1 x\odot\text{Swish}(W_3 x))$, using ~$\frac{8}{3}d_{model}$ hidden to match parameter count.
+**Block structure.** A Transformer layer is two sublayers — attention and a position-wise feed-forward network (FFN) — each wrapped in a residual connection and normalization: $x \leftarrow x + \text{Sublayer}(\text{Norm}(x))$. The FFN is typically $\text{FFN}(x)=W_2\ \sigma(W_1 x)$ with hidden dim $4d_{model}$; modern models replace $\sigma$ with **SwiGLU** (Shazeer 2020), $\text{SwiGLU}(x)=(W_1 x\odot\text{Swish}(W_3 x))$, using $\sim\frac{8}{3}d_{model}$ hidden to match parameter count.
 
 **Causal masking.** Decoder-only models add a lower-triangular mask $M$ ($M_{ij}=-\infty$ for $j>i$) inside the softmax so position $i$ attends only to $\le i$, preserving the autoregressive factorization $p(x)=\prod_i p(x_i\mid x_{<i})$.
 

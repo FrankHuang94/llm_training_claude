@@ -14,9 +14,9 @@
 $$\ell^{(j)} = e^{m^{(j-1)}-m^{(j)}}\ell^{(j-1)} + \sum e^{S_{ij}-m^{(j)}}$$
 这把内存从 $O(n^2)$ 降到 $O(n)$，并带来 2–4 倍加速。**FlashAttention-2** 改进了并行性和工作划分（更高的 GPU 占用率、更少的非矩阵乘 FLOPs）；**FlashAttention-3** 利用 Hopper（H100）的异步/FP8 特性获得进一步提升。
 
-**多查询注意力（MQA）。** 所有头共享同一个键头和值头（$h$ 个查询头，1 个 KV 头），使 KV 缓存缩小 $h$ 倍。这能大幅提升解码吞吐量（throughput），但可能降低质量并使训练不稳定。
+**多查询注意力（MQA）。** 所有头共享同一个键头和值头（ $h$ 个查询头，1 个 KV 头），使 KV 缓存缩小 $h$ 倍。这能大幅提升解码吞吐量（throughput），但可能降低质量并使训练不稳定。
 
-**分组查询注意力（GQA）。** 介于两者之间：$g$ 个 KV 头由若干组查询头共享（$1 < g < h$）。GQA 只用一小部分 KV 缓存就几乎恢复了 MHA 的全部质量（LLaMA-2 70B、LLaMA-3、Mistral 均采用）。KV 缓存大小为 $2\cdot g\cdot d_k\cdot n\cdot \text{layers}$，因此把 $g$ 从 $h$ 降到例如 8 能节省大量内存。
+**分组查询注意力（GQA）。** 介于两者之间： $g$ 个 KV 头由若干组查询头共享（$1 < g < h$）。GQA 只用一小部分 KV 缓存就几乎恢复了 MHA 的全部质量（LLaMA-2 70B、LLaMA-3、Mistral 均采用）。KV 缓存大小为 $2\cdot g\cdot d_k\cdot n\cdot \text{layers}$，因此把 $g$ 从 $h$ 降到例如 8 能节省大量内存。
 
 **图 1-1　每生成一个 token，要把什么留在显存里？**　查询头从不缓存。真正占显存的是每层为每个 token 留下的 K、V 向量。GQA、MQA 让多个查询头共用一份 K/V，MLA 干脆只存一个小的潜变量，128K 上下文下可省几十倍显存。
 
@@ -37,9 +37,9 @@ $$\ell^{(j)} = e^{m^{(j-1)}-m^{(j)}}\ell^{(j-1)} + \sum e^{S_{ij}-m^{(j)}}$$
 
 **Ring Attention。** 把序列按环形分布到多个设备上；每个设备持有一块 Q，并让 K/V 块沿环流转，使通信与计算重叠，从而实现几乎无限的上下文，只受设备总内存限制。
 
-**线性注意力与 delta 规则。** 去掉 softmax 后，注意力可以写成在矩阵值状态 $S_t\in\mathbb{R}^{d_v\times d_k}$ 上的递推，每步内存为 $O(1)$。加性线性注意力（linear attention）（$S_t=S_{t-1}+v_tk_t^\top$）只会不断累加，召回能力随之退化。**Gated DeltaNet** 则采用覆写：
-$$S_t=\alpha_t\,S_{t-1}\big(I-\beta_t k_tk_t^\top\big)+\beta_t\,v_tk_t^\top,\qquad o_t=S_tq_t$$
-其中 $\alpha_t$ 是衰减门，$\beta_t$ 是写入强度——这相当于一步在线回归，替换掉存放在键 $k_t$ 之下的值；键经 L2 归一化且衰减 $\alpha_t<1$ 时，状态保持有界。Kimi Delta Attention（KDA）把衰减从按头改为按通道。
+**线性注意力与 delta 规则。** 去掉 softmax 后，注意力可以写成在矩阵值状态 $S_t\in\mathbb{R}^{d_v\times d_k}$ 上的递推，每步内存为 $O(1)$。加性线性注意力（linear attention）（ $S_t=S_{t-1}+v_tk_t^\top$）只会不断累加，召回能力随之退化。**Gated DeltaNet** 则采用覆写：
+$$S_t=\alpha_t\ S_{t-1}\big(I-\beta_t k_tk_t^\top\big)+\beta_t\ v_tk_t^\top,\qquad o_t=S_tq_t$$
+其中 $\alpha_t$ 是衰减门， $\beta_t$ 是写入强度——这相当于一步在线回归，替换掉存放在键 $k_t$ 之下的值；键经 L2 归一化且衰减 $\alpha_t<1$ 时，状态保持有界。Kimi Delta Attention（KDA）把衰减从按头改为按通道。
 
 **图 1-2　同一把"钥匙"写两次：加性规则 vs delta 规则**　加性规则只会往上累加，同一个键第二次写入时，新旧两个值就混在一起。delta 规则先擦掉这个键下原来存的值再写，所以读出的正好是最新的值，状态也不再越写越大。
 
@@ -48,15 +48,15 @@ $$S_t=\alpha_t\,S_{t-1}\big(I-\beta_t k_tk_t^\top\big)+\beta_t\,v_tk_t^\top,\qqu
 | 图中元素 | 含义 | 关键数字/说明 |
 |---|---|---|
 | 4×4 方格 | 状态 $S$；第 $j$ 列 = 存在键 $k_j$ 下的值 | 键取正交基，所以每个键正好占一列 |
-| 黑框列 | 本步写入的那一列 | ①②③ 依次写 $k_1$、$k_2$、$k_1$ |
-| 灰色虚线框（③a） | delta 规则先把 $k_1$ 下的旧值清零：$S(I-k_1k_1^\top)$ | 加性规则没有这一步 |
+| 黑框列 | 本步写入的那一列 | ①②③ 依次写 $k_1$、 $k_2$、 $k_1$ |
+| 灰色虚线框（③a） | delta 规则先把 $k_1$ 下的旧值清零： $S(I-k_1k_1^\top)$ | 加性规则没有这一步 |
 | ④ 中的 o 列 | 用 $q=k_1$ 读出的值；右边灰列是正确答案 $v_1'$ | 加性读出 (3,2,1,0) = $v_1+v_1'$ ✗；delta 读出 (2,0,1,−1) ✓ |
-| 左下曲线 | 16 维、200 次随机写入，把最近一次写入的值读回来的误差 | 加性升到约 3（≈$\sqrt{t/d}$）；delta 在 β=1 时为 0，β=0.5 时约 0.57 |
-| 右下曲线与虚线 | 状态大小 $\lVert S\rVert_F$ 及其平衡值 $\sqrt{\beta d/(2-\beta)}$ | 加性 ≈$\sqrt t$，t=200 时为 14.4；delta 稳定在约 4（β=1）与 2.3（β=0.5） |
+| 左下曲线 | 16 维、200 次随机写入，把最近一次写入的值读回来的误差 | 加性升到约 3（ $\approx\sqrt{t/d}$）；delta 在 β=1 时为 0，β=0.5 时约 0.57 |
+| 右下曲线与虚线 | 状态大小 $\lVert S\rVert_F$ 及其平衡值 $\sqrt{\beta d/(2-\beta)}$ | 加性 $\approx\sqrt t$，t=200 时为 14.4；delta 稳定在约 4（β=1）与 2.3（β=0.5） |
 
 *依据：* 已记载：更新式 $S_t=\alpha_tS_{t-1}(I-\beta_tk_tk_t^\top)+\beta_tv_tk_t^\top$ 与读出 $o=Sq$（Gated DeltaNet）。简化：上图取 d=4、正交键、整数值、α=β=1；下图取 d=16、单位长度的随机键和值、α=1、种子 7。全部为计算所得，不是模型实测。推断：平衡值是对各向同性单位键推出的期望值，与模拟吻合；键不归一化时的发散、对抗键下按 $\sqrt t$ 增长，也由同一脚本算出。来源：Yang et al. 2024（arXiv:2412.06464）。
 
-**可学习的 top-$k$ 稀疏注意力。** 一个廉价的打分器为每个查询挑选要关注的历史 token（或 KV 块）；主注意力只在被选中的集合上运行。DeepSeek Sparse Attention（DSA）使用一个少头、FP8、ReLU 的"闪电索引器（lightning indexer）"——仍是 $O(n^2)$，但常数极小——并在 top-$k$ token 上运行 MLA。
+**可学习的 top-*k* 稀疏注意力。** 一个廉价的打分器为每个查询挑选要关注的历史 token（或 KV 块）；主注意力只在被选中的集合上运行。DeepSeek Sparse Attention（DSA）使用一个少头、FP8、ReLU 的"闪电索引器（lightning indexer）"——仍是 $O(n^2)$，但常数极小——并在 top-*k* token 上运行 MLA。
 
 **图 1-3　四种注意力怎样"看"过去**　全注意力每步读全部过去的键。滑动窗口只读最近一段，但逐层把视野往回推。top-k 稀疏先让廉价索引器给全部键打分、再只读 k 个，不过 KV 仍须全部保留。线性/delta 注意力不读任何过去的键，只带着一个固定大小的状态。
 
@@ -80,7 +80,7 @@ $$S_t=\alpha_t\,S_{t-1}\big(I-\beta_t k_tk_t^\top\big)+\beta_t\,v_tk_t^\top,\qqu
 - **长程信息丢失。** 滑动窗口和稀疏模式有可能丢掉真正的长程依赖。
 
 ## 解决方案与当前最佳实践
-稠密模型（dense model）的默认方案仍是 **FlashAttention-2/3 内核 + GQA**，长上下文则配合**滑动窗口或全局/局部混合**模式。对于 2026 年支持 1M token 的开放旗舰模型，选择集中在两条路线之间：(a) **约 3:1 的线性:全注意力混合**（Gated DeltaNet/KDA + 门控注意力或 MLA）；(b) **在（压缩后的）KV 上做可学习的 top-$k$ 稀疏注意力**（DSA → CSA/HCA、MiniMax MSA），通常与 MLA 结合——到 2026 年底，两条路线正在合流（Kimi K3.1 Pro 把 KDA 线性层与门控 DSA 层搭配使用）。推断栈（vLLM、TensorRT-LLM）引入了 **PagedAttention**——以类似虚拟内存分页的方式管理 KV 缓存，消除碎片并支持高吞吐批处理。对 KV 缓存做量化（quantization）（FP8/INT8）日益成为标配。DeepSeek 的 **MLA** 把 K/V 压缩为低秩潜变量，以接近 GQA 的内存获得接近 MHA 的质量。
+稠密模型（dense model）的默认方案仍是 **FlashAttention-2/3 内核 + GQA**，长上下文则配合**滑动窗口或全局/局部混合**模式。对于 2026 年支持 1M token 的开放旗舰模型，选择集中在两条路线之间：(a) **约 3:1 的线性:全注意力混合**（Gated DeltaNet/KDA + 门控注意力或 MLA）；(b) **在（压缩后的）KV 上做可学习的 top-*k* 稀疏注意力**（DSA → CSA/HCA、MiniMax MSA），通常与 MLA 结合——到 2026 年底，两条路线正在合流（Kimi K3.1 Pro 把 KDA 线性层与门控 DSA 层搭配使用）。推断栈（vLLM、TensorRT-LLM）引入了 **PagedAttention**——以类似虚拟内存分页的方式管理 KV 缓存，消除碎片并支持高吞吐批处理。对 KV 缓存做量化（quantization）（FP8/INT8）日益成为标配。DeepSeek 的 **MLA** 把 K/V 压缩为低秩潜变量，以接近 GQA 的内存获得接近 MHA 的质量。
 
 ## 各实验室观点
 - **Google** 提出了 MQA（Shazeer 2019），并在 TPU 部署中采用激进的 KV 削减；PaLM 使用了 MQA。
@@ -94,8 +94,8 @@ $$S_t=\alpha_t\,S_{t-1}\big(I-\beta_t k_tk_t^\top\big)+\beta_t\,v_tk_t^\top,\qqu
 带 FP8 的 FlashAttention-3；**MLA** 经由 DeepSeek-V2/V3 得到普及；**PagedAttention/前缀缓存**成为服务标准；只在少数层使用全注意力的注意力-SSM 混合模型（Jamba、Zamba）；以及对**原生稀疏注意力**（例如 DeepSeek 的 NSA，2025）的研究——这类注意力可以端到端训练，而不是事后施加。
 
 **2025年中 → 2026年11月更新：**
-- **可训练稀疏性进入生产（2025-02 → 2025-12）。** NSA（arXiv:2502.11089，ACL 2025 最佳论文）组合了压缩、选择和滑动三条分支；MoBA（arXiv:2502.13189）在 KV 块上施加 MoE 风格的 top-$k$ 门控。DeepSeek-V3.2-Exp/V3.2 中的 **DSA**（arXiv:2512.02556）分两阶段训练——先做稠密预热，用 KL 损失让索引器对齐主注意力分布，再做稀疏的继续训练——其质量与 V3.1-Terminus 持平，同时 API 价格下降超过 50%。GLM-5（2026-02；arXiv:2602.15763）在 744B 参数规模上采用了 DSA。
-- **压缩稀疏注意力（2026-04）。** DeepSeek-V4 把每个 $m$-token 的 KV 块压缩成一个条目（CSA），由闪电索引器挑选 top-$k$ 个压缩条目，并额外在压缩程度高得多的 KV 上做稠密注意力（HCA）。据报道，在 1M 上下文下 V4-Pro 每 token 所需 FLOPs 约为 V3.2 的 27%，KV 缓存约为其 10%；另据报道，稀疏注意力是在稠密训练之后、到 64K 阶段才开启的（DeepSeek-V4 技术报告：arXiv:2606.19348，据其 Hugging Face 模型卡）。
+- **可训练稀疏性进入生产（2025-02 → 2025-12）。** NSA（arXiv:2502.11089，ACL 2025 最佳论文）组合了压缩、选择和滑动三条分支；MoBA（arXiv:2502.13189）在 KV 块上施加 MoE 风格的 top-*k* 门控。DeepSeek-V3.2-Exp/V3.2 中的 **DSA**（arXiv:2512.02556）分两阶段训练——先做稠密预热，用 KL 损失让索引器对齐主注意力分布，再做稀疏的继续训练——其质量与 V3.1-Terminus 持平，同时 API 价格下降超过 50%。GLM-5（2026-02；arXiv:2602.15763）在 744B 参数规模上采用了 DSA。
+- **压缩稀疏注意力（2026-04）。** DeepSeek-V4 把每个 $m$-token 的 KV 块压缩成一个条目（CSA），由闪电索引器挑选 top-*k* 个压缩条目，并额外在压缩程度高得多的 KV 上做稠密注意力（HCA）。据报道，在 1M 上下文下 V4-Pro 每 token 所需 FLOPs 约为 V3.2 的 27%，KV 缓存约为其 10%；另据报道，稀疏注意力是在稠密训练之后、到 64K 阶段才开启的（DeepSeek-V4 技术报告：arXiv:2606.19348，据其 Hugging Face 模型卡）。
 - **delta 规则混合架构（2025-09/10）。** Qwen3-Next（3 Gated DeltaNet : 1 门控注意力）报告在 32K 以上长度时预填充吞吐量是 Qwen3-32B 的 10 倍以上；Kimi Linear（arXiv:2510.26692）报告在 1M 长度下 KV 缓存最多减少 75%、解码吞吐量最高提升 6 倍。反面证据：MiniMax M2 放弃了线性/SWA 变体，因为它们损害多跳推理，且在低精度状态存储下很脆弱。
 - **注意力汇已可被工程化处理。** 输出门控（arXiv:2505.06708）消除了首 token 汇（质量占比从 46.7% 降至 4.8%），并使 RULER 提升超过 10 分；gpt-oss 则在 softmax 分母中为每个头学习一个显式的汇 logit。GDN 混合模型中的激活尖峰集中出现在全注意力层之前（arXiv:2608.12149，单一来源）。
 - **将预训练模型线性化。** STILL（arXiv:2602.02180）把显著 token 送入 softmax，其余 token 用线性方式汇总，仅需约 0.04B 训练 token；MiniCPM-SALA（arXiv:2602.11761，二手来源）把一个 Transformer 转换为 1:3 的稀疏:线性混合模型，成本约为从头训练的 25%。
@@ -112,7 +112,7 @@ $$S_t=\alpha_t\,S_{t-1}\big(I-\beta_t k_tk_t^\top\big)+\beta_t\,v_tk_t^\top,\qqu
 - **"为什么 GQA 能降低内存，代价是什么？"** KV 缓存缩小 $h/g$ 倍；质量损失较小，而 MQA 的损失更大。
 - **"解释 FlashAttention 如何避免 $O(n^2)$ 内存。"** 在线 softmax + 在 SRAM 中分块；它是 IO 感知、精确的，基于内存受限的分析。
 - **"给定模型/上下文，KV 缓存有多大？"** 计算 $2\cdot \text{layers}\cdot g\cdot d_k\cdot n\cdot \text{bytes}$——展示你会估算。
-- **"你会如何部署一个 1M token 上下文的模型？"** 环形/序列并行、分页 + 量化的 KV、前缀缓存——以及在 2026 年，一个 KV 实际上呈次线性增长的架构（3:1 线性混合或压缩 top-$k$ 稀疏注意力）。
+- **"你会如何部署一个 1M token 上下文的模型？"** 环形/序列并行、分页 + 量化的 KV、前缀缓存——以及在 2026 年，一个 KV 实际上呈次线性增长的架构（3:1 线性混合或压缩 top-*k* 稀疏注意力）。
 - **"推导 gated DeltaNet 的更新式，并说明它为什么优于加性线性注意力。"** $S_t=\alpha_tS_{t-1}(I-\beta_tk_tk_t^\top)+\beta_tv_tk_t^\top$：它覆写 $k_t$ 对应的槽位而不是累加，因此召回更好；键经 L2 归一化且衰减 $\alpha_t<1$ 时，状态保持有界。
 - **"DSA 与 3:1 delta 规则混合架构——你会选哪个？"** DSA 在选中子集上保留精确的 softmax（检索能力好，但索引器是 $O(n^2)$ 且多一份缓存）；混合架构提供 $O(1)$ 状态的层和极小的 KV，但存在多跳/召回差距的风险（MiniMax 的论点）。
 

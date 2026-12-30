@@ -11,7 +11,7 @@
 **对比式对齐（InfoNCE 目标）。** 给定一个包含 $N$ 个配对样本的批次，分别编码各模态，把匹配的对拉近、把不匹配的对推远。CLIP/InfoNCE 损失（在图像→文本与文本→图像两个方向上对称）为：
 $$\mathcal{L}=-\frac{1}{N}\sum_{i=1}^{N}\log\frac{\exp(\langle z_i^{I}, z_i^{T}\rangle/\tau)}{\sum_{j=1}^{N}\exp(\langle z_i^{I}, z_j^{T}\rangle/\tau)}$$
 其中嵌入 $z$ 经过 L2 归一化，**温度** $\tau$ 可学习。这最大化了模态间的互信息（通过 InfoNCE 给出下界——见 [信息论](../00_foundations/06_information_theory_basics.md)）。**SigLIP** 用逐对的 **sigmoid**（二元）损失取代 softmax/InfoNCE，消除了对全局批次归一化的需求，从而支持更小的批次并具有更好的扩展性：
-$$\mathcal{L}_{\text{sig}}=-\frac{1}{N}\sum_{i,j}\log\sigma\!\big(y_{ij}\,(t\,\langle z_i^{I}, z_j^{T}\rangle + b)\big),\quad y_{ij}=\begin{cases}+1 & i=j\\-1 & i\neq j\end{cases}$$
+$$\mathcal L_{\text{sig}}=-\frac{1}{N}\sum_{i,j}\log\sigma\big(y_{ij}\ (t\ \langle z_i^{I}, z_j^{T}\rangle + b)\big),\quad y_{ij}=+1\text{ if }i=j\text{, else }-1$$
 
 **模态鸿沟（Liang et al. 2022）。** 一个反直觉的实证发现：在 CLIP 的共享空间中，图像嵌入与文本嵌入并**不**相互混合——它们占据**两个分离的狭窄锥形区域**，中间存在明显的鸿沟。鸿沟源于（1）模型初始化（锥形效应）以及（2）对比目标对其的保持。鸿沟的大小会影响下游性能，并且可以被*调节*；这是一个关键概念，说明"共享空间"并不意味着"交织空间"。
 

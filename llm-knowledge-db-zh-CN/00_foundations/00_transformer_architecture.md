@@ -11,14 +11,14 @@ Transformer（Vaswani et al.，NeurIPS 2017）以自注意力（self-attention�
 
 ## 核心概念
 **缩放点积注意力。** 给定查询 $Q\in\mathbb{R}^{n\times d_k}$、键 $K\in\mathbb{R}^{n\times d_k}$、值 $V\in\mathbb{R}^{n\times d_v}$：
-$$\text{Attention}(Q,K,V)=\text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
-$\sqrt{d_k}$ 缩放用于抵消点积幅值随维度增长（方差 $\propto d_k$）的问题，否则 softmax 会被推入饱和、梯度很小的区域。$Q,K,V$ 是输入的线性投影：$Q=XW_Q$，依此类推。
+$$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
+$\sqrt{d_k}$ 缩放用于抵消点积幅值随维度增长（方差 $\propto d_k$）的问题，否则 softmax 会被推入饱和、梯度很小的区域。 $Q,K,V$ 是输入的线性投影： $Q=XW_Q$，依此类推。
 
 **多头注意力（MHA）。** 不是在 $d_{model}$ 上做单个注意力函数，而是运行 $h$ 个头，每个头维度为 $d_k=d_{model}/h$：
 $$\text{MHA}(X)=\text{Concat}(\text{head}_1,\dots,\text{head}_h)W_O,\quad \text{head}_i=\text{Attention}(XW_Q^i, XW_K^i, XW_V^i)$$
 不同的头可以各自专精（句法、位置、归纳（induction））。由于每个头的维度缩小，总计算量与单头相当。
 
-**块结构。** 一个 Transformer 层由两个子层组成——注意力和逐位置前馈网络（FFN）——每个子层都包裹在残差连接与归一化之中：$x \leftarrow x + \text{Sublayer}(\text{Norm}(x))$。FFN 通常为 $\text{FFN}(x)=W_2\,\sigma(W_1 x)$，隐藏维度为 $4d_{model}$；现代模型将 $\sigma$ 替换为 **SwiGLU**（Shazeer 2020），$\text{SwiGLU}(x)=(W_1 x\odot\text{Swish}(W_3 x))$，并把隐藏维度设为约 $\frac{8}{3}d_{model}$ 以保持参数量不变。
+**块结构。** 一个 Transformer 层由两个子层组成——注意力和逐位置前馈网络（FFN）——每个子层都包裹在残差连接与归一化之中： $x \leftarrow x + \text{Sublayer}(\text{Norm}(x))$。FFN 通常为 $\text{FFN}(x)=W_2\ \sigma(W_1 x)$，隐藏维度为 $4d_{model}$；现代模型将 $\sigma$ 替换为 **SwiGLU**（Shazeer 2020）， $\text{SwiGLU}(x)=(W_1 x\odot\text{Swish}(W_3 x))$，并把隐藏维度设为约 $\frac{8}{3}d_{model}$ 以保持参数量不变。
 
 **因果掩码。** 仅解码器模型在 softmax 内部加入下三角掩码 $M$（当 $j>i$ 时 $M_{ij}=-\infty$），使位置 $i$ 只能关注 $\le i$ 的位置，从而保持自回归分解 $p(x)=\prod_i p(x_i\mid x_{<i})$。
 
@@ -62,7 +62,7 @@ $$\text{MHA}(X)=\text{Concat}(\text{head}_1,\dots,\text{head}_h)W_O,\quad \text{
 - **"推导缩放点积注意力并解释 $\sqrt{d_k}$。"** 需要给出 softmax 饱和/方差论证，以及张量形状和因果掩码。
 - **"为什么 LLM 选择仅解码器而不是编码器-解码器？"** 下一个 token 预测的通用性、更简单的缩放、上下文学习、训练/推断之间不存在编码器不对称。
 - **"前置与后置归一化、RMSNorm 与 LayerNorm——分别是什么，为什么？"** 梯度流、训练稳定性、计算节省。
-- **"逐项讲解一个 Transformer 层的参数量。"** $4d^2$（注意力 QKVO）$+ 2\cdot d\cdot d_{ff}$（FFN）；嵌入为 $Vd$。
+- **"逐项讲解一个 Transformer 层的参数量。"** $4d^2$（注意力 QKVO） $+ 2\cdot d\cdot d_{ff}$（FFN）；嵌入为 $Vd$。
 - **"为什么在注意力之后加 sigmoid 门能消除注意力汇？"** softmax 必须把概率质量放在某处；没有门控时，想要"什么都不做"的头会把质量倾倒在首个 token 上。输出门可以直接把该头的贡献置零，于是注意力汇（以及相关的巨量激活）就不再需要了。
 - **"如果用可学习的混合拓宽残差流，会出什么问题，如何修复？"** 恒等映射丧失 → 信号随深度爆炸/衰减；把混合约束为双随机矩阵（mHC），从而保持范数。
 

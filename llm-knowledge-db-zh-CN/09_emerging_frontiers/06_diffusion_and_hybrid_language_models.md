@@ -8,7 +8,7 @@
 2023 年那一代大语言模型（LLM）的两个假设正在生产中被放宽。（1）**从左到右、一次一个 token 的生成**：*离散扩散语言模型*（dLLM）通过对掩码序列进行迭代去噪来生成，每一步预测多个 token；*多 token 预测*（multi-token prediction，MTP）则为自回归（AR）模型加入并行的未来 token 预测头。（2）**每一层都使用稠密 softmax 注意力**：*混合*模型把少数全注意力层与线性循环层（Gated DeltaNet、KDA、Mamba）混合，或者用对（压缩后的）KV 做**学习式 top-k 稀疏注意力**来替代稠密注意力。两条路线瞄准的是同一个瓶颈——解码延迟和长上下文成本——到 2026 年两者都已有 100B+ 参数的实例（LLaDA2.0-flash；Qwen3-Next/3.5、Kimi K3、DeepSeek-V4、Nemotron 3）。本文件涵盖其机制、扩展证据以及反对意见。
 
 ## 核心概念
-**掩码（吸收态）扩散语言模型。** 前向过程：以概率 $t\sim U[0,1]$ 独立地掩码每个 token。一个双向 Transformer 预测所有被掩码的 token；损失 $\mathcal{L}=\mathbb{E}_{t,x_0,x_t}\big[\tfrac{1}{t}\sum_{i:\,x_t^i=[M]}-\log p_\theta(x_0^i\mid x_t)\big]$ 是负对数似然（NLL）的上界（D3PM → SEDD → MDLM 一脉）。采样从全掩码开始，在 $S$ 步内逐步*解除掩码*（通常按置信度），因此 $S\ll L$ 步即可输出 $L$ 个 token——这是速度优势的来源。**LLaDA**（8B，从头训练）表明，这种方法可以与同等规模的 AR 模型相竞争，包括在上下文学习和"反转诅咒（reversal curse）"上。
+**掩码（吸收态）扩散语言模型。** 前向过程：以概率 $t\sim U[0,1]$ 独立地掩码每个 token。一个双向 Transformer 预测所有被掩码的 token；损失 $\mathcal{L}=\mathbb E_{t,x_0,x_t}\big[\tfrac{1}{t}\sum_{i:\ x_t^i=[M]}-\log p_\theta(x_0^i\mid x_t)\big]$ 是负对数似然（NLL）的上界（D3PM → SEDD → MDLM 一脉）。采样从全掩码开始，在 $S$ 步内逐步*解除掩码*（通常按置信度），因此 $S\ll L$ 步即可输出 $L$ 个 token——这是速度优势的来源。**LLaDA**（8B，从头训练）表明，这种方法可以与同等规模的 AR 模型相竞争，包括在上下文学习和"反转诅咒（reversal curse）"上。
 
 **块扩散/半自回归。** 按块从左到右生成，在每个块*内部*做扩散：恢复了 KV 缓存与可变长度，在 AR（块大小为 1）和完全扩散（块 = 整个序列）之间插值。LLaDA2.0 和 BlockGen 都利用了这一连续谱。
 
@@ -16,7 +16,7 @@
 
 **混合线性注意力。** 用固定大小的循环状态替代大部分注意力层，例如门控 delta 规则 $S_t=\alpha_tS_{t-1}(I-\beta_tk_tk_t^\top)+\beta_tv_tk_t^\top$（Gated DeltaNet；**KDA** 把衰减变为通道级），同时保留约四分之一的层为全 softmax 注意力（或 MLA）以实现精确召回。这样 KV 缓存只随全注意力层增长。
 
-**学习式稀疏注意力。** 保留 softmax，但只关注一个被选出的子集：**DSA** 用一个廉价的"lightning indexer"（少量头、ReLU、FP8）为过去的 token 打分，并让 MLA 只在 top-$k$ 上计算；indexer 仍是 $O(L^2)$ 但很便宜，主注意力变为 $O(Lk)$。**CSA**（DeepSeek-V4）先把每 $m$ 个 token 的块压缩成一个 KV 条目，再选出 top-$k$ 个压缩条目；**HCA** 则在压缩程度高得多的 KV 上做稠密注意力。MiniMax 的 **MSA** 为每个 GQA 组选择 top-16 个 128-token 块。
+**学习式稀疏注意力。** 保留 softmax，但只关注一个被选出的子集：**DSA** 用一个廉价的"lightning indexer"（少量头、ReLU、FP8）为过去的 token 打分，并让 MLA 只在 top-*k* 上计算；indexer 仍是 $O(L^2)$ 但很便宜，主注意力变为 $O(Lk)$。**CSA**（DeepSeek-V4）先把每 $m$ 个 token 的块压缩成一个 KV 条目，再选出 top-*k* 个压缩条目；**HCA** 则在压缩程度高得多的 KV 上做稠密注意力。MiniMax 的 **MSA** 为每个 GQA 组选择 top-16 个 128-token 块。
 
 **多 token 预测（MTP）。** 辅助头/模块预测 $t{+}2,\dots,t{+}k$ 位置的 token；既用作额外的训练信号，也用作内置的投机解码草稿（DeepSeek-V3 风格；如今已是 Qwen3-Next、GLM-4.5/5 的标配）。
 
@@ -53,7 +53,7 @@
 
 **2026年11月 → 12月更新：**
 - **扩散与AR之间的计算差距缩小（2026-10 → 2026-11）。** 在约1,700个模型上，常被引用的16×差距在精确似然下为12.8×；若采用编码器-解码器块扩散，块大小32时为7.8×、块大小8时为4.6×、块大小4时为3.0×（[arXiv:2610.17590](https://arxiv.org/abs/2610.17590)）。MoE块扩散语言模型Clover-35B-A3B-Preview把对先前各块的Gated DeltaNet记忆与当前块内的双向softmax注意力结合起来，自报SWE-bench Verified得分73.6、单张GB300上约680 tok/s（[arXiv:2611.24636](https://arxiv.org/abs/2611.24636)）；MBZUAI的K2-Horizon加入了"Uno"无损扩散适配器，解码最多提速2.2×（[arXiv:2611.21003](https://arxiv.org/abs/2611.21003)）。
-- **线性注意力的状态稳定性（2026-11）。** Stable Gated DeltaNet-2把长上下文训练失败归因于擦除中读取方向与修改方向的不对称：擦除算子是非正规（non-normal）的，其增益会累积成状态的指数增长，即使没有写入也是如此；对称擦除加上由衰减调节的残差写入，可给出$O(T)$的状态范数上界，同时保留分块并行性（[arXiv:2611.34051](https://arxiv.org/abs/2611.34051)）。Muir发现GDN式更新对擦除的敏感度远低于对写入的敏感度，因此擦除门可以是低秩的（[arXiv:2611.08376](https://arxiv.org/abs/2611.08376)）。
+- **线性注意力的状态稳定性（2026-11）。** Stable Gated DeltaNet-2把长上下文训练失败归因于擦除中读取方向与修改方向的不对称：擦除算子是非正规（non-normal）的，其增益会累积成状态的指数增长，即使没有写入也是如此；对称擦除加上由衰减调节的残差写入，可给出 $O(T)$ 的状态范数上界，同时保留分块并行性（[arXiv:2611.34051](https://arxiv.org/abs/2611.34051)）。Muir发现GDN式更新对擦除的敏感度远低于对写入的敏感度，因此擦除门可以是低秩的（[arXiv:2611.08376](https://arxiv.org/abs/2611.08376)）。
 - **稀疏softmax成为混合架构的搭档（2026-11）。** Kimi K3.1 Pro（开放权重，2.8T/激活104B，1M上下文，通过量化感知训练（QAT）实现MXFP4权重/MXFP8激活）使用69个KDA层 + 24个**Gated DSA**层，取代了K3中的Gated MLA；腾讯Hy4（770B/49B）在MLA之上运行带IndexCache的Gated DSA；百度ERNIE-5.5-Flash-Base把37个高度压缩注意力层与6个MLA+DSA层混合使用。Native Position Reindexing为每个query所选中的key分配连续的位置，使相对距离受注意力预算而非序列长度约束（[arXiv:2611.37952](https://arxiv.org/abs/2611.37952)）；FlashMorph2在把Transformer转换为混合模型时，通过端到端评估采样出的混合结构来决定哪些层保留全注意力（[arXiv:2611.24809](https://arxiv.org/abs/2611.24809)）。
 - **循环深度：产品宣称 vs 受控消融（2026-11）。** 智谱Z.ai的GLM-5.4（约750B）把第27–54层运行两遍（78个不同的层，每个token共经过106次层计算，每一遍都通过门控汇入残差流），由GLM-5基座经继续训练转换而来；第二遍复用第一遍的稀疏KV和indexer选择结果，并额外加一个128-token滑动窗口。Z.ai报告称在一个30B测试中训练计算约多10%、输出长度缩短10–14%，但发布时未公布基准成绩。LoopTitan在匹配的非重访对照下发现，重访层在MoE中"几乎什么也换不来"——报告中的收益来自网络形状和残差尺度（[arXiv:2611.34821](https://arxiv.org/abs/2611.34821)）。
 
@@ -62,7 +62,7 @@
 - **"写出掩码扩散的训练损失，并解释 $1/t$ 权重。"** 吸收态噪声下的 ELBO；每个被掩码位置贡献的交叉熵按掩码率的倒数加权。
 - **"为什么扩散语言模型的解码可能更快，又受什么限制？"** 每个去噪步可确定多个 token；受限于同时解除掩码的 token 之间的依赖、缺乏 KV 缓存（块扩散可解决），以及保证质量所需的步数。
 - **"Qwen3-Next vs DeepSeek-V3.2 vs MiniMax-M2——对长上下文的三种回答，请比较。"** 线性混合（有界状态）vs 学习式 top-k 稀疏 softmax vs 全注意力；KV、FLOPs、多跳鲁棒性、精度敏感性、kernel 成熟度。
-- **"DSA 的 indexer 是如何训练的？"** 先做稠密预热，用 KL 损失把 indexer 打分与主注意力分布对齐，然后用 top-$k$ 做稀疏训练。
+- **"DSA 的 indexer 是如何训练的？"** 先做稠密预热，用 KL 损失把 indexer 打分与主注意力分布对齐，然后用 top-*k* 做稀疏训练。
 - **"MTP vs 投机解码 vs 扩散？"** MTP = 带额外预测头的 AR（自草稿，通过验证保持精确）；扩散 = 非自回归的并行去噪（相对于任何 AR 分布都不是精确的）。
 
 ## 开放问题

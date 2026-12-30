@@ -8,23 +8,23 @@
 基于人类反馈的强化学习（RLHF）让大语言模型（LLM）对齐那些易于*评判*却难以*明确规定*的人类偏好——"有用、诚实、无害"。RLHF不去手写奖励函数（对开放式文本而言不可能），而是从人类比较中*学习*一个奖励函数，再用强化学习（RL）针对它优化策略（policy）。它是InstructGPT和ChatGPT背后的技术，至今仍是经典的（尽管争议日增的）对齐方法。完整流水线——**SFT → 奖励模型 → 带KL惩罚的PPO**——是面试中被问得最多的后训练话题，因此其数学和失效模式值得烂熟于心。到2026年，同一套RL机制（带裁剪的策略梯度、KL控制、rollout基础设施）与RLVR和智能体式RL共享，因此RLHF的知识可以直接迁移到实验室关于推理RL的系统问题上。
 
 ## 核心概念
-**阶段1——SFT。** 监督式热启动（见[SFT](01_supervised_finetuning_SFT.md)）提供一个合理的策略$\pi^{SFT}$和一个*参考*策略$\pi_{ref}$。
+**阶段1——SFT。** 监督式热启动（见[SFT](01_supervised_finetuning_SFT.md)）提供一个合理的策略 $\pi^{SFT}$ 和一个*参考*策略 $\pi_{ref}$。
 
-**阶段2——奖励模型（Bradley-Terry）。** 收集带有两个回复的提示：$y_w$（更受偏好）、$y_l$（不受偏好）。用Bradley-Terry对偏好概率建模：
+**阶段2——奖励模型（Bradley-Terry）。** 收集带有两个回复的提示： $y_w$（更受偏好）、 $y_l$（不受偏好）。用Bradley-Terry对偏好概率建模：
 $$P(y_w \succ y_l \mid x) = \sigma\big(r_\phi(x,y_w) - r_\phi(x,y_l)\big)$$
-并通过最大化对数似然训练奖励模型（reward model）$r_\phi$（一个带标量头的Transformer）：
-$$\mathcal{L}_{RM} = -\,\mathbb{E}\big[\log \sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big)\big]$$
+并通过最大化对数似然训练奖励模型（reward model） $r_\phi$（一个带标量头的Transformer）：
+$$\mathcal L_{RM} = -\ \mathbb{E}\big[\log \sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big)\big]$$
 细节见[奖励建模](04_reward_modeling.md)。
 
 **阶段3——RL优化（PPO）。** 在通过**KL惩罚**保持接近参考策略的同时最大化期望奖励：
-$$\max_{\pi_\theta}\ \mathbb{E}_{x,\,y\sim\pi_\theta}\big[r_\phi(x,y)\big] - \beta\, D_{KL}\big(\pi_\theta(\cdot\mid x)\,\|\,\pi_{ref}(\cdot\mid x)\big)$$
-实践中KL被并入逐token奖励$r_t = r_\phi - \beta\big(\log\pi_\theta - \log\pi_{ref}\big)$。**PPO**用裁剪替代目标优化它，优势$\hat A_t$来自**GAE**和一个学习得到的**价值（critic，评论家）**头：
-$$\mathcal{L}^{PPO}=\mathbb{E}_t\Big[\min\big(\rho_t \hat A_t,\ \text{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\big)\Big],\quad \rho_t=\frac{\pi_\theta(a_t|s_t)}{\pi_{\theta_{old}}(a_t|s_t)}$$
-裁剪可防止破坏性的大幅策略更新（一种廉价的信任域）。KL项让策略保持在$\pi_{ref}$附近，以免其"漂移出分布"并利用奖励模型的漏洞。
+$$\max_{\pi_\theta}\ \mathbb E_{x,\ y\sim\pi_\theta}\big[r_\phi(x,y)\big] - \beta\ D_{KL}\big(\pi_\theta(\cdot\mid x)\ \Vert\ \pi_{ref}(\cdot\mid x)\big)$$
+实践中KL被并入逐token奖励 $r_t = r_\phi - \beta\big(\log\pi_\theta - \log\pi_{ref}\big)$。**PPO**用裁剪替代目标优化它，优势 $\hat A_t$ 来自**GAE**和一个学习得到的**价值（critic，评论家）**头：
+$$\mathcal{L}^{PPO}=\mathbb E_t\Big[\min\big(\rho_t \hat A_t,\ \text{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\big)\Big],\quad \rho_t=\frac{\pi_\theta(a_t|s_t)}{\pi_{\theta_{old}}(a_t|s_t)}$$
+裁剪可防止破坏性的大幅策略更新（一种廉价的信任域）。KL项让策略保持在 $\pi_{ref}$ 附近，以免其"漂移出分布"并利用奖励模型的漏洞。
 
-**KL项的作用。** $\beta$在奖励与对参考模型的忠实度之间权衡。太小→策略过度优化不完美的奖励模型（奖励投机（reward hacking）、得高分的胡言乱语）。太大→几乎没有提升。这是RLHF的核心调参旋钮。
+**KL项的作用。** $\beta$ 在奖励与对参考模型的忠实度之间权衡。太小→策略过度优化不完美的奖励模型（奖励投机（reward hacking）、得高分的胡言乱语）。太大→几乎没有提升。这是RLHF的核心调参旋钮。
 
-**隐藏的异策略性。** $\rho_t$假设采样器和训练器计算的是*同一个*$\pi_{\theta_{old}}$。实践中rollout引擎（vLLM/SGLang）与训练器在精度、内核和MoE路由上存在差异，导致log-prob出现偏差；修正方法包括截断重要性采样（TIS/MIS）、路由重放、FP32 LM-head logits、FP16训练以及批不变内核。
+**隐藏的异策略性。** $\rho_t$ 假设采样器和训练器计算的是*同一个*$\pi_{\theta_{old}}$。实践中rollout引擎（vLLM/SGLang）与训练器在精度、内核和MoE路由上存在差异，导致log-prob出现偏差；修正方法包括截断重要性采样（TIS/MIS）、路由重放、FP32 LM-head logits、FP16训练以及批不变内核。
 
 ## 关键挑战
 - **奖励投机/过度优化。** 奖励模型是代理；过度追逐奖励会利用其误差。Gao et al.（2022）发现了*过度优化的缩放定律（scaling law）*：随着相对参考模型的KL增大，真实奖励先升后降。
@@ -63,7 +63,7 @@ $$\mathcal{L}^{PPO}=\mathbb{E}_t\Big[\min\big(\rho_t \hat A_t,\ \text{clip}(\rho
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
-- **"解释PPO/RLHF中的KL项。"** 让策略保持在参考模型附近，防止利用奖励模型/漂移出分布；$\beta$权衡奖励与忠实度；反向KL是模式寻求的。
+- **"解释PPO/RLHF中的KL项。"** 让策略保持在参考模型附近，防止利用奖励模型/漂移出分布； $\beta$ 权衡奖励与忠实度；反向KL是模式寻求的。
 - **"写出Bradley-Terry奖励模型损失。"** $-\log\sigma(r_w-r_l)$。
 - **"PPO为什么要裁剪，四个模型是什么？"** 信任域稳定性；策略、参考、奖励、价值。
 - **"什么是奖励过度优化（reward over-optimization），如何检测？"** 对代理的利用；超过某个KL阈值后真实奖励开始下降（Gao et al.）。

@@ -9,19 +9,19 @@
 
 ## 核心概念
 **关键推导。** 受KL约束的RLHF目标有一个已知的**闭式最优策略**：
-$$\pi^*(y\mid x)=\frac{1}{Z(x)}\,\pi_{ref}(y\mid x)\,\exp\!\Big(\tfrac{1}{\beta}r(x,y)\Big)$$
+$$\pi^\ast(y\mid x)=\frac{1}{Z(x)}\ \pi_{ref}(y\mid x)\ \exp\Big(\tfrac{1}{\beta}r(x,y)\Big)$$
 将其反解，可用最优策略表示奖励：
-$$r(x,y)=\beta\log\frac{\pi^*(y\mid x)}{\pi_{ref}(y\mid x)}+\beta\log Z(x)$$
-把这个奖励代入Bradley-Terry偏好模型，难以计算的配分函数$Z(x)$会**相互抵消**（给定$x$时它对$y_w$和$y_l$相同），从而得到一个直接作用于策略的损失：
-$$\mathcal{L}_{DPO}=-\,\mathbb{E}_{(x,y_w,y_l)}\Big[\log\sigma\Big(\beta\log\tfrac{\pi_\theta(y_w|x)}{\pi_{ref}(y_w|x)}-\beta\log\tfrac{\pi_\theta(y_l|x)}{\pi_{ref}(y_l|x)}\Big)\Big]$$
-策略*本身*就是它的隐式奖励模型：$\hat r(x,y)=\beta\log\frac{\pi_\theta}{\pi_{ref}}$。DPO训练策略赋予$y_w$比$y_l$更高的隐式奖励，$\beta$控制对参考模型的KL约束强度。
+$$r(x,y)=\beta\log\frac{\pi^\ast(y\mid x)}{\pi_{ref}(y\mid x)}+\beta\log Z(x)$$
+把这个奖励代入Bradley-Terry偏好模型，难以计算的配分函数 $Z(x)$ 会**相互抵消**（给定 $x$ 时它对 $y_w$ 和 $y_l$ 相同），从而得到一个直接作用于策略的损失：
+$$\mathcal L_{DPO}=-\ \mathbb E_{(x,y_w,y_l)}\Big[\log\sigma\Big(\beta\log\tfrac{\pi_\theta(y_w|x)}{\pi_{ref}(y_w|x)}-\beta\log\tfrac{\pi_\theta(y_l|x)}{\pi_{ref}(y_l|x)}\Big)\Big]$$
+策略*本身*就是它的隐式奖励模型： $\hat r(x,y)=\beta\log\frac{\pi_\theta}{\pi_{ref}}$。DPO训练策略赋予 $y_w$ 比 $y_l$ 更高的隐式奖励， $\beta$ 控制对参考模型的KL约束强度。
 
 **为什么有效。** DPO优化的是与RLHF*相同*的目标，只是离线、以闭式方式进行——没有奖励模型、没有采样、没有价值网络，稳定得多。梯度会提高偏好回复的似然、降低非偏好回复的似然，并按当前隐式奖励错得有多严重来加权。
 
 **主要变体。**
-- **IPO**（Azar et al.）：加入正则项，修正DPO对确定性偏好**过拟合**的倾向（当$y_w$总是被偏好时，DPO可能导致$\pi_\theta(y_l)\to 0$并引发退化）；用围绕目标间隔的平方损失替代逻辑损失。
+- **IPO**（Azar et al.）：加入正则项，修正DPO对确定性偏好**过拟合**的倾向（当 $y_w$ 总是被偏好时，DPO可能导致 $\pi_\theta(y_l)\to 0$ 并引发退化）；用围绕目标间隔的平方损失替代逻辑损失。
 - **KTO**（Ethayarajh et al.）：使用**非成对**的二元"好/坏"标签（Kahneman-Tversky前景理论效用），无需成对数据——在只有点赞/点踩时很实用。
-- **SimPO**（Meng et al.）：**无参考模型**，用长度归一化的平均log-prob作为隐式奖励并加上目标间隔——更简单，内存中无需$\pi_{ref}$，效果强。
+- **SimPO**（Meng et al.）：**无参考模型**，用长度归一化的平均log-prob作为隐式奖励并加上目标间隔——更简单，内存中无需 $\pi_{ref}$，效果强。
 - **ORPO**（Hong et al.）：通过优势比（odds-ratio）惩罚把**SFT与偏好合并**为一个阶段，省去单独的SFT步骤。
 - 其他：CPO、R-DPO（长度正则化）、在线/迭代DPO。
 
@@ -31,11 +31,11 @@ $$\mathcal{L}_{DPO}=-\,\mathbb{E}_{(x,y_w,y_l)}\Big[\log\sigma\Big(\beta\log\tfr
 - **离线/异策略（off-policy）局限。** DPO在*固定的*偏好数据集上训练；它从不从当前策略采样，因此无法纠正数据分布之外的错误——这是"DPO vs PPO"之争的核心弱点。
 - **似然位移/退化。** DPO可能*降低*偏好回复的绝对概率（它只强制*间隔*），并可能过度压制，损害校准/多样性。
 - **长度偏差与无奖励模型带来的偏差。** 若无显式控制，DPO会继承偏好数据中的长度和虚假偏差。
-- **对$\beta$和参考模型敏感。** 性能对$\beta$以及$\pi_{ref}$的选择/质量很敏感。
+- **对 $\beta$ 和参考模型敏感。** 性能对 $\beta$ 以及 $\pi_{ref}$ 的选择/质量很敏感。
 - **偏好数据中的特质泄漏。** 偏好对可能悄悄地教会模型不想要的特质（例如谄媚（sycophancy））；没有模型内部信号就很难筛查数据。
 
 ## 解决方案与当前最佳实践
-**迭代/在线DPO**——定期从当前策略生成新回复，进行标注（用奖励模型或AI评审），再继续DPO——找回了PPO同策略优势的大部分，如今是领先的配方之一（Llama 3、Tülu 3以及许多2024–2025年的模型）。使用**长度归一化/正则化**（SimPO、R-DPO）对抗长度偏差，用**IPO**防止过拟合，在只有非成对反馈时用**KTO**。调节$\beta$（约0.01–0.1）。**先做好SFT**很重要；ORPO则把它合并进来。对推理和智能体式任务，GRPO/RLVR（在线RL）通常优于离线DPO；存在强教师时，同策略蒸馏往往是更便宜的同策略选项。在条件允许时，用基于激活的特质方向（人格向量，persona vectors）筛查偏好数据。
+**迭代/在线DPO**——定期从当前策略生成新回复，进行标注（用奖励模型或AI评审），再继续DPO——找回了PPO同策略优势的大部分，如今是领先的配方之一（Llama 3、Tülu 3以及许多2024–2025年的模型）。使用**长度归一化/正则化**（SimPO、R-DPO）对抗长度偏差，用**IPO**防止过拟合，在只有非成对反馈时用**KTO**。调节 $\beta$（约0.01–0.1）。**先做好SFT**很重要；ORPO则把它合并进来。对推理和智能体式任务，GRPO/RLVR（在线RL）通常优于离线DPO；存在强教师时，同策略蒸馏往往是更便宜的同策略选项。在条件允许时，用基于激活的特质方向（人格向量，persona vectors）筛查偏好数据。
 
 ## 各实验室观点
 - **Stanford**（Rafailov et al.）提出了DPO；**HuggingFace**（Zephyr）和**AllenAI**（Tülu、OLMo）推广了开放的DPO配方。
@@ -60,9 +60,9 @@ $$\mathcal{L}_{DPO}=-\,\mathbb{E}_{(x,y_w,y_l)}\Big[\log\sigma\Big(\beta\log\tfr
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
-- **"从RLHF目标推导DPO。"** 闭式最优策略 → 反解出奖励 → 代入Bradley-Terry → $Z(x)$抵消 → 只含策略的损失。
+- **"从RLHF目标推导DPO。"** 闭式最优策略 → 反解出奖励 → 代入Bradley-Terry → $Z(x)$ 抵消 → 只含策略的损失。
 - **"DPO与RLHF/PPO——如何权衡？"** DPO：更简单、稳定、离线，无需奖励模型/rollout；PPO：同策略，能纠正分布外错误，在难任务上更好，但成本高/不稳定。
-- **"DPO中的$\beta$控制什么？"** 对参考模型的KL约束强度；隐式奖励的尺度。
+- **"DPO中的 $\beta$ 控制什么？"** 对参考模型的KL约束强度；隐式奖励的尺度。
 - **"DPO为什么可能降低偏好回复的概率？"** 它强制的是*间隔*而非绝对似然 → 似然位移；这促成了IPO/正则化。
 - **"何时用KTO或SimPO？"** 只有非成对好/坏标签时用KTO；需要无参考模型+长度归一化时用SimPO。
 - **"DPO与同策略蒸馏——你会选哪个？"** 存在更强教师时选OPD（在学生自己的样本上提供稠密的逐token信号）；只有偏好对并且需要一个廉价稳定的阶段时选DPO。

@@ -22,7 +22,7 @@ with $\alpha\approx0.34$, $\beta\approx0.28$ in Chinchilla's parametric fit (its
 
 | In the drawing | Meaning | Key numbers |
 |---|---|---|
-| Four blue curves | Loss against parameter count at $10^{21}$–$10^{24}$ FLOPs, light to dark | from $L(N,D)$ with $D=C/6N$, α = 0.339, β = 0.285 |
+| Four blue curves | Loss against parameter count at $10^{21}$ to $10^{24}$ FLOPs, light to dark | from $L(N,D)$ with $D=C/6N$, α = 0.339, β = 0.285 |
 | Filled dots | The optimum of the paper's fit | 52B parameters and 3.2T tokens at $10^{24}$ |
 | Open circles | The point chosen by 20 tokens per parameter | 91B parameters and 1.8T tokens at $10^{24}$ |
 | Right, blue line | Tokens per parameter at the optimum of the paper's fit | rises with compute: 34 at $10^{21}$, 62 at $10^{24}$ |

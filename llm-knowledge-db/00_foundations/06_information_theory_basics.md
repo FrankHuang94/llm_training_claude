@@ -10,16 +10,16 @@ Information theory is the mathematical bedrock of language modeling. Training an
 ## Core Concepts
 **Entropy.** The average information content of a distribution $p$:
 $$H(p)=-\sum_x p(x)\log p(x)$$
-It is the theoretical minimum expected code length (in bits if $\log_2$) to encode samples from $p$. For language, $H$ is the irreducible "$E$" floor in scaling laws.
+It is the theoretical minimum expected code length (in bits if $\log_2$) to encode samples from $p$. For language, $H$ is the irreducible floor $E$ in scaling laws.
 
 **Cross-entropy and the LM objective.** Training minimizes
-$$H(p,q)=-\sum_x p(x)\log q(x) = H(p)+D_{KL}(p\,\|\,q)$$
-where $p$ is data and $q$ the model. Since $H(p)$ is fixed, minimizing cross-entropy minimizes $D_{KL}(p\|q)$ — pushing the model toward the data distribution. Per-token next-token loss is exactly this cross-entropy.
+$$H(p,q)=-\sum_x p(x)\log q(x) = H(p)+D_{KL}(p\ \Vert\ q)$$
+where $p$ is data and $q$ the model. Since $H(p)$ is fixed, minimizing cross-entropy minimizes $D_{KL}(p\Vert q)$ — pushing the model toward the data distribution. Per-token next-token loss is exactly this cross-entropy.
 
-**KL divergence.** $D_{KL}(p\|q)=\sum_x p(x)\log\frac{p(x)}{q(x)}\ge0$, zero iff $p=q$. It is asymmetric and not a metric. KL appears everywhere in post-training: the RLHF reward includes $-\beta\,D_{KL}(\pi_\theta\|\pi_{ref})$ to keep the policy near the reference (see [RLHF](../03_posttraining/03_RLHF.md)); DPO's optimum is a KL-regularized reward maximizer; PPO/TRPO use KL trust regions. **Forward vs reverse KL** matters: reverse KL ($D_{KL}(q\|p)$) is mode-seeking (the RL/variational case), forward KL is mode-covering (the MLE case) — this explains why RLHF can reduce diversity.
+**KL divergence.** $D_{KL}(p\Vert q)=\sum_x p(x)\log\frac{p(x)}{q(x)}\ge0$, zero iff $p=q$. It is asymmetric and not a metric. KL appears everywhere in post-training: the RLHF reward includes $-\beta\ D_{KL}(\pi_\theta\Vert\pi_{ref})$ to keep the policy near the reference (see [RLHF](../03_posttraining/03_RLHF.md)); DPO's optimum is a KL-regularized reward maximizer; PPO/TRPO use KL trust regions. **Forward vs reverse KL** matters: reverse KL ($D_{KL}(q\Vert p)$) is mode-seeking (the RL/variational case), forward KL is mode-covering (the MLE case) — this explains why RLHF can reduce diversity.
 
 **Perplexity.** The standard LM metric, the exponentiated per-token cross-entropy:
-$$\text{PPL}=\exp\!\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
+$$\text{PPL}=\exp\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
 Interpretable as the model's effective branching factor (average number of equally-likely next tokens). Lower is better. It is **tokenizer-dependent**, so cross-model PPL comparisons require identical tokenization.
 
 **Bits-per-byte (BPB) / bits-per-character.** A tokenizer-independent alternative: normalize total negative log-likelihood by the number of *bytes* rather than tokens, enabling fair cross-tokenizer comparison and connecting directly to compression ratio.
@@ -42,8 +42,8 @@ Labs broadly agree on the theory but differ in framing. **OpenAI/DeepMind** lean
 "Language Modeling Is Compression" (Delétang et al. 2023) empirically tied LM quality to lossless compression of arbitrary modalities. Debate continues on whether **lower loss ⇒ more general intelligence**. Information-theoretic analyses of in-context learning, the role of entropy in reasoning-model exploration (GRPO), and MDL accounts of generalization/grokking are active.
 
 **Mid-2025 → Nov 2026 update:**
-- **An entropy law for RL (2025-05; arXiv:2505.22617).** Without intervention, reasoning RL trades entropy for reward predictably, $R=-a\,e^{H}+b$, so the attainable reward is capped once entropy collapses. The per-step entropy change is driven by the covariance between a token's log-probability and its advantage; Clip-Cov (detach high-covariance tokens) and KL-Cov (penalize them) keep entropy alive. DAPO's decoupled clip-higher (arXiv:2503.14476) is the simpler cousin.
-- **Reverse KL as a dense reward (2025-10, Thinking Machines).** On-policy distillation samples from the student and uses per-token $-\log\frac{\pi_\theta(x_t)}{\pi_T(x_t)}$ as reward — the mode-seeking $D_{KL}(\pi_\theta\|\pi_T)$ on the student's own distribution. On Qwen3-8B it beat RL on AIME'24 (74.4 vs 67.6) with a tenth of the GPU-hours (Qwen3 report, arXiv:2505.09388). Its mode-seeking failure modes motivated entropy-gated forward/reverse switching (arXiv:2603.07079) and truncated top-K reverse KL (arXiv:2603.25562).
+- **An entropy law for RL (2025-05; arXiv:2505.22617).** Without intervention, reasoning RL trades entropy for reward predictably, $R=-a\ e^{H}+b$, so the attainable reward is capped once entropy collapses. The per-step entropy change is driven by the covariance between a token's log-probability and its advantage; Clip-Cov (detach high-covariance tokens) and KL-Cov (penalize them) keep entropy alive. DAPO's decoupled clip-higher (arXiv:2503.14476) is the simpler cousin.
+- **Reverse KL as a dense reward (2025-10, Thinking Machines).** On-policy distillation samples from the student and uses per-token $-\log\frac{\pi_\theta(x_t)}{\pi_T(x_t)}$ as reward — the mode-seeking $D_{KL}(\pi_\theta\Vert\pi_T)$ on the student's own distribution. On Qwen3-8B it beat RL on AIME'24 (74.4 vs 67.6) with a tenth of the GPU-hours (Qwen3 report, arXiv:2505.09388). Its mode-seeking failure modes motivated entropy-gated forward/reverse switching (arXiv:2603.07079) and truncated top-K reverse KL (arXiv:2603.25562).
 - **Bits per episode (2025-09, "LoRA Without Regret"; secondary).** Policy-gradient RL with a scalar reward conveys on the order of 1 bit per episode, which is why even rank-1 LoRA matches full fine-tuning for RL while SFT needs far more capacity — an information-capacity argument for adapter sizing.
 - **Likelihood ratios under numeric noise (2025-07 → 2025-10).** GSPO (arXiv:2507.18071) replaces token-level importance ratios with a length-normalized sequence-level ratio to cut variance in MoE RL. BF16's 7-bit mantissa makes rollout-engine and trainer log-probs diverge, silently turning "on-policy" RL off-policy; switching RL to FP16 largely removes the mismatch (arXiv:2510.26788), and batch-invariant kernels drive sampler–trainer KL to exactly zero (Thinking Machines; secondary).
 - **Hallucination as a statistical lower bound (2025-09; arXiv:2509.04664).** Generative error is lower-bounded by the error of the binary "is-this-valid" classification problem; facts seen exactly once (the Good–Turing singleton rate) must yield hallucinations at a comparable rate. Binary-graded benchmarks then reward guessing over abstaining; the proposed fix is confidence-threshold scoring with credit for "I don't know".
@@ -56,7 +56,7 @@ Labs broadly agree on the theory but differ in framing. **OpenAI/DeepMind** lean
 
 ## Interview Angles
 > 💡 **What labs actually ask:**
-- **"Why is minimizing cross-entropy the same as minimizing KL to the data?"** Decompose $H(p,q)=H(p)+D_{KL}(p\|q)$.
+- **"Why is minimizing cross-entropy the same as minimizing KL to the data?"** Decompose $H(p,q)=H(p)+D_{KL}(p\Vert q)$.
 - **"Define perplexity and its caveats."** Exp of mean NLL; branching-factor intuition; tokenizer dependence → use BPB.
 - **"Forward vs reverse KL — which does RLHF use and why does it matter?"** Reverse KL, mode-seeking, diversity collapse.
 - **"How is the KL penalty estimated in PPO/GRPO?"** Sampling-based $k_3$ estimator; bias/variance tradeoffs.

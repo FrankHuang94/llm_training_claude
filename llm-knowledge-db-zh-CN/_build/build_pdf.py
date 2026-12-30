@@ -40,8 +40,10 @@ SEGMENT_RE = re.compile(r"(`[^`\n]*`|\$\$.*?\$\$|\$[^$\n]*\$)", re.S)
 
 
 def cjk_quotes(md: str) -> str:
-    """Turn ASCII "..." pairs in prose into Chinese curly quotes (pandoc's smart quotes pick the
-    wrong direction next to CJK characters). Code spans, math, fenced and raw blocks are left alone."""
+    """Typography for print: ASCII "..." pairs in prose become Chinese curly quotes (pandoc's smart quotes
+    pick the wrong direction next to CJK characters), and the space that GitHub needs before an inline
+    formula is dropped after full-width punctuation. Code, math, fenced and raw blocks are left alone."""
+    md = re.sub(r"([，。：；、？！（《“”])[ ]+(?=\$[^$])", r"\1", md)
     out, in_fence = [], False
     for line in md.splitlines():
         if FENCE_RE.match(line):

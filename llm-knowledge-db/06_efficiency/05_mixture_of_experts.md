@@ -8,14 +8,14 @@
 Mixture of Experts decouples a model's **total parameters** (capacity/knowledge) from its **active parameters per token** (compute cost). Instead of one dense FFN, an MoE layer has many expert FFNs and a **router** that sends each token to only a few. This lets a model have, say, 10–30× the parameters of a dense model while doing roughly the same FLOPs per token — a strong lever on the scaling laws (more capacity at fixed compute). MoE went from research curiosity (2017) to the frontier default: Mixtral, DeepSeek-V3/V4, Llama 4, Qwen3/3.5/3.8, Kimi K2/K3, GLM-5, MiniMax-M2, Mistral Large 3/4 and OpenAI's gpt-oss are MoEs (GPT-4 is widely believed to be). By 2026 open MoEs reach **1–2.8T total** parameters with only ~3–5% active per token. Understanding routing, load balancing, and the systems/training challenges is now core knowledge.
 
 ## Core Concepts
-**The MoE layer.** Replace the FFN with $E$ expert FFNs $\{f_1,\dots,f_E\}$ and a gating network. The router computes scores $g(x)=\text{softmax}(W_r x)$, selects the **top-$k$** experts, and combines their outputs weighted by the (renormalized) gate values:
-$$y=\sum_{i\in \text{TopK}(g(x))} g_i(x)\, f_i(x)$$
+**The MoE layer.** Replace the FFN with $E$ expert FFNs $\lbrace f_1,\dots,f_E\rbrace$ and a gating network. The router computes scores $g(x)=\text{softmax}(W_r x)$, selects the **top-*k*** experts, and combines their outputs weighted by the (renormalized) gate values:
+$$y=\sum_{i\in \text{TopK}(g(x))} g_i(x)\ f_i(x)$$
 With $k=2$ of $E=8$ experts (Mixtral), only 2 FFNs run per token. **Active params** ≈ embeddings + attention + $k$ experts; **total params** includes all $E$. Mixtral 8×7B: ~47B total, ~13B active. DeepSeek-V3: 671B total, **37B active** (8 of 256 routed experts + 1 shared).
 
 **Routing.** Usually **token-choice top-k** (each token picks its experts). The router is trained jointly; it must learn useful specialization. Alternatives: **expert-choice** (each expert picks its top tokens — guarantees balance), hashing (fixed), and **soft MoE** (weighted combination of all, no hard routing).
 
 **Load balancing.** Without intervention, the router **collapses** — a few experts get all tokens (rich-get-richer), wasting capacity and overflowing **expert capacity** (the max tokens an expert can process; excess tokens are *dropped*). The fix: an **auxiliary load-balancing loss** that encourages uniform expert utilization:
-$$\mathcal{L}_{aux}=\alpha\, E \sum_{i=1}^{E} f_i\, P_i$$
+$$\mathcal L_{aux}=\alpha\ E \sum_{i=1}^{E} f_i\ P_i$$
 where $f_i$ is the fraction of tokens routed to expert $i$ and $P_i$ the mean router probability for $i$. DeepSeek introduced an **auxiliary-loss-free** balancing (per-expert bias adjusted dynamically) to avoid the aux-loss's quality cost.
 
 **Fine-grained + shared experts (DeepSeekMoE).** Split experts into *more, smaller* ones (finer specialization) and add **shared experts** always activated (capturing common knowledge), improving the specialization/redundancy tradeoff. This design now dominates:

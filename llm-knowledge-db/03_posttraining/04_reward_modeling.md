@@ -18,7 +18,7 @@ trained on human pairwise comparisons via the logistic loss $-\log\sigma(r_w-r_l
 
 **Generative / LLM-as-judge RMs.** Instead of a scalar head, prompt a strong LLM to *judge* or *critique* responses (optionally with CoT), yielding more interpretable, sometimes more robust rewards (e.g., for RLAIF, see [CAI](07_constitutional_AI_and_RLAIF.md)).
 
-**Rubric rewards.** For each prompt, generate (or write) an instance-specific checklist $\{c_k, w_k\}$; an LLM judge scores each criterion and the reward is the weighted aggregate $r(x,y)=\sum_k w_k\,\mathbb{1}[\text{judge}(x,y,c_k)]/\sum_k w_k$. This decomposes a holistic, noisy judgment into many near-verifiable checks.
+**Rubric rewards.** For each prompt, generate (or write) an instance-specific checklist $\lbrace c_k, w_k\rbrace$; an LLM judge scores each criterion and the reward is the weighted aggregate $r(x,y)=\sum_k w_k\ \mathbb{1}[\text{judge}(x,y,c_k)]/\sum_k w_k$. This decomposes a holistic, noisy judgment into many near-verifiable checks.
 
 ## Key Challenges
 - **Reward hacking / overoptimization.** Optimizing the proxy too hard exploits its errors; true preference rises then falls with KL from reference (Gao et al. scaling law).

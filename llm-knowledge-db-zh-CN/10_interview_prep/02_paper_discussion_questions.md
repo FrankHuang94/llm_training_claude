@@ -16,7 +16,7 @@
 
 ### Chinchilla / Training Compute-Optimal LLMs（Hoffmann et al., 2022）
 - **贡献：** 计算最优训练让 $N$ 与 $D$ 大致等比例扩展（约 20 token/参数）；此前的模型训练不足。
-- **关键机制：** IsoFLOP 扫描；$L(N,D)$ 幂律。
+- **关键机制：** IsoFLOP 扫描； $L(N,D)$ 幂律。
 - **局限：** 忽略推断成本（→ 过度训练范式）；数据墙的影响。
 - **后续：** 与 Kaplan 的分歧、数据受限下的缩放、推断时扩展。（见[缩放定律](../00_foundations/04_scaling_laws.md)。）
 
@@ -93,7 +93,7 @@ Scaling Monosemanticity / SAE（可解释性）、Let's Verify Step by Step（�
 - **后续：** Nemotron 3 以 NVFP4 预训练 25T token；DeepSeek-V4/Kimi 中的 FP4 量化感知训练。
 
 ### DeepSeek-V3.2 / DSA（2025; arXiv:2512.02556）· Kimi Linear（2025; arXiv:2510.26692）· Gated Attention（Qwen, 2025; arXiv:2505.06708）
-- **贡献：** 带 lightning indexer 的学习式 top-$k$ 稀疏注意力（在受控替换实验中质量 ≈ 稠密）；KDA 3:1 混合声称在公平比较下胜过全注意力；输出门控消除注意力汇聚点。
+- **贡献：** 带 lightning indexer 的学习式 top-*k* 稀疏注意力（在受控替换实验中质量 ≈ 稠密）；KDA 3:1 混合声称在公平比较下胜过全注意力；输出门控消除注意力汇聚点。
 - **讨论：** 以 MiniMax-M2 回退到全注意力作为反方论据；DeepSeek-V4 的 CSA/HCA；mHC（arXiv:2512.24880）。（见[扩散与混合语言模型](../09_emerging_frontiers/06_diffusion_and_hybrid_language_models.md)。）
 
 ### Natural Emergent Misalignment from Reward Hacking（MacDiarmid et al., Anthropic/Redwood, 2025; arXiv:2511.18397）

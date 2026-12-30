@@ -93,7 +93,7 @@ Expect these in 2026 loops; they define the current recipe for pretraining, RL p
 - **Follow-ups:** Nemotron 3 NVFP4 pretraining at 25T tokens; FP4 QAT in DeepSeek-V4/Kimi.
 
 ### DeepSeek-V3.2 / DSA (2025; arXiv:2512.02556) · Kimi Linear (2025; arXiv:2510.26692) · Gated Attention (Qwen, 2025; arXiv:2505.06708)
-- **Contribution:** learned top-$k$ sparse attention with a lightning indexer (quality ≈ dense in a controlled swap); KDA 3:1 hybrid claimed to beat full attention fairly; output gating removes attention sinks.
+- **Contribution:** learned top-*k* sparse attention with a lightning indexer (quality ≈ dense in a controlled swap); KDA 3:1 hybrid claimed to beat full attention fairly; output gating removes attention sinks.
 - **Discuss:** MiniMax-M2's reversion to full attention as the counterpoint; DeepSeek-V4's CSA/HCA; mHC (arXiv:2512.24880). (See [Diffusion & Hybrid LMs](../09_emerging_frontiers/06_diffusion_and_hybrid_language_models.md).)
 
 ### Natural Emergent Misalignment from Reward Hacking (MacDiarmid et al., Anthropic/Redwood, 2025; arXiv:2511.18397)

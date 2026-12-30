@@ -4,7 +4,7 @@
 > **相关文件：** [Transformer 架构](../00_foundations/00_transformer_architecture.md) · [分词](../00_foundations/02_tokenization.md) · [LoRA 及其变体](../06_efficiency/01_LoRA_and_variants.md) · [RLHF](../03_posttraining/03_RLHF.md) · [GRPO 与 RLVR](../03_posttraining/06_GRPO_and_RLVR.md) · [扩散与混合语言模型](../09_emerging_frontiers/06_diffusion_and_hybrid_language_models.md)
 
 ## 概述
-大语言模型（LLM）工程面试经常包含**实现类练习**：用 PyTorch 写注意力、构建 BPE 分词器（tokenizer）、注入 LoRA、勾勒一个 PPO/DPO 训练步——而在 2026 年，越来越多地要求写一个 **GRPO/DAPO 式的强化学习（RL）损失**或一个**稀疏注意力玩具实现**。这些题检验你是否在*操作层面*理解数学——形状、掩码、数值稳定性——而不仅是概念上理解。本文件提供**参考实现**，供学习并凭记忆复现。每个都要练习从零写出；面试官会关注形状是否正确、因果掩码、$\sqrt{d_k}$ 缩放以及数值上的谨慎。
+大语言模型（LLM）工程面试经常包含**实现类练习**：用 PyTorch 写注意力、构建 BPE 分词器（tokenizer）、注入 LoRA、勾勒一个 PPO/DPO 训练步——而在 2026 年，越来越多地要求写一个 **GRPO/DAPO 式的强化学习（RL）损失**或一个**稀疏注意力玩具实现**。这些题检验你是否在*操作层面*理解数学——形状、掩码、数值稳定性——而不仅是概念上理解。本文件提供**参考实现**，供学习并凭记忆复现。每个都要练习从零写出；面试官会关注形状是否正确、因果掩码、 $\sqrt{d_k}$ 缩放以及数值上的谨慎。
 
 ## 1. 缩放点积注意力与多头注意力
 ```python
@@ -90,7 +90,7 @@ class LoRALinear(nn.Module):
     def merge(self):                                # for zero-latency inference
         self.base.weight.data += (self.B @ self.A) * self.scale
 ```
-**讲解要点：** $\Delta W=BA$，$B=0$ 初始化使训练从预训练模型出发，$\alpha/r$ 缩放，**可合并** → 无推断开销；QLoRA = 把 `base` 量化为 4 比特 NF4。（见[LoRA](../06_efficiency/01_LoRA_and_variants.md)。）
+**讲解要点：** $\Delta W=BA$， $B=0$ 初始化使训练从预训练模型出发， $\alpha/r$ 缩放，**可合并** → 无推断开销；QLoRA = 把 `base` 量化为 4 比特 NF4。（见[LoRA](../06_efficiency/01_LoRA_and_variants.md)。）
 
 ## 4. DPO 损失（以及 PPO 训练步草图）
 ```python
@@ -144,7 +144,7 @@ def cispo_loss(logp, logp_old, adv, mask, eps_high=0.28):
     per_tok = -w * adv * logp                                 # REINFORCE with truncated IS
     return (per_tok * mask).sum() / mask.sum().clamp(min=1.0)
 ```
-**讲解要点：** 组内相对优势取代了评论家；**clip-higher**（$\epsilon_{high}>\epsilon_{low}$）让具有正优势的低概率 token 得以增长，从而对抗熵坍缩；**token 级**聚合 vs GRPO 的逐序列均值（后者会对长回答的每个 token 降权，并且在配合标准差归一化时偏向冗长的错误答案以及简单/困难的提示——见 Dr. GRPO）；动态采样移除零优势的组；**CISPO** 截断并分离（detach）重要性采样权重，使被裁剪的"分叉"token 仍能获得梯度；**GSPO** 则会把逐 token 比率替换为序列比率 `exp(((logp-logp_old)*mask).sum(1)/mask.sum(1))` 并按序列裁剪。要提到 `logp_old` 必须来自 *rollout 引擎*的数值计算，否则会出现训练–推断失配（FP16、批不变 kernel、截断重要性采样）。（见[GRPO 与 RLVR](../03_posttraining/06_GRPO_and_RLVR.md)。）
+**讲解要点：** 组内相对优势取代了评论家；**clip-higher**（ $\epsilon_{high}>\epsilon_{low}$）让具有正优势的低概率 token 得以增长，从而对抗熵坍缩；**token 级**聚合 vs GRPO 的逐序列均值（后者会对长回答的每个 token 降权，并且在配合标准差归一化时偏向冗长的错误答案以及简单/困难的提示——见 Dr. GRPO）；动态采样移除零优势的组；**CISPO** 截断并分离（detach）重要性采样权重，使被裁剪的"分叉"token 仍能获得梯度；**GSPO** 则会把逐 token 比率替换为序列比率 `exp(((logp-logp_old)*mask).sum(1)/mask.sum(1))` 并按序列裁剪。要提到 `logp_old` 必须来自 *rollout 引擎*的数值计算，否则会出现训练–推断失配（FP16、批不变 kernel、截断重要性采样）。（见[GRPO 与 RLVR](../03_posttraining/06_GRPO_and_RLVR.md)。）
 
 ## 6. Top-k 稀疏注意力玩具实现（DSA 式 lightning indexer）
 ```python
@@ -171,7 +171,7 @@ def topk_sparse_attention(q, k, v, q_idx, k_idx, w_idx, top_k):
     return F.softmax(scores, dim=-1) @ v                                # (B, H, T, d)
     # a real kernel gathers only the kk selected K/V rows: O(T*kk) instead of O(T^2)
 ```
-**讲解要点：** indexer 很便宜（少量头、小维度、ReLU，在 DSA 中用 FP8），但仍是 $O(T^2)$；一旦实现为 gather 操作，主注意力就变为 $O(Tk)$；top-$k$ 在各头之间共享（DSA 以 MQA 模式运行 MLA）；当 `top_k >= T` 时输出等于稠密因果注意力（很好的单元测试）；indexer 先通过**稠密预热**训练，用 KL 把其分布与（各头求和后的）主注意力对齐，再进行稀疏训练；DeepSeek-V4 的 CSA 在**块压缩**后的 KV 上做同样的选择。与线性混合（固定大小的 delta 规则状态）以及 MiniMax 的块级 MSA 进行对比。（见[扩散与混合语言模型](../09_emerging_frontiers/06_diffusion_and_hybrid_language_models.md)。）
+**讲解要点：** indexer 很便宜（少量头、小维度、ReLU，在 DSA 中用 FP8），但仍是 $O(T^2)$；一旦实现为 gather 操作，主注意力就变为 $O(Tk)$；top-*k* 在各头之间共享（DSA 以 MQA 模式运行 MLA）；当 `top_k >= T` 时输出等于稠密因果注意力（很好的单元测试）；indexer 先通过**稠密预热**训练，用 KL 把其分布与（各头求和后的）主注意力对齐，再进行稀疏训练；DeepSeek-V4 的 CSA 在**块压缩**后的 KV 上做同样的选择。与线性混合（固定大小的 delta 规则状态）以及 MiniMax 的块级 MSA 进行对比。（见[扩散与混合语言模型](../09_emerging_frontiers/06_diffusion_and_hybrid_language_models.md)。）
 
 ## 7. 其他可练习的题目
 - 从零实现 **RMSNorm / SwiGLU**（各几行代码）。
@@ -190,7 +190,7 @@ def topk_sparse_attention(q, k, v, q_idx, k_idx, w_idx, top_k):
 - **从形状写起**（在注释里写出张量维度）——减少 bug，也体现能力。
 - **处理好掩码与数值稳定性**（对 `-inf` 做 softmax、在对数空间计算、`logsumexp`）。
 - **说明假设**（批维在前、因果 vs 双向）以及每一行背后的**数学**。
-- **了解常见坑**：SFT 中对提示做损失掩码、$\sqrt{d_k}$、LoRA 的 $B=0$ 初始化、PPO 中 KL 的符号、GRPO 家族损失的聚合层级（token vs 序列）、稀疏掩码中整行为 `-inf` 的情况（始终至少保留一个有效键）。
+- **了解常见坑**：SFT 中对提示做损失掩码、 $\sqrt{d_k}$、LoRA 的 $B=0$ 初始化、PPO 中 KL 的符号、GRPO 家族损失的聚合层级（token vs 序列）、稀疏掩码中整行为 `-inf` 的情况（始终至少保留一个有效键）。
 
 ## 参考文献
 - Vaswani, A. et al. (2017). *Attention Is All You Need.* arXiv:1706.03762.

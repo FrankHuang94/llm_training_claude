@@ -10,16 +10,16 @@
 ## 核心概念
 **熵。** 分布 $p$ 的平均信息量：
 $$H(p)=-\sum_x p(x)\log p(x)$$
-它是对来自 $p$ 的样本进行编码时理论上最小的期望码长（若取 $\log_2$，单位为比特）。对语言而言，$H$ 就是缩放定律（scaling law）中不可约的"$E$"下限。
+它是对来自 $p$ 的样本进行编码时理论上最小的期望码长（若取 $\log_2$，单位为比特）。对语言而言， $H$ 就是缩放定律（scaling law）中不可约的" $E$"下限。
 
 **交叉熵与语言模型目标。** 训练最小化
-$$H(p,q)=-\sum_x p(x)\log q(x) = H(p)+D_{KL}(p\,\|\,q)$$
-其中 $p$ 是数据，$q$ 是模型。由于 $H(p)$ 固定，最小化交叉熵就是最小化 $D_{KL}(p\|q)$——把模型推向数据分布。逐 token 的下一个 token 损失正是这个交叉熵。
+$$H(p,q)=-\sum_x p(x)\log q(x) = H(p)+D_{KL}(p\ \Vert\ q)$$
+其中 $p$ 是数据， $q$ 是模型。由于 $H(p)$ 固定，最小化交叉熵就是最小化 $D_{KL}(p\Vert q)$——把模型推向数据分布。逐 token 的下一个 token 损失正是这个交叉熵。
 
-**KL 散度。** $D_{KL}(p\|q)=\sum_x p(x)\log\frac{p(x)}{q(x)}\ge0$，当且仅当 $p=q$ 时为零。它是非对称的，不是度量。KL 在后训练（post-training）中无处不在：RLHF 的奖励包含 $-\beta\,D_{KL}(\pi_\theta\|\pi_{ref})$，用于让策略（policy）保持在参考模型附近（见 [RLHF](../03_posttraining/03_RLHF.md)）；DPO 的最优解是一个带 KL 正则的奖励最大化器；PPO/TRPO 使用 KL 信赖域。**前向与反向 KL** 的区别很重要：反向 KL（$D_{KL}(q\|p)$）是寻模的（mode-seeking，对应 RL/变分情形），前向 KL 是覆盖模式的（mode-covering，对应 MLE 情形）——这解释了为什么 RLHF 可能降低多样性。
+**KL 散度。** $D_{KL}(p\Vert q)=\sum_x p(x)\log\frac{p(x)}{q(x)}\ge0$，当且仅当 $p=q$ 时为零。它是非对称的，不是度量。KL 在后训练（post-training）中无处不在：RLHF 的奖励包含 $-\beta\ D_{KL}(\pi_\theta\Vert\pi_{ref})$，用于让策略（policy）保持在参考模型附近（见 [RLHF](../03_posttraining/03_RLHF.md)）；DPO 的最优解是一个带 KL 正则的奖励最大化器；PPO/TRPO 使用 KL 信赖域。**前向与反向 KL** 的区别很重要：反向 KL（ $D_{KL}(q\Vert p)$）是寻模的（mode-seeking，对应 RL/变分情形），前向 KL 是覆盖模式的（mode-covering，对应 MLE 情形）——这解释了为什么 RLHF 可能降低多样性。
 
 **困惑度。** 标准的语言模型指标，即逐 token 交叉熵的指数：
-$$\text{PPL}=\exp\!\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
+$$\text{PPL}=\exp\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
 可以理解为模型的有效分支因子（等可能的下一个 token 的平均数量）。越低越好。它**依赖于分词器（tokenizer）**，因此跨模型比较困惑度需要相同的分词。
 
 **每字节比特数（BPB）/ 每字符比特数。** 一种与分词器无关的替代指标：用*字节*数而不是 token 数对总负对数似然做归一化，从而可以在不同分词器之间公平比较，并直接与压缩率挂钩。
@@ -28,7 +28,7 @@ $$\text{PPL}=\exp\!\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
 
 ## 关键挑战
 - **困惑度对分词器的依赖。** 使简单比较产生误导；需要使用 BPB 或共享的分词器。
-- **RL 中的 KL 估计。** KL 惩罚必须从样本中估计；有偏/高方差的估计量（$k_1,k_2,k_3$ 估计量）会影响稳定性。
+- **RL 中的 KL 估计。** KL 惩罚必须从样本中估计；有偏/高方差的估计量（ $k_1,k_2,k_3$ 估计量）会影响稳定性。
 - **非对称性的陷阱。** 选择前向还是反向 KL，决定了是覆盖模式还是坍缩到某个模式——这是常见的混淆来源。
 - **损失 ≠ 能力。** 交叉熵的改进并不会线性地映射为下游技能（见[缩放定律](04_scaling_laws.md)）。
 
@@ -42,8 +42,8 @@ $$\text{PPL}=\exp\!\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
 "Language Modeling Is Compression"（Delétang et al. 2023）在实证上把语言模型质量与任意模态的无损压缩联系起来。关于**更低损失 ⇒ 更通用的智能**的争论仍在继续。对上下文学习的信息论分析、熵在推理模型探索（GRPO）中的作用，以及对泛化/顿悟的 MDL 解释，都是活跃的研究方向。
 
 **2025年中 → 2026年11月更新：**
-- **RL 的熵定律（2025-05；arXiv:2505.22617）。** 不加干预时，推理 RL 会以可预测的方式用熵换取奖励，$R=-a\,e^{H}+b$，因此一旦熵坍缩，可达到的奖励就被封顶。每一步的熵变化由 token 对数概率与其优势之间的协方差驱动；Clip-Cov（对高协方差 token 断开梯度）和 KL-Cov（对其施加惩罚）能让熵保持活力。DAPO 的解耦 clip-higher（arXiv:2503.14476）是更简单的近亲方法。
-- **以反向 KL 作为稠密奖励（2025-10，Thinking Machines）。** 同策略蒸馏从学生模型采样，并以逐 token 的 $-\log\frac{\pi_\theta(x_t)}{\pi_T(x_t)}$ 作为奖励——即在学生自身分布上的寻模 $D_{KL}(\pi_\theta\|\pi_T)$。在 Qwen3-8B 上，它只用 RL 十分之一的 GPU 小时就在 AIME'24 上胜过 RL（74.4 对 67.6；Qwen3 技术报告，arXiv:2505.09388）。其寻模带来的失效模式催生了熵门控的前向/反向切换（arXiv:2603.07079）以及截断 top-K 反向 KL（arXiv:2603.25562）。
+- **RL 的熵定律（2025-05；arXiv:2505.22617）。** 不加干预时，推理 RL 会以可预测的方式用熵换取奖励， $R=-a\ e^{H}+b$，因此一旦熵坍缩，可达到的奖励就被封顶。每一步的熵变化由 token 对数概率与其优势之间的协方差驱动；Clip-Cov（对高协方差 token 断开梯度）和 KL-Cov（对其施加惩罚）能让熵保持活力。DAPO 的解耦 clip-higher（arXiv:2503.14476）是更简单的近亲方法。
+- **以反向 KL 作为稠密奖励（2025-10，Thinking Machines）。** 同策略蒸馏从学生模型采样，并以逐 token 的 $-\log\frac{\pi_\theta(x_t)}{\pi_T(x_t)}$ 作为奖励——即在学生自身分布上的寻模 $D_{KL}(\pi_\theta\Vert\pi_T)$。在 Qwen3-8B 上，它只用 RL 十分之一的 GPU 小时就在 AIME'24 上胜过 RL（74.4 对 67.6；Qwen3 技术报告，arXiv:2505.09388）。其寻模带来的失效模式催生了熵门控的前向/反向切换（arXiv:2603.07079）以及截断 top-K 反向 KL（arXiv:2603.25562）。
 - **每回合的比特数（2025-09，"LoRA Without Regret"；二手来源）。** 以标量奖励进行的策略梯度 RL 每个回合只传递约 1 比特的信息量，这就是为什么即使秩为 1 的 LoRA 在 RL 中也能追平全量微调，而监督微调（SFT）需要大得多的容量——这是一个关于适配器（adapter）规模的信息容量论证。
 - **数值噪声下的似然比（2025-07 → 2025-10）。** GSPO（arXiv:2507.18071）用长度归一化的序列级比率取代 token 级重要性比率，以降低 MoE RL 中的方差。BF16 只有 7 位尾数，会使 rollout 引擎与训练器的对数概率出现偏差，悄无声息地把"同策略"RL 变成异策略（off-policy）；把 RL 切换到 FP16 基本消除了这种失配（arXiv:2510.26788），而批不变内核能让采样器与训练器之间的 KL 精确为零（Thinking Machines；二手来源）。
 - **作为统计下界的幻觉（2025-09；arXiv:2509.04664）。** 生成错误的下界由二元"是否有效"分类问题的错误率给出；恰好只出现过一次的事实（Good–Turing 单例率）必然以相当的比率产生幻觉。二元评分的基准（benchmark）进一步奖励猜测而非弃答；所提出的修复是采用带置信度阈值的评分，并为"我不知道"给分。
@@ -56,7 +56,7 @@ $$\text{PPL}=\exp\!\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**
-- **"为什么最小化交叉熵等同于最小化与数据之间的 KL？"** 分解 $H(p,q)=H(p)+D_{KL}(p\|q)$。
+- **"为什么最小化交叉熵等同于最小化与数据之间的 KL？"** 分解 $H(p,q)=H(p)+D_{KL}(p\Vert q)$。
 - **"定义困惑度并说明其注意事项。"** 平均 NLL 的指数；分支因子的直觉；依赖分词器 → 使用 BPB。
 - **"前向与反向 KL——RLHF 用哪个，为什么重要？"** 反向 KL，寻模，多样性坍缩。
 - **"PPO/GRPO 中的 KL 惩罚如何估计？"** 基于采样的 $k_3$ 估计量；偏差/方差的权衡。
@@ -70,7 +70,7 @@ $$\text{PPL}=\exp\!\Big(-\frac1N\sum_{i=1}^N\log q(x_i\mid x_{<i})\Big)$$
 - Shannon, C. (1948). *A Mathematical Theory of Communication.* Bell System Tech. J.
 - Cover, T., Thomas, J. *Elements of Information Theory* (2nd ed.).
 - Delétang, G. et al. (2023). *Language Modeling Is Compression.* arXiv:2309.10668.
-- Schulman, J. (2020). *Approximating KL Divergence*（博客，$k_1/k_2/k_3$ 估计量）.
+- Schulman, J. (2020). *Approximating KL Divergence*（博客， $k_1/k_2/k_3$ 估计量）.
 - Rafailov, R. et al. (2023). *Direct Preference Optimization.* arXiv:2305.18290.
 - Cui, G. et al. (2025). *The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models.* arXiv:2505.22617.
 - Zheng, C. et al. (2025). *Group Sequence Policy Optimization (GSPO).* arXiv:2507.18071.

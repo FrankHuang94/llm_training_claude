@@ -9,10 +9,10 @@ The pretraining objective defines *what signal* the model extracts from unlabele
 
 ## Core Concepts
 **Causal LM (CLM).** Factorize the joint via the chain rule and maximize log-likelihood:
-$$\mathcal{L}_{CLM}=-\sum_{i=1}^{n}\log p_\theta(x_i\mid x_{<i})$$
+$$\mathcal L_{CLM}=-\sum_{i=1}^{n}\log p_\theta(x_i\mid x_{<i})$$
 This is exactly cross-entropy / minimizing KL to the data (see [Information Theory](../00_foundations/06_information_theory_basics.md)). Every token is both an input and a label, giving dense supervision; combined with causal masking it enables single-pass parallel training over the sequence.
 
-**Masked LM (MLM).** BERT masks ~15% of tokens and predicts them from *bidirectional* context: $\mathcal{L}_{MLM}=-\sum_{i\in M}\log p_\theta(x_i\mid x_{\setminus M})$. Excellent for representations/understanding but (a) wastes supervision (only masked tokens contribute loss) and (b) is not directly generative. MLM lost to CLM for LLMs but remains relevant for encoders/embeddings.
+**Masked LM (MLM).** BERT masks ~15% of tokens and predicts them from *bidirectional* context: $\mathcal L_{MLM}=-\sum_{i\in M}\log p_\theta(x_i\mid x_{\setminus M})$. Excellent for representations/understanding but (a) wastes supervision (only masked tokens contribute loss) and (b) is not directly generative. MLM lost to CLM for LLMs but remains relevant for encoders/embeddings.
 
 **Prefix-LM.** A hybrid: bidirectional attention over a prefix, causal generation of the suffix (used in UL2, some Gemini-era encoders). Bridges understanding and generation.
 
@@ -24,7 +24,7 @@ This is exactly cross-entropy / minimizing KL to the data (see [Information Theo
 
 **Multi-Token Prediction (MTP).** Predict the next $k$ tokens (extra heads) as an auxiliary objective; improves data efficiency and yields a built-in draft model for speculative decoding (DeepSeek-V3, Gloeckle et al. 2024).
 
-**Masked (discrete) diffusion LM.** Sample a mask ratio $t\sim U(0,1)$, mask each token independently with probability $t$ to get $x_t$, and train a *bidirectional* Transformer to recover the masked tokens: $\mathcal{L}=-\mathbb{E}_{t,x_t}\big[\tfrac{1}{t}\sum_{i:\,x_t^i=[\text{M}]}\log p_\theta(x_0^i\mid x_t)\big]$, an upper bound on the negative log-likelihood. Generation iteratively unmasks many tokens in parallel per step. It is a re-weighted, multi-ratio generalization of MLM that *is* generative.
+**Masked (discrete) diffusion LM.** Sample a mask ratio $t\sim U(0,1)$, mask each token independently with probability $t$ to get $x_t$, and train a *bidirectional* Transformer to recover the masked tokens: $\mathcal{L}=-\mathbb E_{t,x_t}\big[\tfrac{1}{t}\sum_{i:\ x_t^i=[\text{M}]}\log p_\theta(x_0^i\mid x_t)\big]$, an upper bound on the negative log-likelihood. Generation iteratively unmasks many tokens in parallel per step. It is a re-weighted, multi-ratio generalization of MLM that *is* generative.
 
 ## Key Challenges
 - **Supervision efficiency.** MLM trains on only the masked fraction; CLM trains on every token — a major reason CLM scales better.
@@ -48,7 +48,7 @@ This is exactly cross-entropy / minimizing KL to the data (see [Information Theo
 
 **Mid-2025 → Nov 2026 update:**
 - **MTP becomes default plumbing (2025–26).** DeepSeek-V3-style sequential MTP modules ship in Qwen3-Next and GLM-4.5/5, doing double duty as a denser training signal and as a native speculative draft (see [Speculative Decoding](../06_efficiency/04_speculative_decoding.md)).
-- **Beyond next-$k$-token targets (2025-10).** *Future Summary Prediction* (ICLR 2026) trains an auxiliary head to predict a compact summary of the long-range future rather than the next $k$ tokens, reporting gains over both NTP and MTP at 3B/8B on math, reasoning and code ([arXiv:2510.14751](https://arxiv.org/abs/2510.14751)).
+- **Beyond next-*k*-token targets (2025-10).** *Future Summary Prediction* (ICLR 2026) trains an auxiliary head to predict a compact summary of the long-range future rather than the next $k$ tokens, reporting gains over both NTP and MTP at 3B/8B on math, reasoning and code ([arXiv:2510.14751](https://arxiv.org/abs/2510.14751)).
 - **MTP by self-distillation (2026-02).** A pretrained NTP model is converted into a standalone MTP decoder with an online distillation objective, reporting >3× faster decoding on GSM8K at <5% accuracy loss ([arXiv:2602.06019](https://arxiv.org/abs/2602.06019)) — MTP can be retrofitted, not only pretrained.
 - **Diffusion LMs reach commercial scale (2025-06 →).** Mercury (Inception Labs) ships diffusion LMs predicting many tokens per step ([arXiv:2506.17298](https://arxiv.org/abs/2506.17298)); Mercury 2 (2026-02) is pitched as a diffusion *reasoning* LM at a self-reported ~1,000 tok/s on Blackwell.
 - **AR→diffusion conversion at 100B (2025-12).** LLaDA2.0 converts pretrained AR MoE models (16B mini, 100B flash) with a block-diffusion schedule: growing block size (warm-up) → full-sequence diffusion (stable) → small blocks (decay), plus an auxiliary confidence loss for aggressive parallel decoding ([arXiv:2512.15745](https://arxiv.org/abs/2512.15745)).

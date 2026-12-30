@@ -13,13 +13,13 @@ RLHF aligns an LLM with human preferences that are easy to *judge* but hard to *
 **Stage 2 — Reward model (Bradley-Terry).** Collect prompts with two responses $y_w$ (preferred), $y_l$ (dispreferred). Model preference probability with Bradley-Terry:
 $$P(y_w \succ y_l \mid x) = \sigma\big(r_\phi(x,y_w) - r_\phi(x,y_l)\big)$$
 and train the reward model $r_\phi$ (a transformer with a scalar head) by maximizing log-likelihood:
-$$\mathcal{L}_{RM} = -\,\mathbb{E}\big[\log \sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big)\big]$$
+$$\mathcal L_{RM} = -\ \mathbb{E}\big[\log \sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big)\big]$$
 See [Reward Modeling](04_reward_modeling.md) for details.
 
 **Stage 3 — RL optimization (PPO).** Maximize expected reward while staying close to the reference policy via a **KL penalty**:
-$$\max_{\pi_\theta}\ \mathbb{E}_{x,\,y\sim\pi_\theta}\big[r_\phi(x,y)\big] - \beta\, D_{KL}\big(\pi_\theta(\cdot\mid x)\,\|\,\pi_{ref}(\cdot\mid x)\big)$$
+$$\max_{\pi_\theta}\ \mathbb E_{x,\ y\sim\pi_\theta}\big[r_\phi(x,y)\big] - \beta\ D_{KL}\big(\pi_\theta(\cdot\mid x)\ \Vert\ \pi_{ref}(\cdot\mid x)\big)$$
 In practice the KL is folded into a per-token reward $r_t = r_\phi - \beta\big(\log\pi_\theta - \log\pi_{ref}\big)$. **PPO** optimizes this with the clipped surrogate objective, using advantages $\hat A_t$ from **GAE** and a learned **value (critic)** head:
-$$\mathcal{L}^{PPO}=\mathbb{E}_t\Big[\min\big(\rho_t \hat A_t,\ \text{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\big)\Big],\quad \rho_t=\frac{\pi_\theta(a_t|s_t)}{\pi_{\theta_{old}}(a_t|s_t)}$$
+$$\mathcal{L}^{PPO}=\mathbb E_t\Big[\min\big(\rho_t \hat A_t,\ \text{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\big)\Big],\quad \rho_t=\frac{\pi_\theta(a_t|s_t)}{\pi_{\theta_{old}}(a_t|s_t)}$$
 Clipping prevents destructively large policy updates (a cheap trust region). The KL term keeps the policy near $\pi_{ref}$ so it doesn't "drift off-distribution" and exploit the RM.
 
 **The KL term's role.** $\beta$ trades reward against fidelity to the reference. Too small → the policy over-optimizes the imperfect RM (reward hacking, gibberish that scores high). Too large → little improvement. This is the central RLHF tuning knob.

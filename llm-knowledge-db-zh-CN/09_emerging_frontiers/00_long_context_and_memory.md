@@ -23,7 +23,7 @@
 - **Titans**（Behrouz et al.）：为注意力增加一个**神经长期记忆**模块，它*在测试时学习如何记忆*（基于"惊讶度"的门控），把注意力的精确性与压缩式循环记忆结合起来——可扩展到极长序列。其后继者（ATLAS、HOPE）以及 **TTT-E2E** 把长上下文视为*测试时学习*（见[测试时训练](03_test_time_training.md)）。
 - **压缩式/循环记忆**（Infini-attention、RMT、RWKV/SSM 状态、Gated DeltaNet/KDA）：把过去的上下文压缩成一个有界状态向前传递——次二次复杂度但有损。
 
-**KV 缓存即记忆。** KV 缓存*就是* Transformer 的工作记忆；对其进行管理（量化、驱逐非"重要命中（heavy-hitter）"token、分页、前缀缓存、MLA 潜空间压缩、学习式 top-k 稀疏选择）是长上下文记忆的实践层面（见[上下文窗口扩展](../06_efficiency/06_context_window_extension.md)）。对于全注意力模型，KV 占用为 $2\,n_{\text{layers}}\,n_{kv}\,d_{\text{head}}\,L$ 个元素，随上下文长度 $L$ 线性增长——这正是 2025–26 年混合式与压缩-稀疏设计所要攻克的项。
+**KV 缓存即记忆。** KV 缓存*就是* Transformer 的工作记忆；对其进行管理（量化、驱逐非"重要命中（heavy-hitter）"token、分页、前缀缓存、MLA 潜空间压缩、学习式 top-k 稀疏选择）是长上下文记忆的实践层面（见[上下文窗口扩展](../06_efficiency/06_context_window_extension.md)）。对于全注意力模型，KV 占用为 $2\ n_{\text{layers}}\ n_{kv}\ d_{\text{head}}\ L$ 个元素，随上下文长度 $L$ 线性增长——这正是 2025–26 年混合式与压缩-稀疏设计所要攻克的项。
 
 ## 关键挑战
 - **有效上下文 ≪ 名义上下文。** 模型无法在整个 1M token 窗口上可靠地推理（lost-in-the-middle；多跳推理退化；随着无关 token 累积出现的"上下文腐化"）。
@@ -58,7 +58,7 @@
 - **把上下文固化进权重（2026-10）。** Google的睡眠框架（sleep framework；Behrouz & Mirrokni；arXiv:2606.03979）在Hope上交替进行醒（wake）与睡（sleep）两个阶段：通过GKD式同策略蒸馏加RL模仿，把短期记忆固化进低秩MoE块，随后剪除临时参数，并由"做梦（dreaming）"生成合成样本——报告称在BABILong上可扩展到10M token（Google Research博客）。字节跳动Seed的Cortex把以上下文为条件的输出蒸馏成可合并的低秩或FFN更新（4B–120B；[arXiv:2610.20399](https://arxiv.org/abs/2610.20399)）；清华的Latent Compaction则在冻结权重的情况下通过测试时训练学习一个紧凑的、针对特定文档的KV缓存（[arXiv:2610.20582](https://arxiv.org/abs/2610.20582)）。
 - **"你不需要长上下文"（2026-11-03，NVIDIA）。** 在开放前沿模型上，靠后的token成本最高可达7倍；而在频繁压缩（compaction）的情况下，前沿语言模型在长时程和长输入任务上几乎不损失准确率——即使在SWE任务上每个上下文只执行一个动作也是如此（[arXiv:2611.05306](https://arxiv.org/abs/2611.05306)）。Mosaic把因压缩或子智能体分叉而跨越多个会话的轨迹上的RL形式化，并反对把一个轨迹级优势广播给每个会话（[arXiv:2610.22174](https://arxiv.org/abs/2610.22174)）。
 - **把智能体记忆视为一个层级结构（2026-11-06，Anthropic）。** "The components of agent memory"区分了对话记录（transcript）、笔记、wiki和注入的上下文，并用"做梦"把笔记与原始对话记录相互核对；记忆使Opus 5在CL-Bench上从0.564升至0.828，而把做梦从2个会话扩展到128个会话，使仅用wiki的准确率从13%升至48%。
-- **1M架构持续转向稀疏softmax（2026-11）。** Kimi K3.1 Pro（69个KDA + 24个Gated DSA）、腾讯Hy4（在MLA之上带IndexCache的Gated DSA）和GLM-5.4（MLA+DSA，其第二遍循环复用第一遍的稀疏KV）都提供1M上下文。Stable Gated DeltaNet-2把长上下文训练失败归因于非正规擦除算子导致的状态指数增长，并恢复了$O(T)$上界（[arXiv:2611.34051](https://arxiv.org/abs/2611.34051)）；Native Position Reindexing使稀疏注意力中的相对距离受注意力预算而非序列长度约束（[arXiv:2611.37952](https://arxiv.org/abs/2611.37952)）。
+- **1M架构持续转向稀疏softmax（2026-11）。** Kimi K3.1 Pro（69个KDA + 24个Gated DSA）、腾讯Hy4（在MLA之上带IndexCache的Gated DSA）和GLM-5.4（MLA+DSA，其第二遍循环复用第一遍的稀疏KV）都提供1M上下文。Stable Gated DeltaNet-2把长上下文训练失败归因于非正规擦除算子导致的状态指数增长，并恢复了 $O(T)$ 上界（[arXiv:2611.34051](https://arxiv.org/abs/2611.34051)）；Native Position Reindexing使稀疏注意力中的相对距离受注意力预算而非序列长度约束（[arXiv:2611.37952](https://arxiv.org/abs/2611.37952)）。
 
 ## 面试要点
 > 💡 **实验室实际会问的问题：**

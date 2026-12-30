@@ -9,8 +9,8 @@
 
 ## 核心概念
 **经典（logit）蒸馏。** Hinton et al.：训练学生去匹配教师的**软概率分布**（而不仅仅是硬标签）。教师经温度 $T$ 软化后的 logit 携带了"**暗知识（dark knowledge）**"——错误类别之间的相对概率编码了硬标签所缺少的相似性结构。损失：
-$$\mathcal{L}=\alpha\, T^2\, D_{KL}\!\big(p_T^{(T)}\,\|\,p_S^{(T)}\big) + (1-\alpha)\,\mathcal{L}_{CE}(y, p_S)$$
-其中 $p^{(T)}=\text{softmax}(z/T)$，$T^2$ 用于重新缩放梯度。对 LLM 而言，对应的做法是在每个位置匹配教师完整的**下一个 token 分布**（前向 KL）。
+$$\mathcal{L}=\alpha\ T^2\ D_{KL}\big(p_T^{(T)}\ \Vert\ p_S^{(T)}\big) + (1-\alpha)\ \mathcal L_{CE}(y, p_S)$$
+其中 $p^{(T)}=\text{softmax}(z/T)$， $T^2$ 用于重新缩放梯度。对 LLM 而言，对应的做法是在每个位置匹配教师完整的**下一个 token 分布**（前向 KL）。
 
 **序列级 KD（Kim & Rush）。** 对于生成任务，在*教师生成的序列*上做蒸馏：生成教师输出，并用标准 CLM 损失在其上训练学生。这实质上就是**在教师生成的数据上训练**——简单、可扩展，是大多数现代 LLM 蒸馏的基础（也即"蒸馏 = 来自教师的合成数据（synthetic data）"，见[合成数据](../01_data/04_synthetic_data_generation.md)）。
 
@@ -66,7 +66,7 @@ $$r_t = \log \pi_T(y_t\mid y_{<t}) - \log \pi_\theta(y_t\mid y_{<t}),$$
 **2025年中 → 2026年11月更新：**
 - **On-Policy Distillation（2025-10，Thinking Machines）。** 以学生采样的轨迹配合逐 token 反向 KL 的教师奖励，约 150 步就把 Qwen3-8B 学生的 AIME'24 成绩从 60% 提高到 70%，并能恢复领域中期训练中丢失的指令遵循能力。这一做法源自 Qwen3 技术报告（[arXiv:2505.09388](https://arxiv.org/abs/2505.09388)，表 21）：同一个 8B 学生，同策略蒸馏用 1,800 GPU 时在 AIME'24 上得 74.4 分，RL 用 17,920 GPU 时得 67.6 分。
 - **OPD 成为标准阶段（2026）。** Qwen3 和 KAT-Coder-V2.5 通过多教师 OPD 合并领域专家（[arXiv:2607.05471](https://arxiv.org/abs/2607.05471)）；OPD 位于 SFT 冷启动与（可选的）RL 之间。
-- **修复反向 KL 的失效模式（2026-03 → 2026-05）。** 熵门控的前向/反向 KL 切换（EOPD，[arXiv:2603.07079](https://arxiv.org/abs/2603.07079)）、截断的 top-$K$ 反向 KL（[arXiv:2603.25562](https://arxiv.org/abs/2603.25562)），以及针对长前缀上教师信号衰减的校正（[arXiv:2605.30833](https://arxiv.org/abs/2605.30833)）。
+- **修复反向 KL 的失效模式（2026-03 → 2026-05）。** 熵门控的前向/反向 KL 切换（EOPD，[arXiv:2603.07079](https://arxiv.org/abs/2603.07079)）、截断的 top-*K* 反向 KL（[arXiv:2603.25562](https://arxiv.org/abs/2603.25562)），以及针对长前缀上教师信号衰减的校正（[arXiv:2605.30833](https://arxiv.org/abs/2605.30833)）。
 - **蒸馏为更快的解码器（2026-02）。** 在线自蒸馏把预训练的 NTP 模型转换为独立的多 token 预测解码器，报告在 GSM8K 上解码加速超过 3 倍、准确率损失低于 5%（[arXiv:2602.06019](https://arxiv.org/abs/2602.06019)）。
 - **面向混合架构的剪枝 + 蒸馏（2025-08）。** Nemotron Nano 2（Mamba-2/Transformer 混合）通过 Minitron 剪枝与蒸馏从 12B 压缩到 9B（[arXiv:2508.14444](https://arxiv.org/abs/2508.14444)）。
 - **蒸馏防御（2026）。** Anthropic 的 Fable 5 分类器会检测蒸馏请求并将其路由到 Opus 4.8；"保留思考（preserved thinking）"阻止 API 用户通过编辑上下文来提取推理；Anthropic 发表了关于防御蒸馏攻击的文章（2026-10）。对前沿推理轨迹做黑盒蒸馏正变得越来越难。

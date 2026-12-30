@@ -9,7 +9,7 @@
 
 ## 核心概念
 **目标函数与损失掩码。** SFT使用标准的交叉熵语言模型损失，但**只在助手/回复token上计算**——提示/用户token（以及系统提示）被从损失中掩去。这样可以避免模型学会*生成*用户轮次，把容量集中在产出好的回复上：
-$$\mathcal{L}_{SFT}=-\sum_{i\in \text{response}}\log p_\theta(x_i\mid x_{<i})$$
+$$\mathcal L_{SFT}=-\sum_{i\in \text{response}}\log p_\theta(x_i\mid x_{<i})$$
 忘记掩去提示是一个会降低质量的经典bug。
 
 **对话模板。** 多轮对话通过特殊控制token来划分角色并序列化。常见格式：
@@ -22,7 +22,7 @@ $$\mathcal{L}_{SFT}=-\sum_{i\in \text{response}}\log p_\theta(x_i\mid x_{<i})$$
 
 **多轮处理。** 每个助手轮次都贡献损失；更早的轮次作为上下文。需要注意让模型学会以完整的对话历史为条件。对于智能体（agent）轨迹，工具输出与用户轮次一样被掩去，只训练模型自己的动作/思考。
 
-**异策略蒸馏与同策略蒸馏。** 经典的SFT式蒸馏（distillation）在*教师*样本上训练（异策略，off-policy），因此学生从未学会从自己的错误中恢复。**同策略蒸馏**（Thinking Machines，2025-10）则让学生自己采样，由教师用反向KL对每个token打分，即在$y\sim\pi_\theta$上最小化$\mathcal{L}=\sum_t \mathrm{KL}\big(\pi_\theta(\cdot\mid y_{<t})\,\|\,\pi_{T}(\cdot\mid y_{<t})\big)$——提供稠密监督，且没有曝光偏差。
+**异策略蒸馏与同策略蒸馏。** 经典的SFT式蒸馏（distillation）在*教师*样本上训练（异策略，off-policy），因此学生从未学会从自己的错误中恢复。**同策略蒸馏**（Thinking Machines，2025-10）则让学生自己采样，由教师用反向KL对每个token打分，即在 $y\sim\pi_\theta$ 上最小化 $\mathcal{L}=\sum_t \mathrm{KL}\big(\pi_\theta(\cdot\mid y_{<t})\ \Vert\ \pi_{T}(\cdot\mid y_{<t})\big)$——提供稠密监督，且没有曝光偏差。
 
 ## 关键挑战
 - **数据质量起决定作用。** SFT对示范质量极其敏感；少量坏样本（格式错误、幻觉（hallucination）事实、谄媚（sycophancy））就会扩散。质量≫数量（LIMA）。

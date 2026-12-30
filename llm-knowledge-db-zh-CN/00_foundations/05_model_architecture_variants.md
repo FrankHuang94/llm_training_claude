@@ -10,13 +10,13 @@
 2020→2026 年的故事是：先逐步标准化（前置归一化 + RMSNorm + RoPE + SwiGLU + GQA），随后在效率驱动下重新走向多样化：MoE FFN、潜在注意力（MLA）、注意力–状态空间模型（SSM）与线性注意力的混合、可学习的稀疏注意力，以及——到 2026 年——采用 4 比特权重的万亿参数开放 MoE。
 
 ## 核心概念
-**归一化。** 原始 Transformer 使用**后置归一化**的 LayerNorm（在深层时不稳定）。现代模型使用**前置归一化**（$x+\text{Sublayer}(\text{Norm}(x))$）以稳定梯度，并几乎总是配合 **RMSNorm**（不做均值相减）。一些超大规模训练还会加入 **QK-norm**（在注意力之前对查询/键做归一化）和**三明治/双重归一化**以提升稳定性。
+**归一化。** 原始 Transformer 使用**后置归一化**的 LayerNorm（在深层时不稳定）。现代模型使用**前置归一化**（ $x+\text{Sublayer}(\text{Norm}(x))$）以稳定梯度，并几乎总是配合 **RMSNorm**（不做均值相减）。一些超大规模训练还会加入 **QK-norm**（在注意力之前对查询/键做归一化）和**三明治/双重归一化**以提升稳定性。
 
 **激活函数。** ReLU → GeLU（BERT/GPT-2/3）→ **门控线性单元**，尤其是 **SwiGLU**（LLaMA、PaLM、Mistral）。门控激活一致地提升了每参数质量；由于多了一个门控矩阵，FFN 隐藏维度降为约 $\frac{8}{3}d$ 以保持参数量不变。
 
 **注意力变体。** MHA → **MQA**（PaLM）→ **GQA**（LLaMA-2 70B+、Mistral），用于削减 KV 缓存；**滑动窗口**（Mistral）；**MLA**（DeepSeek）用于低秩 KV 压缩。见[注意力机制](01_attention_mechanisms.md)。
 
-**稠密 FFN 与 MoE FFN。** 稠密模型（dense model）对每个 token 激活全部参数。**稀疏 MoE** 用 $E$ 个专家（expert）替换 FFN，并由路由器（router）选出 top-$k$（Mixtral 时代的设计中为 2；2025–26 年的细粒度设计中为数百个专家里选 8–16 个），因此激活参数 $\ll$ 总参数。Mixtral 8×7B（总参数 47B，约 13B 激活）、DeepSeek-V3（总参数 671B，37B 激活）、Llama 4（MoE）、Kimi K2（1T/32B，384 个专家，激活 8 个）以及 Kimi K3（2.8T/104B，896 个专家，激活 16 个 + 2 个共享专家）都是例子。MoE 把容量与计算解耦——见 [MoE](../06_efficiency/05_mixture_of_experts.md)。
+**稠密 FFN 与 MoE FFN。** 稠密模型（dense model）对每个 token 激活全部参数。**稀疏 MoE** 用 $E$ 个专家（expert）替换 FFN，并由路由器（router）选出 top-*k*（Mixtral 时代的设计中为 2；2025–26 年的细粒度设计中为数百个专家里选 8–16 个），因此激活参数 $\ll$ 总参数。Mixtral 8×7B（总参数 47B，约 13B 激活）、DeepSeek-V3（总参数 671B，37B 激活）、Llama 4（MoE）、Kimi K2（1T/32B，384 个专家，激活 8 个）以及 Kimi K3（2.8T/104B，896 个专家，激活 16 个 + 2 个共享专家）都是例子。MoE 把容量与计算解耦——见 [MoE](../06_efficiency/05_mixture_of_experts.md)。
 
 **并行层。** PaLM 从*同一个*归一化输入出发并行计算注意力和 FFN（而不是顺序计算），省掉一次归一化并提高 TPU 利用率。
 
@@ -67,7 +67,7 @@ MoE 已成为前沿主流（DeepSeek-V3、Llama 4、Qwen-MoE、Mixtral）。**�
 
 **2025年中 → 2026年11月更新：**
 - **开放 MoE 跨越 1T，稀疏度持续上升（2025-07 → 2026-10）。** Kimi K2（1T/32B；arXiv:2507.20534）→ DeepSeek-V4-Pro（1.6T/49B）→ Kimi K3（2.8T/104B）→ Qwen3.8（2.4T/95B）→ Mistral Large 4（约 1.05T/52B）。激活参数保持在约 10–104B，而专家数量增长到 512–896，路由为 top-10/16；Qwen3-Next 在 80B 中只激活约 3B。
-- **三类相互竞争的 token 混合器。** (i) 约 3:1 的 delta 规则混合（Qwen3-Next、Qwen3.5、Kimi Linear arXiv:2510.26692、K3）；(ii) 可学习的 top-$k$ 稀疏注意力（DSA arXiv:2512.02556 → V4 的 CSA/HCA；GLM-5 arXiv:2602.15763；MiniMax M3 的 MSA，以 128 token 为块，每个 GQA 组取 top-16）；(iii) 滑动窗口混合（gpt-oss；据报道 MiMo-V2.5 为 5:1 的 SWA:全局）。MiniMax M2 回归全注意力（多跳推理受损、低精度状态脆弱）仍是一个有力的反例。
+- **三类相互竞争的 token 混合器。** (i) 约 3:1 的 delta 规则混合（Qwen3-Next、Qwen3.5、Kimi Linear arXiv:2510.26692、K3）；(ii) 可学习的 top-*k* 稀疏注意力（DSA arXiv:2512.02556 → V4 的 CSA/HCA；GLM-5 arXiv:2602.15763；MiniMax M3 的 MSA，以 128 token 为块，每个 GQA 组取 top-16）；(iii) 滑动窗口混合（gpt-oss；据报道 MiMo-V2.5 为 5:1 的 SWA:全局）。MiniMax M2 回归全注意力（多跳推理受损、低精度状态脆弱）仍是一个有力的反例。
 - **生产规模的 SSM 混合模型。** Nemotron Nano 2（2025-08；arXiv:2508.14444）：62 层 = 28 个 Mamba-2 + 28 个 FFN + 6 个注意力层，以 FP8 训练 20T token，从 12B 剪枝到 9B，在推理负载上吞吐量（throughput）最高为 Qwen3-8B 的 6.3 倍。Nemotron 3（arXiv:2512.20856）交错 Mamba-2 与 MoE；Mamba-3（arXiv:2603.15569，ICLR 2026 口头报告）加入复值状态转移和 MIMO 解码，以一半的状态大小达到 Mamba-2 的困惑度。
 - **稳定性转移到门控、优化器和残差几何上。** 输出门控注意力（arXiv:2505.06708）消除了注意力汇；MuonClip 中的 QK-Clip 防止 logit 爆炸（K2：15.5T token 训练零损失尖峰）；mHC（arXiv:2512.24880）把拓宽的残差流约束为双随机混合；K3 将稳定性归功于"SiTU-GLU""Quantile Balancing"和 Attention Residuals（据报道，未经独立验证）。
 - **数值格式如今是一项架构选择。** gpt-oss 以 MXFP4 发布 MoE 权重；Kimi K2 Thinking 采用仅权重的 INT4 QAT（生成速度约提升 2 倍）；据报道 DeepSeek-V4 对路由专家做 FP4 QAT；K3 以 MXFP4 发布权重；Nemotron 3 Super/Ultra 直接以 NVFP4 *预训练*（arXiv:2604.12374）。

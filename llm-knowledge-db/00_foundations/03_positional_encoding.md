@@ -11,11 +11,11 @@ The dominant modern choice is **Rotary Position Embedding (RoPE)**, used by LLaM
 
 ## Core Concepts
 **Sinusoidal (absolute).** The original Transformer adds fixed sinusoids to token embeddings:
-$$PE_{(pos,2i)}=\sin\!\big(pos/10000^{2i/d}\big),\quad PE_{(pos,2i+1)}=\cos\!\big(pos/10000^{2i/d}\big)$$
+$$PE_{(pos,2i)}=\sin\big(pos/10000^{2i/d}\big),\quad PE_{(pos,2i+1)}=\cos\big(pos/10000^{2i/d}\big)$$
 Geometrically progressing frequencies let the model represent a range of wavelengths. **Learned absolute** embeddings (GPT, BERT) simply learn a vector per position up to a max length — but cannot extrapolate beyond it.
 
 **RoPE (rotary).** Instead of *adding* position, RoPE *rotates* the query and key vectors by an angle proportional to position. Pairs of dimensions are treated as 2D coordinates and rotated by $m\theta_i$ where $\theta_i=10000^{-2i/d}$ and $m$ is the position. The key property: the dot product of a rotated query at position $m$ and rotated key at position $n$ depends only on the **relative** offset $m-n$:
-$$\langle R_m q,\; R_n k\rangle = g(q,k,\,m-n)$$
+$$\langle R_m q,\ R_n k\rangle = g(q,k,\ m-n)$$
 This gives relative-position awareness "for free" inside attention, preserves vector norms, and decays attention with distance — all without extra parameters. RoPE is applied per-layer to Q and K only (not V).
 
 **ALiBi.** Adds a linear, head-specific bias to attention scores: $\text{score}_{ij} += -m\cdot|i-j|$ with per-head slope $m$. No positional embeddings at all; strong zero-shot length extrapolation, popular in some open models (BLOOM, MPT).
@@ -49,7 +49,7 @@ RoPE base/theta scaling is now routine for long context. **LongRoPE2** and per-d
 - **Test-time training as an alternative to extrapolation (2025-12; arXiv:2512.23675).** TTT-E2E uses a sliding-window Transformer that takes next-token gradient steps on the context at test time (meta-learned initialization, only some MLPs updated); at 3B it scales with context like full attention at constant per-token latency, 2.7× faster at 128K. ATLAS (arXiv:2505.23735) reports +80% on BABILong at 10M tokens. Position beyond the window lives in weights, not encodings.
 
 **Nov → Dec 2026 update:**
-- **Positions for selected tokens (2026-11-27; abstract-level).** Tencent Hunyuan's Native Position Reindexing (arXiv:2611.37952) gives each query's selected keys consecutive positions during sparse-attention training and inference, so relative distances are bounded by the attention budget rather than by the sequence length — a way to avoid RoPE extrapolation in top-$k$ layers without dropping positions entirely (NoPE). For scale, Hy4's DSA indexer selects the top 2,048 tokens per query while the model serves 1M context (HF card).
+- **Positions for selected tokens (2026-11-27; abstract-level).** Tencent Hunyuan's Native Position Reindexing (arXiv:2611.37952) gives each query's selected keys consecutive positions during sparse-attention training and inference, so relative distances are bounded by the attention budget rather than by the sequence length — a way to avoid RoPE extrapolation in top-*k* layers without dropping positions entirely (NoPE). For scale, Hy4's DSA indexer selects the top 2,048 tokens per query while the model serves 1M context (HF card).
 - **Train short, extend late — still (2026-11).** ERNIE-5.5-Flash-Base was trained at 128K and is specified at 1M for fine-tuning and inference; Reflection's Beam (501B-A23.4B, arXiv:2611.26358) reaches 1M through two-stage midtraining; NVIDIA's Dory1.0-4B (arXiv:2611.03998) extends to 256K after NVFP4 pretraining. Kimi K3.1 Pro, Hy4, GLM-5.4 and Amazon Ergo all list 1M windows. Kimi K3.1 Pro also replaces K3's 24 Gated MLA layers with Gated DSA; whether the NoPE choice reported for K3's full-attention layers carries over is not stated.
 
 ## Interview Angles
@@ -59,7 +59,7 @@ RoPE base/theta scaling is now routine for long context. **LongRoPE2** and per-d
 - **"How do you extend a 4K model to 128K?"** Position interpolation / NTK / YaRN + theta scaling + long-context fine-tune.
 - **"What is ALiBi and when would you use it?"** Linear distance bias, strong extrapolation, no PE.
 - **"Why can a 3:1 linear/full hybrid drop RoPE from its full-attention layers?"** The recurrent layers' decay already encodes order and recency; position-free global layers then do content-based retrieval and avoid out-of-distribution rotation angles at 1M.
-- **"In top-$k$ sparse attention, what positions should the selected keys get?"** Original positions keep true distances but expose the layer to distances up to the full sequence length (RoPE extrapolation); reindexing the selected keys consecutively (Native Position Reindexing) bounds distances by the budget $k$, at the price of no longer encoding the true gaps between selected tokens.
+- **"In top-*k* sparse attention, what positions should the selected keys get?"** Original positions keep true distances but expose the layer to distances up to the full sequence length (RoPE extrapolation); reindexing the selected keys consecutively (Native Position Reindexing) bounds distances by the budget $k$, at the price of no longer encoding the true gaps between selected tokens.
 
 ## Open Problems
 The mechanism of length generalization is not fully understood; why some models extrapolate and others don't lacks a complete theory. Whether explicit positional encoding is even necessary (NoPE) for decoder-only LMs is debated. Achieving true train-short/test-long generalization to millions of tokens without any fine-tuning remains unsolved, and whether hybrid NoPE designs or test-time-trained memory generalize better than RoPE scaling has not been tested head-to-head at frontier scale.

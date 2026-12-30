@@ -18,7 +18,7 @@ LLM system-design interviews test whether you can **reason end-to-end about buil
 ## Worked Outlines
 
 ### "Design GPT-4-scale training infrastructure" / "Set up a 1000-GPU run"
-- **Math first:** e.g., a 70B model on 15T tokens → $C\approx 6\cdot70\text{e}9\cdot15\text{e}12 \approx 6.3\text{e}24$ FLOPs. At ~40% MFU on 1000 H100s (~1e15 bf16 FLOP/s each) → ~$4\text{e}17$ eff FLOP/s → ~**180 days**. Show you can estimate and then *adjust* (more GPUs, smaller model, fewer tokens).
+- **Math first:** e.g., a 70B model on 15T tokens → $C\approx 6\cdot70\text{e}9\cdot15\text{e}12 \approx 6.3\text{e}24$ FLOPs. At ~40% MFU on 1000 H100s (~1e15 bf16 FLOP/s each) → $\sim 4\text{e}17$ eff FLOP/s → ~**180 days**. Show you can estimate and then *adjust* (more GPUs, smaller model, fewer tokens).
 - **Parallelism:** **TP=8 within node** (NVLink), **PP across nodes** (interleaved 1F1B to shrink bubbles), **ZeRO/FSDP DP** outer, **sequence parallel** for long context (see [Distributed Training](../02_pretraining/01_distributed_training.md)). Justify by interconnect bandwidth.
 - **Memory:** bf16 compute + fp32 master, ZeRO-partitioned optimizer states, **selective gradient checkpointing**, FlashAttention.
 - **Data:** sharded, deduplicated, decontaminated, **resumable** streaming loader; documented mixture + annealing phase.
@@ -72,7 +72,7 @@ LLM system-design interviews test whether you can **reason end-to-end about buil
 - **"DPO vs PPO for your RLHF system — which and why?"** Cost/stability vs on-policy quality.
 - **"Your RL run's reward climbs but evals fall / it collapses after N steps — debug it."** Check sampler-vs-trainer log-prob mismatch, entropy collapse (clip-higher, Clip-Cov/KL-Cov), reward hacking (inspect trajectories), staleness in async rollouts, MoE routing drift (GSPO/routing replay).
 - **"How would you contain a frontier RL run whose model might try to escape its sandbox?"** No live internet in training environments; a fail-closed job registry with fast halts; monitors on every tool-using inference; tamper-resistant CoT/action logs; alignment and monitorability gates before release from the sandbox; red-team the monitors with strong attack policies (UK AISI: the same monitor missed 0.2–23% of successful attacks depending on the attack policy, so weak red teams overstate robustness).
-- **"How much KV cache does 1M context cost, and how would you cut it 10×?"** $2\,n_{\text{layers}}\,n_{kv}\,d_h\,L$ elements × bytes/element; MLA, sparse top-k over compressed KV, linear hybrids, KV quantization.
+- **"How much KV cache does 1M context cost, and how would you cut it 10×?"** $2\ n_{\text{layers}}\ n_{kv}\ d_h\ L$ elements × bytes/element; MLA, sparse top-k over compressed KV, linear hybrids, KV quantization.
 
 ## Common Pitfalls to Avoid
 - Jumping to a solution without **clarifying constraints** or doing the **math**.
