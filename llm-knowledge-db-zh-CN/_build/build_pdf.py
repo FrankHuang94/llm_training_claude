@@ -5,7 +5,8 @@ Pipeline: INDEX.md (chapter/file order) -> one combined Markdown -> pandoc (HTML
 -> Chromium via Playwright (render_pdf.js) -> PDF. The table of contents gets real page
 numbers by a two-pass render: pass 1 reads the PDF outline (bookmarks) to find the page each
 chapter/topic starts on, pass 2 writes those numbers into the TOC. The cover is rendered
-separately without running header/footer and prepended.
+separately without running header/footer and prepended. The 13 explanatory drawings of
+the executive overview are inserted into their topics at build time (see FULLBOOK_FIGURES).
 
 Requirements: pandoc (>=3), node + playwright (chromium), python3 + pypdf,
 fonts: Noto Serif/Sans CJK SC, Noto Color Emoji, STIX Math (or Latin Modern Math).
@@ -33,6 +34,98 @@ FILE_LINK_RE = re.compile(r"^\s*-\s+\[`?([^\]`]+?)`?\]\(([^)]+\.md)\)")
 HEADING_RE = re.compile(r"^(#{1,6})(\s+.*)$")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 MD_LINK_RE = re.compile(r"\]\(((?:\.\./)?(?:[0-9]{2}_[A-Za-z0-9_]+/)?[0-9]{2}_[A-Za-z0-9_\-]+\.md)(#[^)]*)?\)")
+
+
+SEGMENT_RE = re.compile(r"(`[^`\n]*`|\$\$.*?\$\$|\$[^$\n]*\$)", re.S)
+
+
+def cjk_quotes(md: str) -> str:
+    """Turn ASCII "..." pairs in prose into Chinese curly quotes (pandoc's smart quotes pick the
+    wrong direction next to CJK characters). Code spans, math, fenced and raw blocks are left alone."""
+    out, in_fence = [], False
+    for line in md.splitlines():
+        if FENCE_RE.match(line):
+            in_fence = not in_fence
+            out.append(line)
+            continue
+        if in_fence or line.lstrip().startswith("<"):
+            out.append(line)
+            continue
+        parts = SEGMENT_RE.split(line)
+        for i in range(0, len(parts), 2):
+            parts[i] = re.sub(r'"([^"]{1,80}?)"', "\u201c\\1\u201d", parts[i])
+        out.append("".join(parts))
+    return "\n".join(out)
+
+
+
+# Explanatory drawings shared with the executive overview (executive-overview/figures/).
+# Each is inserted, with its caption/table/source block, at the end of the topic's "核心概念"
+# section at build time, so the translated Markdown stays line-aligned with the English files.
+# (topic file, figure stem, figure number in this book: <part>-<n>)
+FIG_DIR = ROOT / "executive-overview" / "figures"
+FULLBOOK_FIGURES = [
+    ("00_foundations/01_attention_mechanisms.md", "f2_1_kv_cache", "1-1"),
+    ("00_foundations/01_attention_mechanisms.md", "f2_2_attention_patterns", "1-2"),
+    ("00_foundations/01_attention_mechanisms.md", "f2_3_delta_rule", "1-3"),
+    ("00_foundations/04_scaling_laws.md", "f2_4_chinchilla", "1-4"),
+    ("02_pretraining/01_distributed_training.md", "f4_1_zero_memory", "3-1"),
+    ("02_pretraining/01_distributed_training.md", "f4_2_pipeline_bubble", "3-2"),
+    ("02_pretraining/04_mixed_precision_and_quantization.md", "f4_3_fp4_blocks", "3-3"),
+    ("03_posttraining/06_GRPO_and_RLVR.md", "f5_1_rl_memory", "4-1"),
+    ("03_posttraining/06_GRPO_and_RLVR.md", "f5_2_clipping", "4-2"),
+    ("04_reasoning_and_agents/06_agentic_coding_and_computer_use.md", "f6_1_metr_horizon", "5-1"),
+    ("05_alignment_and_safety/06_frontier_safety_frameworks_and_governance.md", "f7_1_tiered_release", "6-1"),
+    ("06_efficiency/03_knowledge_distillation.md", "f8_1_training_signal", "7-1"),
+    ("06_efficiency/04_speculative_decoding.md", "f8_2_speculative", "7-2"),
+]
+FIG_NUM_RE = re.compile(r"图 (\d+)-(\d+)")
+CHAPTER_REF_RE = re.compile(r"第 (\d+) 章")
+
+
+def _fig_renumber_map() -> dict[str, str]:
+    """Overview figure number (read from each caption block) -> number in the full book."""
+    m = {}
+    for _, stem, new in FULLBOOK_FIGURES:
+        old = FIG_NUM_RE.search((FIG_DIR / f"{stem}.md").read_text(encoding="utf-8")).group(0)
+        m[old] = f"图 {new}"
+    return m
+
+
+def retarget_refs(text: str, fig_map: dict[str, str]) -> str:
+    """Rewrite the overview's figure numbers and chapter references for the full book
+    (overview chapter N covers knowledge-base folder N-2, i.e. part N-1 of this book)."""
+    text = FIG_NUM_RE.sub(lambda m: fig_map.get(m.group(0), m.group(0)), text)
+    return CHAPTER_REF_RE.sub(lambda m: f"第 {int(m.group(1)) - 1} 部分" if 2 <= int(m.group(1)) <= 11
+                              else m.group(0), text)
+
+
+def inject_figures(md: str, rel: str, fig_map: dict[str, str]) -> str:
+    """Insert this topic's figure blocks before the heading that follows "## 核心概念"."""
+    blocks = [stem for f, stem, _ in FULLBOOK_FIGURES if f == rel]
+    if not blocks:
+        return md
+    lines = md.split("\n")
+    i = lines.index("## 核心概念")
+    j = next(k for k in range(i + 1, len(lines)) if lines[k].startswith("## "))
+    add = []
+    for stem in blocks:
+        block = (FIG_DIR / f"{stem}.md").read_text(encoding="utf-8").strip()
+        block = block.replace(f"]({stem}.svg)", f"](FIGDIR/{stem}.svg)")
+        add += [cjk_quotes(retarget_refs(block, fig_map)), ""]
+    lines[j:j] = add
+    return "\n".join(lines)
+
+
+def inline_figures(content_html: str, fig_map: dict[str, str]) -> str:
+    """Replace FIGDIR image references with the SVG itself; style caption and source lines."""
+    def inline_svg(m: re.Match) -> str:
+        svg = (FIG_DIR / m.group(1)).read_text(encoding="utf-8")
+        svg = retarget_refs(re.sub(r"^<\?xml[^>]*>\s*", "", svg), fig_map)
+        return f'<div class="ov-figure ov-drawing">{svg}</div>'
+    content_html = re.sub(r'<p><img src="FIGDIR/([^"]+\.svg)"[^>]*/?>\s*</p>', inline_svg, content_html)
+    content_html = re.sub(r"<p><strong>(图 \d+-\d+)", r'<p class="ov-figcap"><strong>\1', content_html)
+    return content_html.replace("<p><em>依据：</em>", '<p class="ov-figsrc"><em>依据：</em>')
 
 
 def anchor_for(folder: str, stem: str) -> str:
@@ -190,6 +283,7 @@ def build(args):
                                     count=1, flags=re.M).strip()) + "\n\n"
     preface_md += front_body.replace("\n---", "\n") + "\n\n" + demote(back) + "\n"
 
+    fig_map = _fig_renumber_map()
     toc_entries = [("front", args.preface_title, "preface")]
     parts = [preface_md]
 
@@ -214,12 +308,13 @@ def build(args):
             path = (src / rel).resolve()
             fstem = path.stem
             ffolder = path.parent.name
-            body, ftitle = transform_file(path.read_text(encoding="utf-8"), ffolder, fstem)
+            raw = inject_figures(path.read_text(encoding="utf-8"), f"{ffolder}/{path.name}", fig_map)
+            body, ftitle = transform_file(raw, ffolder, fstem)
             toc_entries.append(("topic", ftitle, anchor_for(ffolder, fstem)))
             parts.append(body)
     # Links to files outside the book (README/GLOSSARY/PDF/English folder) become plain text.
     combined = re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?:|#)[^)]*\)", r"\1", "\n\n".join(parts))
-    content_html = pandoc_html(combined)
+    content_html = inline_figures(pandoc_html(combined), fig_map)
 
     def mark_wide(m: re.Match) -> str:
         head = re.search(r"<tr[^>]*>(.*?)</tr>", m.group(0), flags=re.S)

@@ -23,7 +23,7 @@ from pypdf import PdfReader, PdfWriter
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from build_pdf import (FENCE_RE, match_outline, outline_pages, page_shell,  # noqa: E402
+from build_pdf import (FENCE_RE, cjk_quotes, match_outline, outline_pages, page_shell,  # noqa: E402
                       pandoc_html, run)
 
 ROOT = HERE.parent  # llm-knowledge-db-zh-CN/
@@ -54,28 +54,6 @@ def transform_chapter(md: str, cid: str) -> tuple[str, str, list[tuple[str, str]
     if title is None:
         raise SystemExit(f"chapter without an H1 heading: {cid}")
     return "\n".join(out), title, sections
-
-
-SEGMENT_RE = re.compile(r"(`[^`\n]*`|\$\$.*?\$\$|\$[^$\n]*\$)", re.S)
-
-
-def cjk_quotes(md: str) -> str:
-    """Turn ASCII "..." pairs in prose into Chinese curly quotes (pandoc's smart quotes pick the
-    wrong direction next to CJK characters). Code spans, math, fenced and raw blocks are left alone."""
-    out, in_fence = [], False
-    for line in md.splitlines():
-        if FENCE_RE.match(line):
-            in_fence = not in_fence
-            out.append(line)
-            continue
-        if in_fence or line.lstrip().startswith("<"):
-            out.append(line)
-            continue
-        parts = SEGMENT_RE.split(line)
-        for i in range(0, len(parts), 2):
-            parts[i] = re.sub(r'"([^"]{1,80}?)"', "\u201c\\1\u201d", parts[i])
-        out.append("".join(parts))
-    return "\n".join(out)
 
 
 def build(args):

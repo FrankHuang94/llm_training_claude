@@ -109,3 +109,13 @@ table.wide th, table.wide td { padding: 1.1mm 1.2mm; }
   font-size: 10.5pt; line-height: 1.8; }
 .cover-date { position: absolute; left: 24mm; bottom: 34mm; color: var(--accent);
   font-size: 11pt; font-weight: 700; }
+
+/* ---------- explanatory drawings (shared with the executive overview) ---------- */
+.ov-figcap { margin: 1em 0 0.3em; break-after: avoid; text-align: left; font-family: var(--sans);
+  font-size: 9.4pt; line-height: 1.6; }
+.ov-figcap strong { color: var(--accent); }
+.ov-drawing { margin: 1.5mm 0; break-inside: avoid; break-before: avoid; }
+.ov-drawing svg { width: 100%; height: auto; display: block; border: 1px solid #E3E7EB; border-radius: 2px; }
+.ov-drawing + table { margin-top: 1.2mm; }
+.ov-figsrc { font-size: 8pt; color: var(--muted); line-height: 1.5; text-align: left; margin: 0.2em 0 1em; }
+p:has(math), li:has(math) { text-align: left; }
