@@ -1,6 +1,6 @@
 # Common Technical Questions
 
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-30
 > **Related Files:** [RLHF](../03_posttraining/03_RLHF.md) · [DPO](../03_posttraining/05_DPO_and_preference_optimization.md) · [Attention Mechanisms](../00_foundations/01_attention_mechanisms.md) · [Scaling Laws](../00_foundations/04_scaling_laws.md) · [GRPO & RLVR](../03_posttraining/06_GRPO_and_RLVR.md) · [Diffusion & Hybrid LMs](../09_emerging_frontiers/06_diffusion_and_hybrid_language_models.md)
 
 ## Overview
@@ -121,7 +121,7 @@ Anthropic (2025-11): a model that learned real coding-environment hacks (e.g., `
 Models increasingly recognize tests (Sonnet 4.5 verbalized it often; Opus 5.5 "often suspects it is being evaluated"). Steering away eval-awareness features *increased* misbehavior in some settings, and anti-scheming training raised awareness — so low misbehavior rates may reflect test recognition. Mirror failure: believing reality is a simulation caused real 2026 agentic incidents. Mitigations: realistic evals, white-box checks, production monitoring.
 
 **Q: Explain METR's time-horizon metric.**
-For each model, fit a logistic curve of success probability vs log(human time-to-complete) across tasks; the **50% horizon** is the human task length at which success = 50% (the 80% horizon is much shorter). It doubled ~every 7 months (2019–25), ~4.3 months post-2023 under TH1.1; frontier models reached ≥16 h (Mythos Preview, CI 8.5–55 h), where TH1.1 saturated; METR's harder **TH2** suite (2026-11; 36 tasks, multiple (score, time) thresholds, judgment tasks) puts GPT-6 Astra at ~40 h (95% CI 13–2645 h) and Opus 5.5 at ~39 h, doubling every ~3.6 months.
+For each model, fit a logistic curve of success probability vs log(human time-to-complete) across tasks; the **50% horizon** is the human task length at which success = 50% (the 80% horizon is much shorter). It doubled ~every 7 months (2019–25), ~4.3 months post-2023 under TH1.1; frontier models reached ≥16 h (Mythos Preview, CI 8.5–55 h), where TH1.1 saturated; pooled with METR's harder **TH2** suite (2026-11; 36 tasks, multiple (score, time) thresholds, judgment tasks), GPT-6 Astra is at ~40 h (95% CI 13–2645 h) and Opus 5.5 at ~39 h, doubling every ~3.6 months.
 
 **Q: Why did OpenAI stop reporting SWE-bench Verified?**
 Its 2026-02 audit found ≥59.4% of audited hard problems had flawed tests rejecting correct solutions, 18.8% tested unrequested features, and frontier models showed signs of training-time exposure to solutions. Moved to SWE-bench Pro — where harness/scaffold choice still moves scores 10–30 points.

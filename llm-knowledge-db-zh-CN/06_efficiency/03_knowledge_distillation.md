@@ -53,7 +53,7 @@ $$r_t = \log \pi_T(y_t\mid y_{<t}) - \log \pi_\theta(y_t\mid y_{<t}),$$
 
 ## 各实验室观点
 - **Google：** DistilBERT 一脉、GKD（同策略 KD）、由更大的 Gemini 蒸馏而来的 Gemini **Flash** 模型；Gemma 蒸馏。
-- **DeepSeek：****R1-Distill** 系列——把推理能力蒸馏进 Qwen/Llama 基座；主张从成本效率看蒸馏优于小模型 RL。
+- **DeepSeek：** **R1-Distill** 系列——把推理能力蒸馏进 Qwen/Llama 基座；主张从成本效率看蒸馏优于小模型 RL。
 - **Qwen / KAT-Coder 团队：** 使用多教师同策略蒸馏来合并领域专家；美团的 LongCat-2.5（2026-11）用全词表 KL 蒸馏智能体、推理和交互三类教师。
 - **NVIDIA：** Minitron 式的**先剪枝后蒸馏**（Nemotron Nano 2：12B → 9B）；其 Semi-OPD 研究（2026-10）发现，初始学生的离线 rollout 往往优于新采样的同策略 rollout。
 - **Thinking Machines Lab：** 把同策略蒸馏推广为 RL 的低成本替代方案。

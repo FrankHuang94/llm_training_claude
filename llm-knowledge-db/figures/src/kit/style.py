@@ -90,7 +90,8 @@ class Fig(svgkit.Svg):
         self.text(28, y or self.h - 18, s, 15, 400, fill=SOFT)
 
     def out(self):
-        return super().out().replace("Inter, Helvetica, Arial, sans-serif", FONT)
+        size = f'<svg width="{self.w}" height="{self.h}" '          # a natural size for viewers that ignore viewBox
+        return super().out().replace("<svg ", size, 1).replace("Inter, Helvetica, Arial, sans-serif", FONT)
 
 
 def save(S, name):
